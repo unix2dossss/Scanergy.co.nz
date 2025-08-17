@@ -1,14 +1,12 @@
-// next.config.mjs
-import withPWAInit from 'next-pwa';
+import withPWA from 'next-pwa';
 
-const withPWA = withPWAInit({
-  dest: 'public',                 
-  register: true,                 
-  skipWaiting: true,              
+const withPWACfg = withPWA({
+  dest: 'public',
   disable: process.env.NODE_ENV === 'development',
+  register: true,
+  skipWaiting: true,
 });
 
-export default withPWA({
+export default withPWACfg({
   reactStrictMode: true,
-  experimental: { appDir: true },
 });
