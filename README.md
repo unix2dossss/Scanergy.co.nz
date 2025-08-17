@@ -4,3 +4,5 @@
 pnpm build
 pnpm start -p 3000
 ngrok http 3000
+
+pnpm dlx shadcn@latest add button card input
