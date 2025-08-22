@@ -31,8 +31,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-white text-black">
-        {children}
+      <body className="min-h-dvh bg-black text-white">
+        <main className="mx-auto max-w-screen-sm p-4">{children}</main>
       </body>
     </html>
   );
