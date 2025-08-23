@@ -70,6 +70,20 @@ export default function Page() {
                 </button>
               </div>
             </div>
+
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox id="remember" defaultChecked />
+                <span>Remember me</span>
+              </label>
+              <Link
+                href="#"
+                className="text-sm underline underline-offset-4"
+                onClick={(e) => e.preventDefault()}
+              >
+                Forgot password?
+              </Link>
+            </div>
           </form>
         </CardContent>
       </Card>
