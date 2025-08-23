@@ -30,6 +30,22 @@ export default function Page() {
               className="rounded-xl"
             />
           </div>
+
+          <h2 className="text-xl font-medium mb-4">Welcome back</h2>
+
+          <form className="w-full space-y-4 text-left">
+            <div>
+              <Label htmlFor="username">Username</Label>
+              <div className="relative mt-1">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="username"
+                  // placeholder="johndoe"
+                  className="pl-9 pr-9"
+                />
+              </div>
+            </div>
+          </form>
         </CardContent>
       </Card>
     </main>
