@@ -84,6 +84,21 @@ export default function Page() {
                 Forgot password?
               </Link>
             </div>
+
+            <Button type="button" className="w-full">
+              Login
+            </Button>
+
+            <p className="text-center text-sm text-muted-foreground">
+              New here?{" "}
+              <Link
+                href="#"
+                onClick={(e) => e.preventDefault()}
+                className="underline underline-offset-4"
+              >
+                Create an account
+              </Link>
+            </p>
           </form>
         </CardContent>
       </Card>
