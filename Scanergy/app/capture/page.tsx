@@ -95,6 +95,14 @@ export default function Page() {
           Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
         </div>
       </div>
+
+      <footer className="fixed inset-x-0 bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="mx-auto max-w-md px-4 py-3 grid grid-cols-1 gap-3">
+          <Button className="w-full" disabled aria-label="Continue">
+            Continue
+          </Button>
+        </div>
+      </footer>
     </main>
   );
 }
