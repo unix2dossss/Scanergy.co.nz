@@ -38,6 +38,28 @@ export default function Page() {
           </div>
         </div>
       </header>
+
+      <main className="max-w-md mx-auto w-full px-4 pb-4 pt-4 space-y-4">
+        <Card>
+          <CardHeader className="py-3">
+            <CardTitle className="text-base">Label Preview</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="relative aspect-[4/3] w-full rounded-xl border bg-muted grid place-items-center overflow-hidden">
+              <ImageIcon className="h-10 w-10 opacity-50" />
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                Make sure text is clear before confirming.
+              </span>
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <Pencil className="h-4 w-4" />
+                Replace
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }
