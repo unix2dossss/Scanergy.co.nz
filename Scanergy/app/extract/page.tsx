@@ -68,6 +68,7 @@ export default function Page() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="brand">Brand</Label>
+                <Badge variant="secondary" className="text-[10px] px-2 py-0.5">92% confidence</Badge>
               </div>
               <Input
                 id="brand"
@@ -79,6 +80,7 @@ export default function Page() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="model">Model</Label>
+                <Badge variant="secondary" className="text-[10px] px-2 py-0.5">88% confidence</Badge>
               </div>
               <Input
                 id="model"
@@ -90,6 +92,7 @@ export default function Page() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>Category</Label>
+                <Badge variant="secondary" className="text-[10px] px-2 py-0.5">78% confidence</Badge>
               </div>
               <Select defaultValue="refrigerator">
                 <SelectTrigger>
