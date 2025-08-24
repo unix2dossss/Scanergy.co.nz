@@ -178,6 +178,24 @@ export default function Page() {
           </CardFooter>
         </Card>
       </main>
+
+      {/* I think its better to have this in the submit screen not extract screen */}
+      {/* <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="max-w-md mx-auto w-full px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Button variant="outline" className="flex-1">Discard</Button>
+            <Button className="flex-[1.2]">
+              Submit &amp; Sync
+            </Button>
+          </div>
+          <div className="mt-2 flex sm:hidden gap-2">
+            <Button variant="outline" className="flex-1">Previous</Button>
+            <Button className="flex-1">
+              Next <ChevronRight className="ml-1.5 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </footer> */}
     </div>
   );
 }
