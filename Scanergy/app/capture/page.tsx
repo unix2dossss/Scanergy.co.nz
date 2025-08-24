@@ -28,6 +28,41 @@ export default function Page() {
           <Progress value={50} />
         </div>
       </header>
+
+      <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Add an image</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-3">
+            <label
+              htmlFor="capture-camera"
+              className="cursor-pointer"
+              aria-label="Take a photo"
+            >
+              <input id="capture-camera" type="file" accept="image/*" capture="environment" className="hidden" />
+              <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
+                <Camera className="h-6 w-6 mb-2" />
+                <span className="text-sm font-medium">Take Photo</span>
+                <span className="text-xs text-muted-foreground mt-1">Camera</span>
+              </div>
+            </label>
+
+            <label
+              htmlFor="capture-upload"
+              className="cursor-pointer"
+              aria-label="Upload from device"
+            >
+              <input id="capture-upload" type="file" accept="image/*" className="hidden" />
+              <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
+                <ImagePlus className="h-6 w-6 mb-2" />
+                <span className="text-sm font-medium">Upload</span>
+                <span className="text-xs text-muted-foreground mt-1">From Files</span>
+              </div>
+            </label>
+          </CardContent>
+        </Card>
+      </div>
     </main>
   );
 }
