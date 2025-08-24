@@ -1,8 +1,33 @@
+'use client';
+
+import { Camera, ImagePlus, X, RotateCcw, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+
+
 export default function Page() {
   return (
-    <>
-      <h1 className="text-2xl font-bold">Camera / Upload</h1>
-      <p className="mt-2 opacity-80">Placeholder for camera or image picker.</p>
-    </>
+    <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+        <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
+          <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+              Previous
+            </Button>
+            <Button size="sm" className="hidden sm:inline-flex">
+              Next
+              <ChevronRight className="ml-1.5 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        <div className="px-4 pb-3">
+          <Progress value={50} />
+        </div>
+      </header>
+    </main>
   );
 }
