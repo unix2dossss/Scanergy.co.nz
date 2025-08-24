@@ -88,6 +88,12 @@ export default function Page() {
             </div>
           </div>
         </section>
+
+        <Separator />
+
+        <div className="text-xs text-muted-foreground leading-relaxed">
+          Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
+        </div>
       </div>
     </main>
   );
