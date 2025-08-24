@@ -59,6 +59,121 @@ export default function Page() {
             </div>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Extracted Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="brand">Brand</Label>
+              </div>
+              <Input
+                id="brand"
+                placeholder="e.g. Samsung"
+                defaultValue="Samsung"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="model">Model</Label>
+              </div>
+              <Input
+                id="model"
+                placeholder="e.g. RT29K5035"
+                defaultValue="RT29K5035"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Category</Label>
+              </div>
+              <Select defaultValue="refrigerator">
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="refrigerator">Refrigerator</SelectItem>
+                  <SelectItem value="washing-machine">Washing Machine</SelectItem>
+                  <SelectItem value="dryer">Dryer</SelectItem>
+                  <SelectItem value="dishwasher">Dishwasher</SelectItem>
+                  <SelectItem value="microwave">Microwave</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Separator />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="voltage">Voltage</Label>
+                  <Badge variant="outline" className="text-[10px] px-2 py-0.5">±5%</Badge>
+                </div>
+                <div className="relative">
+                  <Input
+                    id="voltage"
+                    type="number"
+                    inputMode="numeric"
+                    placeholder="e.g. 230"
+                    defaultValue={230}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    V
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="wattage">Wattage</Label>
+                  <Badge variant="outline" className="text-[10px] px-2 py-0.5">auto</Badge>
+                </div>
+                <div className="relative">
+                  <Input
+                    id="wattage"
+                    type="number"
+                    inputMode="numeric"
+                    placeholder="e.g. 150"
+                    defaultValue={150}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    W
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2 sm:col-span-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="amps">Amps</Label>
+                  <Badge variant="outline" className="text-[10px] px-2 py-0.5">derived</Badge>
+                </div>
+                <div className="relative">
+                  <Input
+                    id="amps"
+                    type="number"
+                    inputMode="numeric"
+                    placeholder="e.g. 0.65"
+                    defaultValue={0.65}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                    A
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+
+          <CardFooter className="pt-0">
+            <div className="text-xs text-muted-foreground">
+              Review the fields above. You can edit anything before submitting.
+            </div>
+          </CardFooter>
+        </Card>
       </main>
     </div>
   );
