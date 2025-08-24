@@ -62,6 +62,32 @@ export default function Page() {
             </label>
           </CardContent>
         </Card>
+
+        <section aria-label="Image preview">
+          <div className="text-sm font-medium mb-2">Preview</div>
+          <div className="relative rounded-xl border overflow-hidden bg-muted">
+            <div className="aspect-[3/4] flex items-center justify-center">
+              <div className="text-center px-6 py-10">
+                <div className="text-sm text-muted-foreground">
+                  No image selected yet
+                  <br />
+                  <span className="text-xs">Choose “Take Photo” or “Upload”.</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="absolute top-2 right-2 flex gap-2">
+              <Button variant="secondary" size="sm" aria-label="Retake">
+                <RotateCcw className="h-4 w-4 mr-1" />
+                Retake
+              </Button>
+              <Button variant="secondary" size="sm" aria-label="Remove">
+                <X className="h-4 w-4 mr-1" />
+                Remove
+              </Button>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );
