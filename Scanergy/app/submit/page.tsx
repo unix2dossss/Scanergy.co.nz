@@ -112,6 +112,30 @@ export default function SubmitPage() {
             </Button>
           </CardFooter>
         </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Preflight Checks</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <div className="flex items-center gap-2">
+              <Checkbox checked />
+              All required fields present
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox checked />
+              Image attached
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox checked />
+              Network available
+            </div>
+            <Separator />
+            <div className="text-xs text-muted-foreground">
+              No duplicate model detected
+            </div>
+          </CardContent>
+        </Card>
       </main>
 
       <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
