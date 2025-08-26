@@ -105,6 +105,12 @@ export default function SubmitPage() {
             </div>
           </CardContent>
 
+          <CardFooter className="pt-0">
+            <Button variant="outline" size="sm" className="gap-1.5">
+              <Pencil className="h-4 w-4" />
+              Edit Details
+            </Button>
+          </CardFooter>
         </Card>
       </main>
 
