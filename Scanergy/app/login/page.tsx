@@ -65,7 +65,7 @@ export default function Page() {
               <h2 className="text-xl font-medium mb-4">Welcome back</h2>
               <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
                 <div>
-                  <Label htmlFor="login-username">Username</Label>
+                  <Label htmlFor="login-username">Email</Label>
                   <div className="relative mt-1">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
                     <Input id="login-username" className="pl-9 pr-9" />
@@ -135,7 +135,7 @@ export default function Page() {
                 </div>
 
                 <div>
-                  <Label htmlFor="signup-username">Username</Label>
+                  <Label htmlFor="signup-username">Email</Label>
                   <div className="relative mt-1">
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
                     <Input id="signup-username" className="pl-9 pr-9" />
