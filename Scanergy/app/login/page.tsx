@@ -1,17 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
 
 export default function Page() {
-  const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialTab = useMemo(() => {
+    const q = searchParams.get("tab");
+    return q === "signup" ? "signup" : "login";
+  }, [searchParams]);
+
+  const [tab, setTab] = useState<"login" | "signup">(initialTab as "login" | "signup");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [showSignupConfirm, setShowSignupConfirm] = useState(false);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    if (url.toString() !== window.location.href) {
+      router.replace(`${url.pathname}?${url.searchParams.toString()}`);
+    }
+  }, [tab, router]);
 
   return (
     <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-8">
@@ -31,75 +51,162 @@ export default function Page() {
             />
           </div>
 
-          <h2 className="text-xl font-medium mb-4">Welcome back</h2>
+          <Tabs
+            value={tab}
+            onValueChange={(v) => setTab(v as "login" | "signup")}
+            className="w-full"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Login</TabsTrigger>
+              <TabsTrigger value="signup">Create account</TabsTrigger>
+            </TabsList>
 
-          <form className="w-full space-y-4 text-left">
-            <div>
-              <Label htmlFor="username">Username</Label>
-              <div className="relative mt-1">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-                <Input
-                  id="username"
-                  // placeholder="johndoe"
-                  className="pl-9 pr-9"
-                />
-              </div>
-            </div>
+            <TabsContent value="login" className="pt-6">
+              <h2 className="text-xl font-medium mb-4">Welcome back</h2>
+              <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
+                <div>
+                  <Label htmlFor="login-username">Email</Label>
+                  <div className="relative mt-1">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                    <Input id="login-username" className="pl-9 pr-9" />
+                  </div>
+                </div>
 
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <div className="relative mt-1">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  // placeholder="••••••••"
-                  className="pl-9 pr-9"
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
+                <div>
+                  <Label htmlFor="login-password">Password</Label>
+                  <div className="relative mt-1">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                    <Input
+                      id="login-password"
+                      type={showLoginPassword ? "text" : "password"}
+                      className="pl-9 pr-9"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showLoginPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowLoginPassword((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                    >
+                      {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox id="remember" defaultChecked />
-                <span>Remember me</span>
-              </label>
-              <Link
-                href="#"
-                className="text-sm underline underline-offset-4"
-                onClick={(e) => e.preventDefault()}
-              >
-                Forgot password?
-              </Link>
-            </div>
+                <div className="flex items-center justify-between">
+                  <label className="flex items-center gap-2 text-sm">
+                    <Checkbox id="remember" defaultChecked />
+                    <span>Remember me</span>
+                  </label>
+                  <Link
+                    href="#"
+                    className="text-sm underline underline-offset-4"
+                    onClick={(e) => e.preventDefault()}
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
 
-            <Button type="button" className="w-full">
-              Login
-            </Button>
+                <Button type="button" className="w-full">
+                  Login
+                </Button>
 
-            <p className="text-center text-sm text-muted-foreground">
-              New here?{" "}
-              <Link
-                href="#"
-                onClick={(e) => e.preventDefault()}
-                className="underline underline-offset-4"
-              >
-                Create an account
-              </Link>
-            </p>
-          </form>
+                <p className="text-center text-sm text-muted-foreground">
+                  New here?{" "}
+                  <button
+                    type="button"
+                    onClick={() => setTab("signup")}
+                    className="underline underline-offset-4"
+                  >
+                    Create an account
+                  </button>
+                </p>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="signup" className="pt-6">
+              <h2 className="text-xl font-medium mb-4">Create your account</h2>
+              <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
+                <div>
+                  <Label htmlFor="signup-name">Full name</Label>
+                  <div className="relative mt-1">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                    <Input id="signup-name" className="pl-9 pr-9" />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="signup-username">Email</Label>
+                  <div className="relative mt-1">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                    <Input id="signup-username" className="pl-9 pr-9" />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="signup-password">Password</Label>
+                  <div className="relative mt-1">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                    <Input
+                      id="signup-password"
+                      type={showSignupPassword ? "text" : "password"}
+                      className="pl-9 pr-9"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showSignupPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowSignupPassword((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                    >
+                      {showSignupPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="signup-confirm">Confirm password</Label>
+                  <div className="relative mt-1">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                    <Input
+                      id="signup-confirm"
+                      type={showSignupConfirm ? "text" : "password"}
+                      className="pl-9 pr-9"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showSignupConfirm ? "Hide password" : "Show password"}
+                      onClick={() => setShowSignupConfirm((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                    >
+                      {showSignupConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox id="terms" />
+                  <span>
+                    I agree to the <a className="underline underline-offset-4" href="#">Terms</a> &{" "}
+                    <a className="underline underline-offset-4" href="#">Privacy</a>
+                  </span>
+                </label>
+
+                <Button type="button" className="w-full">
+                  Create account
+                </Button>
+
+                <p className="text-center text-sm text-muted-foreground">
+                  Already have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => setTab("login")}
+                    className="underline underline-offset-4"
+                  >
+                    Log in
+                  </button>
+                </p>
+              </form>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </main>
