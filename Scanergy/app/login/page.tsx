@@ -11,6 +11,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from 'next/server';
+import { Value } from "@radix-ui/react-select";
 
 function AuthSkeleton() {
   return (
@@ -26,6 +29,7 @@ function AuthSkeleton() {
     </div>
   );
 }
+
 
 export default function Page() {
   return (
@@ -68,6 +72,22 @@ function AuthTabs() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showSignupConfirm, setShowSignupConfirm] = useState(false);
+  const [getSignUpForm, setSignUpForm] = useState({
+    username: "",
+    password: "",
+  });
+
+
+  const signUp = async () => {
+    console.log("in signup");
+    const response = await fetch(`${origin}/app/api/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ userEmail: getSignUpForm.username, userPassword: getSignUpForm.password }),
+    });
+
+    console.log(response);
+  }
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -148,7 +168,7 @@ function AuthTabs() {
 
       <TabsContent value="signup" className="pt-6">
         <h2 className="text-xl font-medium mb-4">Create your account</h2>
-        <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
+        <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signUp(); }}>
           <div>
             <Label htmlFor="signup-name">Full name</Label>
             <div className="relative mt-1">
@@ -161,7 +181,12 @@ function AuthTabs() {
             <Label htmlFor="signup-username">Email</Label>
             <div className="relative mt-1">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input id="signup-username" className="pl-9 pr-9" />
+              <Input 
+                id="signup-username" 
+                className="pl-9 pr-9" 
+                value={getSignUpForm.username}
+                onChange={e => setSignUpForm({ ...getSignUpForm, username: e.target.value })}
+              />
             </div>
           </div>
 
@@ -173,6 +198,9 @@ function AuthTabs() {
                 id="signup-password"
                 type={showSignupPassword ? "text" : "password"}
                 className="pl-9 pr-9"
+                value={getSignUpForm.password}
+                onChange={e => setSignUpForm({ ...getSignUpForm, password: e.target.value })
+              }
               />
               <button
                 type="button"
@@ -213,7 +241,7 @@ function AuthTabs() {
             </span>
           </label>
 
-          <Button type="button" className="w-full">
+          <Button type="button" className="w-full" onSubmit={e => signUp() } >
             Create account
           </Button>
 

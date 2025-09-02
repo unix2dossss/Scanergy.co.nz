@@ -8,3 +8,9 @@ export default async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 }
+// export async function getUser() {
+//   const { auth } = createClient();
+//   const user = (await auth.getUser()).data.user;
+
+//   return user;
+// }
