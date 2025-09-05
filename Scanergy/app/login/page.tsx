@@ -79,7 +79,7 @@ function AuthTabs() {
 
 
   const signUp = async () => {
-    console.log("in signup");
+    console.log("email:", getSignUpForm.username, "password", getSignUpForm.password);
     const response = await fetch(`/api/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
