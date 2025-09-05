@@ -80,7 +80,7 @@ function AuthTabs() {
 
   const signUp = async () => {
     console.log("in signup");
-    const response = await fetch(`${origin}/app/api/signup`, {
+    const response = await fetch(`/api/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ userEmail: getSignUpForm.username, userPassword: getSignUpForm.password }),
@@ -149,7 +149,7 @@ function AuthTabs() {
             </Link>
           </div>
 
-          <Button type="button" className="w-full">
+          <Button type="submit" className="w-full cursor-pointer">
             Login
           </Button>
 
@@ -241,7 +241,7 @@ function AuthTabs() {
             </span>
           </label>
 
-          <Button type="button" className="w-full" onSubmit={e => signUp() } >
+          <Button type="submit" className="w-full cursor-pointer">
             Create account
           </Button>
 
