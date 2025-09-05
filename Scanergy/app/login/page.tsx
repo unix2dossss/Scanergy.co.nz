@@ -77,6 +77,11 @@ function AuthTabs() {
     password: "",
   });
 
+  const [getSignInForm, setSignInForm] = useState({
+    username: "",
+    password: "",
+  })
+
 
   const signUp = async () => {
     console.log("email:", getSignUpForm.username, "password", getSignUpForm.password);
@@ -87,6 +92,29 @@ function AuthTabs() {
     });
 
     console.log(response);
+
+    const data = await response.json();
+    if(!data.error){
+      router.push("/capture");
+    }
+  }
+
+  const signIn = async () => {
+    console.log("email:", getSignInForm.username, "password", getSignInForm.password);
+    const response = await fetch(`/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ userEmail: getSignInForm.username, userPassword: getSignInForm.password }),
+    });
+
+    console.log(response);
+
+    if (response.status === 401) {
+      console.log("unauthorised")
+      // give user error
+      return;
+    }
+    router.push("/capture");
   }
 
   useEffect(() => {
@@ -106,12 +134,17 @@ function AuthTabs() {
 
       <TabsContent value="login" className="pt-6">
         <h2 className="text-xl font-medium mb-4">Welcome back</h2>
-        <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
+        <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
           <div>
             <Label htmlFor="login-username">Email</Label>
             <div className="relative mt-1">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input id="login-username" className="pl-9 pr-9" />
+              <Input 
+                id="login-username" 
+                value={getSignInForm.username} 
+                onChange={e => setSignInForm({ ...getSignInForm, username: e.target.value })}
+                className="pl-9 pr-9" 
+              />
             </div>
           </div>
 
@@ -122,6 +155,8 @@ function AuthTabs() {
               <Input
                 id="login-password"
                 type={showLoginPassword ? "text" : "password"}
+                value={getSignInForm.password}
+                onChange={e => setSignInForm({ ...getSignInForm, password: e.target.value })}
                 className="pl-9 pr-9"
               />
               <button

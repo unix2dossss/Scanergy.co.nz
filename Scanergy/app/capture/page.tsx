@@ -1,6 +1,8 @@
 'use client';
 
 import { Camera, ImagePlus, X, RotateCcw, Check } from "lucide-react";
+import { useEffect } from "react";
+import { supabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -8,7 +10,17 @@ import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 
 
+
+
 export default function Page() {
+  // useEffect(() => {
+  //   const checkAuth = async () => {
+  //     const { data: { user }, error: authError } = await supabase.auth.getUser();
+  //     if (authError || !user) {
+  //       return;
+  //     }
+  // };
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
