@@ -11,6 +11,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from 'next/server';
+import { Value } from "@radix-ui/react-select";
 
 function AuthSkeleton() {
   return (
@@ -26,6 +29,7 @@ function AuthSkeleton() {
     </div>
   );
 }
+
 
 export default function Page() {
   return (
@@ -68,6 +72,50 @@ function AuthTabs() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showSignupConfirm, setShowSignupConfirm] = useState(false);
+  const [getSignUpForm, setSignUpForm] = useState({
+    username: "",
+    password: "",
+  });
+
+  const [getSignInForm, setSignInForm] = useState({
+    username: "",
+    password: "",
+  })
+
+
+  const signUp = async () => {
+    console.log("email:", getSignUpForm.username, "password", getSignUpForm.password);
+    const response = await fetch(`/api/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ userEmail: getSignUpForm.username, userPassword: getSignUpForm.password }),
+    });
+
+    console.log(response);
+
+    const data = await response.json();
+    if(!data.error){
+      router.push("/login?tab=login");
+    }
+  }
+
+  const signIn = async () => {
+    console.log("email:", getSignInForm.username, "password", getSignInForm.password);
+    const response = await fetch(`/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ userEmail: getSignInForm.username, userPassword: getSignInForm.password }),
+    });
+
+    console.log(response);
+
+    if (response.status === 401) {
+      console.log("unauthorised")
+      // give user error
+      return;
+    }
+    router.push("/capture");
+  }
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -86,12 +134,17 @@ function AuthTabs() {
 
       <TabsContent value="login" className="pt-6">
         <h2 className="text-xl font-medium mb-4">Welcome back</h2>
-        <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
+        <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
           <div>
             <Label htmlFor="login-username">Email</Label>
             <div className="relative mt-1">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input id="login-username" className="pl-9 pr-9" />
+              <Input 
+                id="login-username" 
+                value={getSignInForm.username} 
+                onChange={e => setSignInForm({ ...getSignInForm, username: e.target.value })}
+                className="pl-9 pr-9" 
+              />
             </div>
           </div>
 
@@ -102,6 +155,8 @@ function AuthTabs() {
               <Input
                 id="login-password"
                 type={showLoginPassword ? "text" : "password"}
+                value={getSignInForm.password}
+                onChange={e => setSignInForm({ ...getSignInForm, password: e.target.value })}
                 className="pl-9 pr-9"
               />
               <button
@@ -129,7 +184,7 @@ function AuthTabs() {
             </Link>
           </div>
 
-          <Button type="button" className="w-full">
+          <Button type="submit" className="w-full cursor-pointer">
             Login
           </Button>
 
@@ -148,7 +203,7 @@ function AuthTabs() {
 
       <TabsContent value="signup" className="pt-6">
         <h2 className="text-xl font-medium mb-4">Create your account</h2>
-        <form className="w-full space-y-4 text-left" onSubmit={(e) => e.preventDefault()}>
+        <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signUp(); }}>
           <div>
             <Label htmlFor="signup-name">Full name</Label>
             <div className="relative mt-1">
@@ -161,7 +216,12 @@ function AuthTabs() {
             <Label htmlFor="signup-username">Email</Label>
             <div className="relative mt-1">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input id="signup-username" className="pl-9 pr-9" />
+              <Input 
+                id="signup-username" 
+                className="pl-9 pr-9" 
+                value={getSignUpForm.username}
+                onChange={e => setSignUpForm({ ...getSignUpForm, username: e.target.value })}
+              />
             </div>
           </div>
 
@@ -173,6 +233,9 @@ function AuthTabs() {
                 id="signup-password"
                 type={showSignupPassword ? "text" : "password"}
                 className="pl-9 pr-9"
+                value={getSignUpForm.password}
+                onChange={e => setSignUpForm({ ...getSignUpForm, password: e.target.value })
+              }
               />
               <button
                 type="button"
@@ -213,7 +276,7 @@ function AuthTabs() {
             </span>
           </label>
 
-          <Button type="button" className="w-full">
+          <Button type="submit" className="w-full cursor-pointer">
             Create account
           </Button>
 
