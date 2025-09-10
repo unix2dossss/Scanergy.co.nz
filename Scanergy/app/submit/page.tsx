@@ -3,6 +3,7 @@
 import { ArrowLeft, Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import Link from "next/link"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,9 +17,11 @@ export default function SubmitPage() {
     <div className="min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="shrink-0">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
+          <Link href="/extract" passHref>
+            <Button variant="ghost" size="icon" className="shrink-0">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
           <h1 className="text-lg font-semibold tracking-tight">Submit</h1>
           <div className="ml-auto flex items-center gap-2">
           <Badge variant="outline" className="text-xs px-2">Status</Badge>

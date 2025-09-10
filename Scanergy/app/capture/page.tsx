@@ -1,7 +1,8 @@
 'use client'
 
-import { Camera, ImagePlus, X, RotateCcw, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Camera, ImagePlus, X, RotateCcw, ChevronRight } from 'lucide-react'
 import React from 'react'
+import Link from "next/link"
 import createClient from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -55,22 +56,27 @@ export default function Page() {
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="shrink-0">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
 
           <div className="ml-auto flex items-center gap-2">
             <Button variant="outline" size="sm" className="hidden sm:inline-flex">
-              Previous
+              Sign Out
             </Button>
-            <Button size="sm" className="hidden sm:inline-flex">
-              Next
-              <ChevronRight className="ml-1.5 h-4 w-4" />
-            </Button>
+            <Link href="/extract" passHref>
+              <Button size="sm" className="hidden sm:inline-flex">
+                Next
+                <ChevronRight className="ml-1.5 h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </div>
 
-        <div className="px-4 pb-3">
+        {/* <div className="px-4 pb-3">
           <Progress value={50} />
-        </div>
+        </div> */}
       </header>
 
       <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
@@ -159,9 +165,17 @@ export default function Page() {
         <div className="text-xs text-muted-foreground leading-relaxed">
           Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
         </div>
+        <Button
+            className="w-full"
+            onClick={() => handleUpload(file)}
+            disabled={!file || uploading}
+            aria-label="Upload Image"
+          >
+            {uploading ? 'Uploading…' : 'Upload Image'}
+          </Button>
       </div>
 
-      <footer className="fixed inset-x-0 bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* <footer className="fixed inset-x-0 bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto max-w-md px-4 py-3 grid grid-cols-1 gap-3">
           <Button
             className="w-full"
@@ -172,7 +186,7 @@ export default function Page() {
             {uploading ? 'Uploading…' : 'Continue'}
           </Button>
         </div>
-      </footer>
+      </footer> */}
     </main>
   )
 }
