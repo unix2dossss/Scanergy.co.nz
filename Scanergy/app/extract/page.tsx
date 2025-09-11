@@ -30,11 +30,11 @@ export default function Page() {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
           <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+              <Button variant="outline" size="sm" className="inline-flex">
                 Sign Out
               </Button>
             <Link href="/submit" passHref>
-              <Button size="sm" className="hidden sm:inline-flex">
+              <Button size="sm" className="inline-flex">
                 Next
                 <ChevronRight className="ml-1.5 h-4 w-4" />
               </Button>

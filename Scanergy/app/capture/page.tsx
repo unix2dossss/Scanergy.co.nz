@@ -62,11 +62,11 @@ export default function Page() {
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
 
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+            <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
             <Link href="/extract" passHref>
-              <Button size="sm" className="hidden sm:inline-flex">
+              <Button size="sm" className="inline-flex">
                 Next
                 <ChevronRight className="ml-1.5 h-4 w-4" />
               </Button>
@@ -79,7 +79,7 @@ export default function Page() {
         </div> */}
       </header>
 
-      <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
+      <div className="flex-1 px-4 pt-4 pb-4 space-y-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg">Add an image</CardTitle>
