@@ -29,7 +29,7 @@ export default function SubmitPage() {
         </div>
       </header>
 
-      <main className="max-w-md mx-auto w-full px-4 pt-4 pb-32 space-y-4">
+      <main className="max-w-md mx-auto w-full px-4 pt-4 pb-4 space-y-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Review Details</CardTitle>
