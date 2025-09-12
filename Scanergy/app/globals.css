@@ -1,3 +1,4 @@
+/* app/globals.css */
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -53,12 +54,12 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.22 0 0);
+  --secondary-foreground: oklch(0.96 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: oklch(0.24 0 0);
+  --accent-foreground: oklch(0.96 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -79,44 +80,56 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Surfaces (subtle steps so sections separate) */
+  --background: oklch(0.13 0 0);  /* page */
+  --card:       oklch(0.16 0 0);  /* panels/cards */
+  --popover:    oklch(0.16 0 0);
+  --muted:      oklch(0.18 0 0);  /* filled neutrals (e.g., headers/strips) */
+  --secondary:  oklch(0.18 0 0);  /* same step as muted for chips */
+
+  /* Text */
+  --foreground:         oklch(0.98 0 0);  /* readable white */
+  --muted-foreground:   oklch(0.78 0 0);  /* labels/help text */
+
+  /* Brand/accents (monochrome-friendly) */
+  --primary:            oklch(0.92 0 0);  /* light button on dark */
+  --primary-foreground: oklch(0.20 0 0);
+  --accent:             oklch(0.22 0 0);
+  --accent-foreground:  oklch(0.98 0 0);
+  --destructive:        oklch(0.70 0.19 22);
+
+  /* Lines / inputs / focus */
+  --border: oklch(1 0 0 / 0.08);   /* was ~0.12 */
+  --input:  oklch(1 0 0 / 0.12);   /* was ~0.16 */
+  --ring:   oklch(0.80 0 0);
+
+  /* Charts (leave as-is or tweak later) */
+  --chart-1: oklch(0.62 0.22 265);
+  --chart-2: oklch(0.70 0.17 162);
+  --chart-3: oklch(0.76 0.18 70);
+  --chart-4: oklch(0.66 0.26 304);
+  --chart-5: oklch(0.66 0.25 16);
+
+  /* Sidebar (kept consistent with card) */
+  --sidebar:                      var(--card);
+  --sidebar-foreground:           var(--foreground);
+  --sidebar-primary:              oklch(0.62 0.22 265);
+  --sidebar-primary-foreground:   var(--foreground);
+  --sidebar-accent:               var(--secondary);
+  --sidebar-accent-foreground:    var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring:                 var(--ring);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+
+/* clearer separators on dark */
+hr, [role="separator"] { background-color: var(--border); opacity: 1; }
+
+/* a little lift for cards on dark without turning them gray */
+.dark .shadow-sm, .dark .shadow, .dark .shadow-md {
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.06) inset,
+    0 8px 24px oklch(1 0 0 / 0.05);
 }

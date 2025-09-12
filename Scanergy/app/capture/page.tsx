@@ -1,18 +1,20 @@
-'use client'
+"use client";
 
-import { ArrowLeft, Camera, ImagePlus, X, RotateCcw, ChevronRight } from 'lucide-react'
-import React from 'react'
-import createClient from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
-import { Progress } from '@/components/ui/progress'
-import useUploadToSupabase from '@/components/uploadtosupabase'
+import { ArrowLeft, Camera, ImagePlus, X, RotateCcw, ChevronRight } from "lucide-react";
+import React from "react";
+import Link from "next/link";
+import createClient from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import useUploadToSupabase from "@/components/uploadtosupabase";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export default function Page() {
-  const router = useRouter()
-  const supabase = createClient()
+  const router = useRouter();
+  const supabase = createClient();
 
   const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase()
 
@@ -23,11 +25,11 @@ export default function Page() {
 
   React.useEffect(() => {
     const checkAuth = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) router.push('/login')
-    }
-    checkAuth()
-  }, [supabase, router])
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) router.push("/login");
+    };
+    checkAuth();
+  }, [supabase, router]);
 
   const fileToDataURL = (f: File) =>
     new Promise<string>((resolve, reject) => {
@@ -104,6 +106,7 @@ export default function Page() {
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
 
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle /> {/* to the LEFT of Sign Out */}
             <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
@@ -118,10 +121,6 @@ export default function Page() {
             </Button> */}
           </div>
         </div>
-
-        {/* <div className="px-4 pb-3">
-          <Progress value={50} />
-        </div> */}
       </header>
 
       <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
@@ -131,14 +130,7 @@ export default function Page() {
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
             <label htmlFor="capture-camera" className="cursor-pointer" aria-label="Take a photo">
-              <input
-                id="capture-camera"
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={onCameraChange}
-              />
+              <input id="capture-camera" type="file" accept="image/*" capture="environment" className="hidden" onChange={onCameraChange} />
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <Camera className="h-6 w-6 mb-2" />
                 <span className="text-sm font-medium">Take Photo</span>
@@ -147,13 +139,7 @@ export default function Page() {
             </label>
 
             <label htmlFor="capture-upload" className="cursor-pointer" aria-label="Upload from device">
-              <input
-                id="capture-upload"
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={onUploadChange}
-              />
+              <input id="capture-upload" type="file" accept="image/*" className="hidden" onChange={onUploadChange} />
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <ImagePlus className="h-6 w-6 mb-2" />
                 <span className="text-sm font-medium">Upload</span>
@@ -194,12 +180,7 @@ export default function Page() {
 
           {!!message && <p className="text-xs text-muted-foreground mt-2">{message}</p>}
           {!!url && (
-            <a
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs text-blue-600 underline break-all"
-            >
+            <a href={url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 underline break-all">
               Open uploaded file
             </a>
           )}
@@ -237,5 +218,5 @@ export default function Page() {
         </div>
       </footer>
     </main>
-  )
+  );
 }
