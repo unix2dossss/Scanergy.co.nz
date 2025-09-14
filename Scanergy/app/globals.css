@@ -80,47 +80,42 @@
 }
 
 .dark {
-  /* Surfaces (subtle steps so sections separate) */
-  --background: oklch(0.13 0 0);  /* page */
-  --card:       oklch(0.16 0 0);  /* panels/cards */
-  --popover:    oklch(0.16 0 0);
-  --muted:      oklch(0.18 0 0);  /* filled neutrals (e.g., headers/strips) */
-  --secondary:  oklch(0.18 0 0);  /* same step as muted for chips */
+/* Surfaces */
+--background: oklch(0.18 0 0); /* page darker so card stands out */
+--card: oklch(0.18 0 0); /* form/panels neutral grey */
+--popover: oklch(0.18 0 0);
+--muted: oklch(0.22 0 0); /* rails/filled neutrals */
 
-  /* Text */
-  --foreground:         oklch(0.98 0 0);  /* readable white */
-  --muted-foreground:   oklch(0.78 0 0);  /* labels/help text */
 
-  /* Brand/accents (monochrome-friendly) */
-  --primary:            oklch(0.92 0 0);  /* light button on dark */
-  --primary-foreground: oklch(0.20 0 0);
-  --accent:             oklch(0.22 0 0);
-  --accent-foreground:  oklch(0.98 0 0);
-  --destructive:        oklch(0.70 0.19 22);
+/* Text */
+--foreground: oklch(0.98 0 0);
+--muted-foreground: oklch(0.78 0 0);
 
-  /* Lines / inputs / focus */
-  --border: oklch(1 0 0 / 0.08);   /* was ~0.12 */
-  --input:  oklch(1 0 0 / 0.12);   /* was ~0.16 */
-  --ring:   oklch(0.80 0 0);
 
-  /* Charts (leave as-is or tweak later) */
-  --chart-1: oklch(0.62 0.22 265);
-  --chart-2: oklch(0.70 0.17 162);
-  --chart-3: oklch(0.76 0.18 70);
-  --chart-4: oklch(0.66 0.26 304);
-  --chart-5: oklch(0.66 0.25 16);
+/* Brand/accents */
+--primary: oklch(0.92 0 0);
+--primary-foreground: oklch(0.20 0 0);
+--accent: oklch(0.22 0 0);
+--accent-foreground: oklch(0.98 0 0);
 
-  /* Sidebar (kept consistent with card) */
-  --sidebar:                      var(--card);
-  --sidebar-foreground:           var(--foreground);
-  --sidebar-primary:              oklch(0.62 0.22 265);
-  --sidebar-primary-foreground:   var(--foreground);
-  --sidebar-accent:               var(--secondary);
-  --sidebar-accent-foreground:    var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring:                 var(--ring);
-  --card-foreground: var(--foreground);
-  --popover-foreground: var(--foreground);
+
+/* Lines / inputs / focus (softer) */
+--border: oklch(1 0 0 / 0.06);
+--input: oklch(1 0 0 / 0.10);
+--ring: oklch(0.80 0 0 / 0.40);
+
+
+/* Sidebar follows card */
+--sidebar: var(--card);
+--sidebar-foreground: var(--foreground);
+--sidebar-primary: oklch(0.62 0.22 265);
+--sidebar-primary-foreground: var(--foreground);
+--sidebar-accent: var(--muted);
+--sidebar-accent-foreground: var(--foreground);
+--sidebar-border: var(--border);
+--sidebar-ring: var(--ring);
+--card-foreground: var(--foreground);
+--popover-foreground: var(--foreground);
 }
 
 
