@@ -6,6 +6,15 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_KEY || process.env.OPENAI_API_KEY,
 });
 
+interface OpenAIResponse {
+  output_text?: string;
+  output?: Array<{
+    content?: Array<{
+      text?: string;
+    }>;
+  }>;
+}
+
 const prompt = `
 You are extracting appliance label fields from an image.
 
@@ -55,13 +64,15 @@ export async function POST(req: Request): Promise<Response> {
       ],
     });
 
+    const typedResp = resp as OpenAIResponse;
+
     const outputText =
-      (resp as any).output_text ??
-      (resp as any)?.output?.[0]?.content?.[0]?.text ??
+      typedResp.output_text ??
+      typedResp.output?.[0]?.content?.[0]?.text ??
       null;
 
     return Response.json(
-      outputText ? { output_text: outputText } : resp,
+      outputText ? { output_text: outputText } : typedResp,
       { status: 200 }
     );
   } catch (err) {
