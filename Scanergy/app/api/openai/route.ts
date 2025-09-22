@@ -23,11 +23,14 @@ STRICT RULES:
 - If a field is not clearly visible or legible, return null for that field.
 - If multiple candidates exist, pick the clearest one. If uncertain, use null.
 - Preserve units exactly as written (e.g., "A", "V", "W", "Hz") in the value string.
-- Trim whitespace. Do not add extra words or units that aren't there.
+- Trim whitespace. Do not add extra words or units that aren't there. If there are two values (such as in volts field), take the average.
 - Return ONLY the JSON object described by the schema. No extra text.
+- We also need the category of appliance (fridge, microwave, etc.). Select 4 if you do not know. May need to use the internet for this.
+- the category field MUST be a string representation of a number, here are the mappings: refrigerator: 1, electronics: 2, lights: 3, other: 4, kitchen appliances: 5, water pump: 6.
 
 FIELDS TO EXTRACT (exactly these keys):
 - brand: string | null
+- category: string
 - model_number: string | null
 - amps: string | null
 - volts: string | null

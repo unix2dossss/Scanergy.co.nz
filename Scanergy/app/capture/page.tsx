@@ -75,6 +75,8 @@ export default function Page() {
     if (!dataURL) return
     try {
       setExtracting(true)
+      //sets image to session storage for use in next page
+      sessionStorage.setItem("uploadedImage", dataURL)
       const res = await fetch('/api/openai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

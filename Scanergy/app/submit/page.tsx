@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { ArrowLeft, Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -11,8 +12,114 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useEffect } from 'react';
+
+type ExtractionResult = {
+  brand: string | null;
+  category: string;
+  model_number: string | null;
+  amps: string | null;
+  volts: string | null;
+  watts: string | null;
+  frequency: string | null;
+  other_markings: string[];
+};
 
 export default function SubmitPage() {
+
+  const [loading, setLoading] = useState(false)
+  const [data, setData] = useState<ExtractionResult | null>(null);
+  const [category, setCategory] = useState("4");
+
+useEffect(() => {
+    const raw = sessionStorage.getItem("extractionResult");
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        let text = parsed.output_text ?? "";
+
+        text = text.replace(/```json\s*([\s\S]*?)```/i, "$1").trim();
+
+        const obj: ExtractionResult = JSON.parse(text);
+        setData(obj);
+
+        console.log("Extraction JSON (pretty):");
+        Object.entries(obj).forEach(([key, value]) => {
+          console.log(`${key}:`, value);
+        });
+      } catch (err) {
+        console.error("Failed to parse extraction result:", err, raw);
+      }
+    } else {
+      console.log("No extraction result found.");
+    }
+  }, []);
+
+useEffect(() => {
+
+    const cat = data?.category ?? "4"
+    setCategory(cat.trim());
+
+  }, [data]);
+
+//   const updateSessionStorage = () => {
+//   const raw = sessionStorage.getItem("extractionResult");
+//   if (!raw) return;
+
+//   try {
+//     const parsed = JSON.parse(raw);
+//     let text = parsed.output_text ?? "";
+//     text = text.replace(/```json\s*([\s\S]*?)```/i, "$1").trim();
+//     const obj: ExtractionResult = JSON.parse(text);
+
+//     obj.category = category;
+
+//     parsed.output_text = "```json\n" + JSON.stringify(obj, null, 2) + "\n```";
+
+//     sessionStorage.setItem("extractionResult", JSON.stringify(parsed));
+//   } catch (err) {
+//     console.error("Failed to update session storage:", err);
+//   }
+// };
+
+  const updateField = (key: keyof ExtractionResult, value: any) => {
+    setData((prev) => {
+      const newData = {...prev, [key]: value} as ExtractionResult
+      sessionStorage.setItem("extractionResult", JSON.stringify(newData))
+      return newData
+    })
+  }
+
+  const handleSubmit = async () => {
+    try {
+      setLoading(true)
+
+      const raw = sessionStorage.getItem('extractionResult')
+      if (!raw) throw new Error('No extraction data found')
+      const obj: ExtractionResult = JSON.parse(raw)
+
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(obj)
+      })
+
+      if (!res.ok) {
+        throw new Error("Failed to save data.")
+      }
+
+      const result = await res.json()
+      console.log('server response', result)
+      alert('data saved successfully')
+    } catch (err) {
+      console.error(err)
+      alert(err)
+    } finally {
+      setLoading(false)
+    }
+  }
   return (
     <div className="min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -41,31 +148,36 @@ export default function SubmitPage() {
                 <div className="flex items-center justify-between">
                   <Label htmlFor="brand">Brand</Label>
                 </div>
-                <Input id="brand" defaultValue="Samsung" />
+                <Input id="brand" value={data?.brand ?? ""} onChange={(e) => 
+                updateField("brand", e.target.value)
+              }/>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="model">Model</Label>
                 </div>
-                <Input id="model" defaultValue="RT29K5035" />
+                <Input id="model" value={data?.model_number ?? ""} onChange={(e) =>
+                updateField("model_number", e.target.value)
+              } />
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Category</Label>
-                </div>
-                <Select defaultValue="refrigerator">
+                <Label>Category</Label>
+                <Select value={category} onValueChange={(val) => {
+                setCategory(val)
+                updateField("category", val)
+              }}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="refrigerator">Refrigerator</SelectItem>
-                    <SelectItem value="washing-machine">Washing Machine</SelectItem>
-                    <SelectItem value="dryer">Dryer</SelectItem>
-                    <SelectItem value="dishwasher">Dishwasher</SelectItem>
-                    <SelectItem value="microwave">Microwave</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="1">Refrigerator</SelectItem>
+                    <SelectItem value="2">Electronics</SelectItem>
+                    <SelectItem value="3">Lights</SelectItem>
+                    <SelectItem value="5">Kitchen Appliances</SelectItem>
+                    <SelectItem value="6">Water Pump</SelectItem>
+                    <SelectItem value="4">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -75,7 +187,7 @@ export default function SubmitPage() {
                   <Label htmlFor="voltage">Voltage</Label>
                 </div>
                 <div className="relative">
-                  <Input id="voltage" type="number" defaultValue={230} />
+                  <Input id="voltage" value={data?.volts?.replace(/[^\d.]/g, "") ?? ""} onChange={(e) => updateField("volts", e.target.value)}/>
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     V
                   </span>
@@ -87,7 +199,7 @@ export default function SubmitPage() {
                   <Label htmlFor="wattage">Wattage</Label>
                 </div>
                 <div className="relative">
-                  <Input id="wattage" type="number" defaultValue={150} />
+                  <Input id="wattage" value={data?.watts?.replace(/[^\d.]/g, "") ?? ""} onChange={(e) => updateField("watts", e.target.value)} />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     W
                   </span>
@@ -99,7 +211,7 @@ export default function SubmitPage() {
                   <Label htmlFor="amps">Amps</Label>
                 </div>
                 <div className="relative">
-                  <Input id="amps" type="number" defaultValue={0.65} />
+                  <Input id="amps" value={data?.amps?.replace(/[^\d.]/g, "") ?? ""} onChange={(e) => updateField("amps", e.target.value)} />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     A
                   </span>
@@ -145,7 +257,13 @@ export default function SubmitPage() {
         <div className="max-w-md mx-auto w-full px-4 py-3">
           <div className="flex items-center gap-2">
             <Button variant="outline" className="flex-1">Discard</Button>
-            <Button className="flex-[1.2]">Submit &amp; Sync</Button>
+            <Button 
+            className="flex-[1.2]"
+            onClick={handleSubmit}
+            disabled={loading}
+            >
+              {loading ? 'Submitting...' : 'Submit & Sync'}
+             </Button>
           </div>
         </div>
       </footer>

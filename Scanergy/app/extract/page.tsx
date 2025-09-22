@@ -19,6 +19,7 @@ import { Separator } from '@/components/ui/separator';
 
 type ExtractionResult = {
   brand: string | null;
+  category: string;
   model_number: string | null;
   amps: string | null;
   volts: string | null;
@@ -28,12 +29,19 @@ type ExtractionResult = {
 };
 
 export default function Page() {
+  const [previewURL, setPreviewURL] = useState<string | null>(null);
   const [data, setData] = useState<ExtractionResult | null>(null);
+  const [category, setCategory] = useState("4");
   const loggedRef = useRef(false);
 
   useEffect(() => {
     if (loggedRef.current) return;
     loggedRef.current = true;
+
+    const uploadedImage = sessionStorage.getItem("uploadedImage")
+    if (uploadedImage) {
+      setPreviewURL(uploadedImage)
+    }
 
     const raw = sessionStorage.getItem("extractionResult");
     if (raw) {
@@ -57,6 +65,21 @@ export default function Page() {
       console.log("No extraction result found.");
     }
   }, []);
+
+useEffect(() => {
+
+    const cat = data?.category ?? "4"
+    setCategory(cat.trim());
+
+  }, [data]);
+
+  const updateField = (key: keyof ExtractionResult, value: any) => {
+    setData((prev) => {
+      const newData = {...prev, [key]: value} as ExtractionResult
+      sessionStorage.setItem("extractionResult", JSON.stringify({output_text: JSON.stringify(newData)}))
+      return newData
+    })
+  }
 
   return (
     <div className="min-h-dvh bg-background flex flex-col">
@@ -89,11 +112,17 @@ export default function Page() {
           </CardHeader>
           <CardContent className="pt-0">
             <div className="relative aspect-[4/3] w-full rounded-xl border bg-muted grid place-items-center overflow-hidden">
-              <ImageIcon className="h-10 w-10 opacity-50" />
+              {previewURL && (
+                <img
+                src={previewURL}
+                alt="Uploaded preview"
+                className="object-contain w-full h-full"
+              />
+            )}
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
-                {data ? "Response logged to console." : "Make sure text is clear before confirming."}
+                Make sure text is clear before confirming.
               </span>
               <Button variant="outline" size="sm" className="gap-1.5">
                 <Pencil className="h-4 w-4" />
@@ -110,27 +139,34 @@ export default function Page() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="brand">Brand</Label>
-              <Input id="brand" placeholder="e.g. Samsung" defaultValue={data?.brand ?? ""} />
+              <Input id="brand" placeholder="e.g. Samsung" value={data?.brand ?? ""} onChange={(e) => 
+                updateField("brand", e.target.value)
+              } />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="model">Model</Label>
-              <Input id="model" placeholder="e.g. RT29K5035" defaultValue={data?.model_number ?? ""} />
+              <Input id="model" placeholder="e.g. RT29K5035" value={data?.model_number ?? ""} onChange={(e) =>
+                updateField("model_number", e.target.value)
+              } />
             </div>
 
             <div className="space-y-2">
               <Label>Category</Label>
-              <Select defaultValue="other">
-                <SelectTrigger>
+              <Select value={category} onValueChange={(val) => {
+                setCategory(val)
+                updateField("category", val)
+              }}>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="refrigerator">Refrigerator</SelectItem>
-                  <SelectItem value="washing-machine">Washing Machine</SelectItem>
-                  <SelectItem value="dryer">Dryer</SelectItem>
-                  <SelectItem value="dishwasher">Dishwasher</SelectItem>
-                  <SelectItem value="microwave">Microwave</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="1">Refrigerator</SelectItem>
+                  <SelectItem value="2">Electronics</SelectItem>
+                  <SelectItem value="3">Lights</SelectItem>
+                  <SelectItem value="5">Kitchen Appliances</SelectItem>
+                  <SelectItem value="6">Water Pump</SelectItem>
+                  <SelectItem value="4">Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -144,7 +180,8 @@ export default function Page() {
                   <Input
                     id="voltage"
                     placeholder="e.g. 230"
-                    defaultValue={data?.volts?.replace(/[^\d.]/g, "") ?? ""}
+                    value={data?.volts?.replace(/[^\d.]/g, "") ?? ""}
+                    onChange={(e) => updateField("volts", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     V
@@ -158,7 +195,8 @@ export default function Page() {
                   <Input
                     id="wattage"
                     placeholder="e.g. 150"
-                    defaultValue={data?.watts?.replace(/[^\d.]/g, "") ?? ""}
+                    value={data?.watts?.replace(/[^\d.]/g, "") ?? ""}
+                    onChange={(e) => updateField("watts", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     W
@@ -172,7 +210,8 @@ export default function Page() {
                   <Input
                     id="amps"
                     placeholder="e.g. 0.65"
-                    defaultValue={data?.amps?.replace(/[^\d.]/g, "") ?? ""}
+                    value={data?.amps?.replace(/[^\d.]/g, "") ?? ""}
+                    onChange={(e) => updateField("amps", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     A
