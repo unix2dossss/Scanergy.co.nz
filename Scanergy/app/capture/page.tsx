@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
 import useUploadToSupabase from '@/components/uploadtosupabase'
+import { handleSignOut } from "@/app/auth/handleSignOut"
 
 export default function Page() {
   const router = useRouter()
@@ -52,6 +53,10 @@ export default function Page() {
     handlePick(null)
   }
 
+  const signOut = () => {
+    // const response = await fetch(`/auth/`)
+  }
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -62,7 +67,7 @@ export default function Page() {
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
 
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" className="inline-flex">
+            <Button variant="outline" size="sm" className="inline-flex" onClick={handleSignOut}>
               Sign Out
             </Button>
             <Link href="/extract" passHref>
