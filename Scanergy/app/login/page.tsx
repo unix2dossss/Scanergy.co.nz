@@ -171,10 +171,10 @@ function AuthTabs() {
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox id="remember" defaultChecked />
+            {/* <label className="flex items-center gap-2 text-sm">
+              <Checkbox id="rememzber" defaultChecked />
               <span>Remember me</span>
-            </label>
+            </label> */}
             <Link
               href="#"
               className="text-sm underline underline-offset-4"
