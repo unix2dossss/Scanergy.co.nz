@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { handleSignOut } from "@/app/auth/handleSignOut"
+//import { Textarea } from '@/components/ui/textarea';
+
 import {
   Select,
   SelectContent,
@@ -133,12 +136,6 @@ useEffect(() => {
             <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
-            {/* <Link href="/submit" passHref>
-              <Button size="sm" className="inline-flex">
-                Next
-                <ChevronRight className="ml-1.5 h-4 w-4" />
-              </Button>
-            </Link> */}
           </div>
         </div>
       </header>
