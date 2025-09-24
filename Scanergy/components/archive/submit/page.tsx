@@ -263,7 +263,7 @@ useEffect(() => {
             onClick={handleSubmit}
             disabled={loading}
             >
-              {loading ? 'Submitting...' : 'Submit & Sync'}
+              {loading ? 'Submitting...' : 'Submit'}
              </Button>
           </div>
         </div>
