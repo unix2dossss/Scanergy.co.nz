@@ -96,7 +96,7 @@ function AuthTabs() {
 
     const data = await response.json();
     if(!data.error){
-      router.push("/login?tab=login");
+      setTab("login");
     }
   }
 
