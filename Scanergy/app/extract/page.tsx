@@ -1,13 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 'use client';
 
-//import { useState } from 'react';
-import { ArrowLeft, Check, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
-import Link from "next/link"
+import { useEffect, useState, useRef } from "react";
+import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
+import Link from "next/link";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-//import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -18,7 +19,70 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 
+type ExtractionResult = {
+  brand: string | null;
+  category: string;
+  model_number: string | null;
+  amps: string | null;
+  volts: string | null;
+  watts: string | null;
+  frequency: string | null;
+  other_markings: string[];
+};
+
 export default function Page() {
+  const [previewURL, setPreviewURL] = useState<string | null>(null);
+  const [data, setData] = useState<ExtractionResult | null>(null);
+  const [category, setCategory] = useState("4");
+  const loggedRef = useRef(false);
+
+  useEffect(() => {
+    if (loggedRef.current) return;
+    loggedRef.current = true;
+
+    const uploadedImage = sessionStorage.getItem("uploadedImage")
+    if (uploadedImage) {
+      setPreviewURL(uploadedImage)
+    }
+
+    const raw = sessionStorage.getItem("extractionResult");
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        let text = parsed.output_text ?? "";
+
+        text = text.replace(/```json\s*([\s\S]*?)```/i, "$1").trim();
+
+        const obj: ExtractionResult = JSON.parse(text);
+        setData(obj);
+
+        console.log("Extraction JSON (pretty):");
+        Object.entries(obj).forEach(([key, value]) => {
+          console.log(`${key}:`, value);
+        });
+      } catch (err) {
+        console.error("Failed to parse extraction result:", err, raw);
+      }
+    } else {
+      console.log("No extraction result found.");
+    }
+  }, []);
+
+useEffect(() => {
+
+    const cat = data?.category ?? "4"
+    setCategory(cat.trim());
+
+  }, [data]);
+
+  const updateField = (key: keyof ExtractionResult, value: any) => {
+    setData((prev) => {
+      const newData = {...prev, [key]: value} as ExtractionResult
+      sessionStorage.setItem("extractionResult", JSON.stringify({output_text: JSON.stringify(newData)}))
+      return newData
+    })
+  }
+
   return (
     <div className="min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -30,9 +94,9 @@ export default function Page() {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
           <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" size="sm" className="inline-flex">
-                Sign Out
-              </Button>
+            <Button variant="outline" size="sm" className="inline-flex">
+              Sign Out
+            </Button>
             <Link href="/submit" passHref>
               <Button size="sm" className="inline-flex">
                 Next
@@ -50,7 +114,13 @@ export default function Page() {
           </CardHeader>
           <CardContent className="pt-0">
             <div className="relative aspect-[4/3] w-full rounded-xl border bg-muted grid place-items-center overflow-hidden">
-              <ImageIcon className="h-10 w-10 opacity-50" />
+              {previewURL && (
+                <img
+                src={previewURL}
+                alt="Uploaded preview"
+                className="object-contain w-full h-full"
+              />
+            )}
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
@@ -70,45 +140,35 @@ export default function Page() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="brand">Brand</Label>
-                <Badge variant="secondary" className="text-[10px] px-2 py-0.5">92% confidence</Badge>
-              </div>
-              <Input
-                id="brand"
-                placeholder="e.g. Samsung"
-                defaultValue="Samsung"
-              />
+              <Label htmlFor="brand">Brand</Label>
+              <Input id="brand" placeholder="e.g. Samsung" value={data?.brand ?? ""} onChange={(e) => 
+                updateField("brand", e.target.value)
+              } />
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="model">Model</Label>
-                <Badge variant="secondary" className="text-[10px] px-2 py-0.5">88% confidence</Badge>
-              </div>
-              <Input
-                id="model"
-                placeholder="e.g. RT29K5035"
-                defaultValue="RT29K5035"
-              />
+              <Label htmlFor="model">Model</Label>
+              <Input id="model" placeholder="e.g. RT29K5035" value={data?.model_number ?? ""} onChange={(e) =>
+                updateField("model_number", e.target.value)
+              } />
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Category</Label>
-                <Badge variant="secondary" className="text-[10px] px-2 py-0.5">78% confidence</Badge>
-              </div>
-              <Select defaultValue="refrigerator">
-                <SelectTrigger>
+              <Label>Category</Label>
+              <Select value={category} onValueChange={(val) => {
+                setCategory(val)
+                updateField("category", val)
+              }}>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="refrigerator">Refrigerator</SelectItem>
-                  <SelectItem value="washing-machine">Washing Machine</SelectItem>
-                  <SelectItem value="dryer">Dryer</SelectItem>
-                  <SelectItem value="dishwasher">Dishwasher</SelectItem>
-                  <SelectItem value="microwave">Microwave</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="1">Refrigerator</SelectItem>
+                  <SelectItem value="2">Electronics</SelectItem>
+                  <SelectItem value="3">Lights</SelectItem>
+                  <SelectItem value="5">Kitchen Appliances</SelectItem>
+                  <SelectItem value="6">Water Pump</SelectItem>
+                  <SelectItem value="4">Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -117,17 +177,13 @@ export default function Page() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="voltage">Voltage</Label>
-                  <Badge variant="outline" className="text-[10px] px-2 py-0.5">±5%</Badge>
-                </div>
+                <Label htmlFor="voltage">Voltage</Label>
                 <div className="relative">
                   <Input
                     id="voltage"
-                    type="number"
-                    inputMode="numeric"
                     placeholder="e.g. 230"
-                    defaultValue={230}
+                    value={data?.volts?.replace(/[^\d.]/g, "") ?? ""}
+                    onChange={(e) => updateField("volts", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     V
@@ -136,17 +192,13 @@ export default function Page() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="wattage">Wattage</Label>
-                  <Badge variant="outline" className="text-[10px] px-2 py-0.5">auto</Badge>
-                </div>
+                <Label htmlFor="wattage">Wattage</Label>
                 <div className="relative">
                   <Input
                     id="wattage"
-                    type="number"
-                    inputMode="numeric"
                     placeholder="e.g. 150"
-                    defaultValue={150}
+                    value={data?.watts?.replace(/[^\d.]/g, "") ?? ""}
+                    onChange={(e) => updateField("watts", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     W
@@ -155,17 +207,13 @@ export default function Page() {
               </div>
 
               <div className="space-y-2 sm:col-span-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="amps">Amps</Label>
-                  <Badge variant="outline" className="text-[10px] px-2 py-0.5">derived</Badge>
-                </div>
+                <Label htmlFor="amps">Amps</Label>
                 <div className="relative">
                   <Input
                     id="amps"
-                    type="number"
-                    inputMode="numeric"
                     placeholder="e.g. 0.65"
-                    defaultValue={0.65}
+                    value={data?.amps?.replace(/[^\d.]/g, "") ?? ""}
+                    onChange={(e) => updateField("amps", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
                     A
@@ -182,7 +230,6 @@ export default function Page() {
           </CardFooter>
         </Card>
       </main>
-
       {/* I think its better to have this in the submit screen not extract screen */}
       {/* <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-md mx-auto w-full px-4 py-3">

@@ -2,7 +2,6 @@
 
 import { ArrowLeft, Camera, ImagePlus, X, RotateCcw, ChevronRight } from 'lucide-react'
 import React from 'react'
-import Link from "next/link"
 import createClient from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -15,13 +14,13 @@ export default function Page() {
   const router = useRouter()
   const supabase = createClient()
 
-  // get upload logic + status from components/uploadtosupabase.tsx
   const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase()
 
   const [file, setFile] = React.useState<File | null>(null)
   const [previewURL, setPreviewURL] = React.useState<string | null>(null)
+  const [dataURL, setDataURL] = React.useState<string | null>(null)
+  const [extracting, setExtracting] = React.useState(false)
 
-  // redirect unauthenticated users to /login
   React.useEffect(() => {
     const checkAuth = async () => {
       const { data: { user } } = await supabase.auth.getUser()
@@ -30,12 +29,32 @@ export default function Page() {
     checkAuth()
   }, [supabase, router])
 
-  const handlePick = (picked: File | null) => {
+  const fileToDataURL = (f: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result as string)
+      reader.onerror = reject
+      reader.readAsDataURL(f)
+    })
+
+  const handlePick = async (picked: File | null) => {
     setMessage(null)
     setUrl(null)
     setFile(picked)
+
     if (previewURL) URL.revokeObjectURL(previewURL)
     setPreviewURL(picked ? URL.createObjectURL(picked) : null)
+
+    if (picked) {
+      try {
+        const b64 = await fileToDataURL(picked)
+        setDataURL(b64)
+      } catch {
+        setDataURL(null)
+      }
+    } else {
+      setDataURL(null)
+    }
   }
 
   const onCameraChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
@@ -52,6 +71,29 @@ export default function Page() {
     handlePick(null)
   }
 
+  const onExtract = async () => {
+    if (!dataURL) return
+    try {
+      setExtracting(true)
+      //sets image to session storage for use in next page
+      sessionStorage.setItem("uploadedImage", dataURL)
+      const res = await fetch('/api/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base64: dataURL }),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const json = await res.json()
+      sessionStorage.setItem('extractionResult', JSON.stringify(json))
+      router.push('/extract')
+    } catch (err) {
+      console.error(err)
+      alert('Extraction failed. Please try again.')
+    } finally {
+      setExtracting(false)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -65,12 +107,15 @@ export default function Page() {
             <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
-            <Link href="/extract" passHref>
-              <Button size="sm" className="inline-flex">
-                Next
-                <ChevronRight className="ml-1.5 h-4 w-4" />
-              </Button>
-            </Link>
+            <Button
+              size="sm"
+              className="inline-flex"
+              onClick={onExtract}
+              disabled={!dataURL || extracting}
+            >
+              {extracting ? 'Extracting…' : 'Next'}
+              <ChevronRight className="ml-1.5 h-4 w-4" />
+            </Button>
           </div>
         </div>
 
@@ -166,13 +211,13 @@ export default function Page() {
           Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
         </div>
         <Button
-            className="w-full"
-            onClick={() => handleUpload(file)}
-            disabled={!file || uploading}
-            aria-label="Upload Image"
-          >
-            {uploading ? 'Uploading…' : 'Upload Image'}
-          </Button>
+          className="w-full"
+          onClick={() => handleUpload(file)}
+          disabled={!file || uploading}
+          aria-label="Upload Image"
+        >
+          {uploading ? 'Uploading…' : 'Upload Image'}
+        </Button>
       </div>
 
       {/* <footer className="fixed inset-x-0 bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
