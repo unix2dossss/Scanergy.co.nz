@@ -72,8 +72,12 @@ function AuthTabs() {
     const message = searchParams.get("message");
     if(!message)
       return;
+    
+    else if(message=="signout")
+      return (<p className="text-green-500 text-sm mb-4">Successfully signed out</p>);
 
-    return (<p className="text-green-500 text-sm mb-4">Successfully signed out</p>);
+    else if(message=="resetpassword")
+      return (<p className="text-green-500 text-sm mb-4">Successfull password reset</p>);
   };
 
   const [tab, setTab] = useState<"login" | "signup">(initialTab);
@@ -107,6 +111,10 @@ function AuthTabs() {
     if (!getTerms) errors.terms = "Please tick terms and service";
     else if (getSignUpForm.confirmpassword !== getSignUpForm.password) {
       errors.confirmpassword = "Passwords do not match";
+    }
+    
+    if(getSignUpForm.password.length < 6 || getSignUpForm.password.match(/\d/)){
+        errors.password = "Password must be atleast 6 characters with at least one number"
     }
   
     setSignupErrors(errors);
@@ -193,6 +201,7 @@ function AuthTabs() {
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60 " />
               <Input 
                 id="login-username" 
+                type="email"
                 value={getSignInForm.username} 
                 onChange={e => setSignInForm({ ...getSignInForm, username: e.target.value })}
                 className={`pl-9 pr-9 ${signinErrors.username ? "border-red-500" : ""}`}
@@ -280,6 +289,7 @@ function AuthTabs() {
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
               <Input 
                 id="signup-username" 
+                type="email"
                 value={getSignUpForm.username}
                 onChange={e => setSignUpForm({ ...getSignUpForm, username: e.target.value })}
                 className={`pl-9 pr-9 ${signupErrors.username ? "border-red-500" : ""}`}
@@ -338,7 +348,7 @@ function AuthTabs() {
           </div>
 
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox id="terms" onClick={() => setTerms(prev => !prev)}/>
+            <Checkbox id="terms"  checked={getTerms} onCheckedChange={(checked) => setTerms(!!checked)}/>
             <span>
               I agree to the <a className="underline underline-offset-4" href="#">Terms</a> &{" "}
               <a className={`underline underline-offset-4`} href="#">Privacy</a>
