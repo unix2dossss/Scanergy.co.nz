@@ -75,6 +75,7 @@ function AuthTabs() {
   const [getSignUpForm, setSignUpForm] = useState({
     username: "",
     password: "",
+    fullname: ""
   });
 
   const [getSignInForm, setSignInForm] = useState({
@@ -88,7 +89,7 @@ function AuthTabs() {
     const response = await fetch(`/api/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ userEmail: getSignUpForm.username, userPassword: getSignUpForm.password }),
+                  body: JSON.stringify({ userEmail: getSignUpForm.username, userPassword: getSignUpForm.password, userFullName: getSignUpForm.fullname }),
     });
 
     console.log(response);
@@ -208,7 +209,12 @@ function AuthTabs() {
             <Label htmlFor="signup-name">Full name</Label>
             <div className="relative mt-1">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input id="signup-name" className="pl-9 pr-9" />
+              <Input 
+                id="signup-name" 
+                className="pl-9 pr-9" 
+                value={getSignUpForm.fullname}
+                onChange={e => setSignUpForm({ ...getSignUpForm, fullname: e.target.value })}
+              />
             </div>
           </div>
 
