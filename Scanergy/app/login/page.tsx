@@ -68,6 +68,14 @@ function AuthTabs() {
     return q === "signup" ? "signup" : "login";
   }, [searchParams]);
 
+  const signoutMessage = () => {
+    const message = searchParams.get("message");
+    if(!message)
+      return;
+
+    return (<p className="text-green-500 text-sm mb-4">Successfully signed out</p>);
+  };
+
   const [tab, setTab] = useState<"login" | "signup">(initialTab);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -75,17 +83,36 @@ function AuthTabs() {
   const [getSignUpForm, setSignUpForm] = useState({
     username: "",
     password: "",
+    confirmpassword: "",
     fullname: ""
   });
+
+  const [getTerms, setTerms] = useState(false);
 
   const [getSignInForm, setSignInForm] = useState({
     username: "",
     password: "",
   })
 
+  const [signupErrors, setSignupErrors] = useState<{fullname?: string; username?: string; password?: string; confirmpassword?: string; terms?: string; overall?: string;}>({});
+  const [signinErrors, setSigninErrors] = useState<{username?: string; password?: string; overall?: string;}>({});
+  
 
   const signUp = async () => {
-    console.log("email:", getSignUpForm.username, "password", getSignUpForm.password);
+    const errors: typeof signupErrors = {};
+    if (!getSignUpForm.fullname) errors.fullname = "Full name is required";
+    if (!getSignUpForm.username) errors.username = "Email is required";
+    if (!getSignUpForm.password) errors.password = "Password is required";
+    if (!getSignUpForm.confirmpassword) errors.confirmpassword = "Confirm your password";
+    if (!getTerms) errors.terms = "Please tick terms and service";
+    else if (getSignUpForm.confirmpassword !== getSignUpForm.password) {
+      errors.confirmpassword = "Passwords do not match";
+    }
+  
+    setSignupErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+
     const response = await fetch(`/api/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -101,6 +128,14 @@ function AuthTabs() {
   }
 
   const signIn = async () => {
+    const errors: typeof signinErrors = {};
+    if (!getSignInForm.username) errors.username = "Email is required";
+    if (!getSignInForm.password) errors.password = "Password is required";
+
+    setSigninErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+
     console.log("email:", getSignInForm.username, "password", getSignInForm.password);
     const response = await fetch(`/api/login`, {
       method: 'POST',
@@ -109,12 +144,21 @@ function AuthTabs() {
     });
 
     console.log(response);
+    const data = await response.json();
 
     if (response.status === 401) {
-      console.log("unauthorised")
-      // give user error
+      setSigninErrors({overall: "Wrong credentials, please check and try again."});
       return;
     }
+
+    if (data.error){
+      setSigninErrors({overall: "Wrong credentials, please check and try again."});
+      return;
+    }
+
+    // clears
+    setSigninErrors({});
+
     router.push("/capture");
   }
 
@@ -126,6 +170,8 @@ function AuthTabs() {
     }
   }, [tab, router]);
 
+
+
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as "login" | "signup")} className="w-full">
       <TabsList className="grid w-full grid-cols-2">
@@ -133,20 +179,26 @@ function AuthTabs() {
         <TabsTrigger value="signup">Create account</TabsTrigger>
       </TabsList>
 
+      <div>
+      {signoutMessage()}
+      </div>
+
       <TabsContent value="login" className="pt-6">
         <h2 className="text-xl font-medium mb-4">Welcome back</h2>
+        {signinErrors.overall && <p className="relative text-sm text-red-500 mt-1">{signinErrors.overall}</p>}
         <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
           <div>
             <Label htmlFor="login-username">Email</Label>
             <div className="relative mt-1">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60 " />
               <Input 
                 id="login-username" 
                 value={getSignInForm.username} 
                 onChange={e => setSignInForm({ ...getSignInForm, username: e.target.value })}
-                className="pl-9 pr-9" 
+                className={`pl-9 pr-9 ${signinErrors.username ? "border-red-500" : ""}`}
               />
             </div>
+            {signinErrors.username && <p className="relative text-sm text-red-500 mt-1">{signinErrors.username}</p>}
           </div>
 
           <div>
@@ -158,8 +210,8 @@ function AuthTabs() {
                 type={showLoginPassword ? "text" : "password"}
                 value={getSignInForm.password}
                 onChange={e => setSignInForm({ ...getSignInForm, password: e.target.value })}
-                className="pl-9 pr-9"
-              />
+                className={`pl-9 pr-9 ${signinErrors.password ? "border-red-500" : ""}`}
+                />
               <button
                 type="button"
                 aria-label={showLoginPassword ? "Hide password" : "Show password"}
@@ -169,6 +221,7 @@ function AuthTabs() {
                 {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            {signinErrors.password && <p className="relative text-sm text-red-500 mt-1">{signinErrors.password}</p>}
           </div>
 
           <div className="flex items-center justify-between">
@@ -204,18 +257,21 @@ function AuthTabs() {
 
       <TabsContent value="signup" className="pt-6">
         <h2 className="text-xl font-medium mb-4">Create your account</h2>
+        {signupErrors.overall && <p className="relative text-sm text-red-500 mt-1">{signupErrors.overall}</p>}
         <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signUp(); }}>
           <div>
             <Label htmlFor="signup-name">Full name</Label>
             <div className="relative mt-1">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
               <Input 
-                id="signup-name" 
-                className="pl-9 pr-9" 
+                id="signup-name"  
                 value={getSignUpForm.fullname}
                 onChange={e => setSignUpForm({ ...getSignUpForm, fullname: e.target.value })}
-              />
+                className={`pl-9 pr-9 ${signupErrors.fullname ? "border-red-500" : ""}`}
+                />
+                
             </div>
+            {signupErrors.fullname && <p className="relative text-sm text-red-500 mt-1">{signupErrors.fullname}</p>}
           </div>
 
           <div>
@@ -224,11 +280,13 @@ function AuthTabs() {
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
               <Input 
                 id="signup-username" 
-                className="pl-9 pr-9" 
                 value={getSignUpForm.username}
                 onChange={e => setSignUpForm({ ...getSignUpForm, username: e.target.value })}
-              />
+                className={`pl-9 pr-9 ${signupErrors.username ? "border-red-500" : ""}`}
+                />
+
             </div>
+            {signupErrors.username && <p className="relative text-sm text-red-500 mt-1">{signupErrors.username}</p>}
           </div>
 
           <div>
@@ -238,11 +296,11 @@ function AuthTabs() {
               <Input
                 id="signup-password"
                 type={showSignupPassword ? "text" : "password"}
-                className="pl-9 pr-9"
                 value={getSignUpForm.password}
-                onChange={e => setSignUpForm({ ...getSignUpForm, password: e.target.value })
-              }
-              />
+                onChange={e => setSignUpForm({ ...getSignUpForm, password: e.target.value }) }
+                className={`pl-9 pr-9 ${signupErrors.password ? "border-red-500" : ""}`}
+                />
+    
               <button
                 type="button"
                 aria-label={showSignupPassword ? "Hide password" : "Show password"}
@@ -252,6 +310,7 @@ function AuthTabs() {
                 {showSignupPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            {signupErrors.password && <p className="relative text-sm text-red-500 mt-1">{signupErrors.password}</p>}
           </div>
 
           <div>
@@ -261,8 +320,11 @@ function AuthTabs() {
               <Input
                 id="signup-confirm"
                 type={showSignupConfirm ? "text" : "password"}
-                className="pl-9 pr-9"
-              />
+                value={getSignUpForm.confirmpassword}
+                onChange={e => setSignUpForm({ ...getSignUpForm, confirmpassword: e.target.value })}
+                className={`pl-9 pr-9 ${signupErrors.confirmpassword ? "border-red-500" : ""}`}
+                />
+                
               <button
                 type="button"
                 aria-label={showSignupConfirm ? "Hide password" : "Show password"}
@@ -272,15 +334,17 @@ function AuthTabs() {
                 {showSignupConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            {signupErrors.confirmpassword && <p className="relative text-sm text-red-500 mt-1">{signupErrors.confirmpassword}</p>}
           </div>
 
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox id="terms" />
+            <Checkbox id="terms" onClick={() => setTerms(prev => !prev)}/>
             <span>
               I agree to the <a className="underline underline-offset-4" href="#">Terms</a> &{" "}
-              <a className="underline underline-offset-4" href="#">Privacy</a>
+              <a className={`underline underline-offset-4`} href="#">Privacy</a>
             </span>
           </label>
+          {signupErrors.terms && <p className="relative text-sm text-red-500 mt-1">{signupErrors.terms}</p>}
 
           <Button type="submit" className="w-full cursor-pointer">
             Create account
@@ -296,6 +360,7 @@ function AuthTabs() {
               Log in
             </button>
           </p>
+          
         </form>
       </TabsContent>
     </Tabs>

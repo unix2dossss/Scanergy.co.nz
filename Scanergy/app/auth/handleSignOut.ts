@@ -11,5 +11,5 @@ export const handleSignOut = async () => {
   }
 
   // Redirect to login page after sign out
-  window.location.href = '/login';
+  window.location.href = '/login?message=signout';
 };
