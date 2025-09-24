@@ -13,6 +13,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
 import { supabase } from "@/lib/supabase/client";
+import { setSourceMapsEnabled } from "process";
+import { setupFsCheck } from "next/dist/server/lib/router-utils/filesystem";
 
 export default function Page() {
     return (
@@ -53,15 +55,7 @@ function AuthTabs() {
   const [passwordMatchError, setPasswordMatchError] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
 
-  const forgetPassword = async () => {
-    if (getInfo.password === confirmGetInfo.password) {
-      setPasswordMatch(true);
-      setPasswordMatchError(false);
-    } else {
-      setPasswordMatch(false);
-      setPasswordMatchError(true);
-    }
-  };
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const run = async () => {
@@ -75,9 +69,8 @@ function AuthTabs() {
         });
 
         if (error) {
-          console.error("Session exchange error:", error.message);
+          setErrorMessage(`Session error: ${error.message}`);
         } else if (data.session) {
-          console.log("Recovery session:", data.session);
           setSessionReady(true);
         }
       }
@@ -86,28 +79,31 @@ function AuthTabs() {
     run();
   }, [searchParams]);
 
-  useEffect(() => {
-    if (!passwordMatch || !sessionReady) return;
+  
+  const handleSubmit = async () => {
+    setErrorMessage("");
+    
+    if(getInfo.password !== confirmGetInfo.password) {
+        setErrorMessage("Passwords do not match");
+        return;
+    }
 
-    const resetPassword = async () => {
-      try {
-        const { data, error } = await supabase.auth.updateUser({
-          password: getInfo.password,
-        });
+    if(!sessionReady){
+      setErrorMessage("Recovery session not valid or expired, please go back to reset password page and try again with a new link");
+      return;
+    }
 
-        if (!error) {
-          console.log("Password updated:", data);
-          router.push("/login");
-        } else {
-          console.error("Update error:", error.message);
-        }
-      } catch (error) {
-        console.error("Error resetting password:", error);
-      }
-    };
+    const { data, error } = await supabase.auth.updateUser({
+      password: getInfo.password,
+    });
 
-    resetPassword();
-  }, [passwordMatch, getInfo.password, sessionReady]);
+    if(error){
+      setErrorMessage(error.message);
+      return;
+    }
+
+    router.push("/login?message=resetpassword");
+  }
 
   return (
     <Tabs className="w-full" defaultValue="login">
@@ -117,7 +113,7 @@ function AuthTabs() {
           className="w-full space-y-4 text-left"
           onSubmit={(e) => {
             e.preventDefault();
-            forgetPassword();
+            handleSubmit();
           }}
         >
           <div>
@@ -148,8 +144,8 @@ function AuthTabs() {
             Update password
           </button>
 
-          {passwordMatchError && (
-            <div className="text-red-500 text-sm">Passwords do not match</div>
+            {errorMessage && (
+            <p className="text-red-500 text-sm mt-1">{errorMessage}</p>
           )}
         </form>
       </TabsContent>
