@@ -230,9 +230,10 @@ function AuthTabs() {
               <span>Remember me</span>
             </label> */}
             <Link
-              href="#"
-              className="text-sm underline underline-offset-4"
-              onClick={(e) => e.preventDefault()}
+              href="/forgetpassword"
+              type="button"
+              className="text-sm underline underline-offset-4 cursor-pointer"
+              onClick={() => router.push("/forgetpassword")}
             >
               Forgot password?
             </Link>
