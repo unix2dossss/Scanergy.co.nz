@@ -67,7 +67,7 @@ export default function Page() {
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
 
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" className="inline-flex" onClick={handleSignOut}>
+            <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
               Sign Out
             </Button>
             <Link href="/extract" passHref>

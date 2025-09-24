@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { handleSignOut } from "@/app/auth/handleSignOut"
 //import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -30,7 +31,7 @@ export default function Page() {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
           <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" size="sm" className="inline-flex">
+              <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
                 Sign Out
               </Button>
             <Link href="/submit" passHref>
