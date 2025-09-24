@@ -107,7 +107,7 @@ export default function Page() {
             <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
-            <Button
+            {/* <Button
               size="sm"
               className="inline-flex"
               onClick={onExtract}
@@ -115,7 +115,7 @@ export default function Page() {
             >
               {extracting ? 'Extracting…' : 'Next'}
               <ChevronRight className="ml-1.5 h-4 w-4" />
-            </Button>
+            </Button> */}
           </div>
         </div>
 
@@ -124,7 +124,7 @@ export default function Page() {
         </div> */}
       </header>
 
-      <div className="flex-1 px-4 pt-4 pb-4 space-y-4">
+      <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg">Add an image</CardTitle>
@@ -210,28 +210,32 @@ export default function Page() {
         <div className="text-xs text-muted-foreground leading-relaxed">
           Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
         </div>
-        <Button
-          className="w-full"
-          onClick={() => handleUpload(file)}
-          disabled={!file || uploading}
-          aria-label="Upload Image"
-        >
-          {uploading ? 'Uploading…' : 'Upload Image'}
-        </Button>
+        
+
       </div>
 
-      {/* <footer className="fixed inset-x-0 bottom-0 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto max-w-md px-4 py-3 grid grid-cols-1 gap-3">
-          <Button
-            className="w-full"
-            onClick={() => handleUpload(file)}
-            disabled={!file || uploading}
-            aria-label="Continue"
-          >
-            {uploading ? 'Uploading…' : 'Continue'}
-          </Button>
+      <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="max-w-md mx-auto w-full px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Button
+              className="flex-1"
+              variant="outline"
+              onClick={() => handleUpload(file)}
+              disabled={!file || uploading}
+              aria-label="Upload Image"
+            >
+              {uploading ? 'Uploading…' : 'Upload Image'}
+            </Button>
+            <Button
+              className="flex-[1.2]"
+              onClick={onExtract}
+              disabled={!dataURL || extracting}
+            >
+              {extracting ? 'Extracting…' : 'Extract'}
+            </Button>
+          </div>
         </div>
-      </footer> */}
+      </footer>
     </main>
   )
 }
