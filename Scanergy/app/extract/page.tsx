@@ -32,6 +32,7 @@ type ExtractionResult = {
 
 export default function Page() {
   const [previewURL, setPreviewURL] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
   const [category, setCategory] = useState("4");
   const loggedRef = useRef(false);
@@ -83,6 +84,39 @@ useEffect(() => {
     })
   }
 
+  const handleSubmit = async () => {
+    try {
+      setLoading(true)
+
+      const raw = sessionStorage.getItem('extractionResult')
+      if (!raw) throw new Error('No extraction data found')
+      const obj: ExtractionResult = JSON.parse(raw)
+
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(obj)
+      })
+
+      console.log(JSON.stringify(obj))
+
+      if (!res.ok) {
+        throw new Error("Failed to save data.")
+      }
+
+      const result = await res.json()
+      console.log('server response', result)
+      alert('data saved successfully')
+    } catch (err) {
+      console.error(err)
+      alert(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -97,17 +131,17 @@ useEffect(() => {
             <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
-            <Link href="/submit" passHref>
+            {/* <Link href="/submit" passHref>
               <Button size="sm" className="inline-flex">
                 Next
                 <ChevronRight className="ml-1.5 h-4 w-4" />
               </Button>
-            </Link>
+            </Link> */}
           </div>
         </div>
       </header>
 
-      <main className="max-w-md mx-auto w-full px-4 pb-4 pt-4 space-y-4">
+      <main className="max-w-md mx-auto w-full px-4 pb-20 pt-4 space-y-4">
         <Card>
           <CardHeader className="py-3">
             <CardTitle className="text-base">Label Preview</CardTitle>
@@ -230,23 +264,20 @@ useEffect(() => {
           </CardFooter>
         </Card>
       </main>
-      {/* I think its better to have this in the submit screen not extract screen */}
-      {/* <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-md mx-auto w-full px-4 py-3">
           <div className="flex items-center gap-2">
             <Button variant="outline" className="flex-1">Discard</Button>
-            <Button className="flex-[1.2]">
-              Submit &amp; Sync
-            </Button>
-          </div>
-          <div className="mt-2 flex sm:hidden gap-2">
-            <Button variant="outline" className="flex-1">Previous</Button>
-            <Button className="flex-1">
-              Next <ChevronRight className="ml-1.5 h-4 w-4" />
-            </Button>
+            <Button 
+            className="flex-[1.2]"
+            onClick={handleSubmit}
+            disabled={loading}
+            >
+              {loading ? 'Submitting...' : 'Submit & Sync'}
+             </Button>
           </div>
         </div>
-      </footer> */}
+      </footer>
     </div>
   );
 }
