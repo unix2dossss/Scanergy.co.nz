@@ -5,7 +5,8 @@ export async function POST(req: Request) {
     try {
         const {
             userEmail,
-            userPassword
+            userPassword,
+            userFullName
         } = await req.json();
     
 
@@ -14,7 +15,10 @@ export async function POST(req: Request) {
     const { data: authData, error: authError } = await supabase.auth
         .signUp({
             email: userEmail,
-            password: userPassword
+            password: userPassword,
+            options: {
+                data: { fullname: userFullName }
+            }
         })
     return NextResponse.json({message:`authdata ${authData}`}, {status: 200});
 
