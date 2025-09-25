@@ -43,6 +43,7 @@ export default function Page() {
               width={96}
               height={96}
               className="rounded-xl"
+              priority
             />
           </div>
 
