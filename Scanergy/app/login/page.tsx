@@ -67,6 +67,26 @@ function AuthTabs() {
     return q === "signup" ? "signup" : "login";
   }, [searchParams]);
 
+  const successMessage = () => {
+    const message = searchParams.get("message");
+    if(!message)
+      return;
+    
+    else if(message=="signout")
+      return (
+        <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
+           <p className="text-green-500 text-sm">Successfully signed out</p>
+        </div>
+    );
+
+    else if(message=="resetpassword")
+      return (
+        <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
+            <p className="text-green-500 text-sm">Successfully reset password</p>
+        </div>
+      );
+  };
+
   const [tab, setTab] = useState<"login" | "signup">(initialTab);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -191,6 +211,8 @@ function AuthTabs() {
           <TabsTrigger value="login">Login</TabsTrigger>
           <TabsTrigger value="signup">Create account</TabsTrigger>
         </TabsList>
+
+      {successMessage()}
 
         {/* Login */}
         <TabsContent value="login" className="pt-6">
