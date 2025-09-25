@@ -14,6 +14,8 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect } from 'react';
+import ThemeToggle from "@/components/ui/ThemeToggle";
+
 
 type ExtractionResult = {
   brand: string | null;
@@ -132,7 +134,9 @@ useEffect(() => {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Submit</h1>
           <div className="ml-auto flex items-center gap-2">
-          <Badge variant="outline" className="text-xs px-2">Status</Badge>
+            {/* Dark mode toggle placed here, same positioning convention as Capture/Extraction */}
+            <ThemeToggle />
+            <Badge variant="outline" className="text-xs px-2">Status</Badge>
           </div>
         </div>
       </header>

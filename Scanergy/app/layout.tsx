@@ -1,13 +1,14 @@
+// app/layout.tsx
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import GlobalThemeToggle from "@/components/ui/GlobalThemeToggle";
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#ffffff",
-  // themeColor: [
-  //   { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-  //   { media: "(prefers-color-scheme: dark)",  color: "#111111" }
-  // ],
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -30,10 +31,23 @@ export const metadata: Metadata = {
   }
 };
 
+const themeScript = `
+(function () {
+  try {
+    var stored = localStorage.getItem('theme');
+    var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var useDark = stored ? (stored === 'dark') : systemDark;
+    document.documentElement.classList.toggle('dark', useDark);
+  } catch (_) {}
+})();
+`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body className="min-h-dvh bg-background text-foreground">
+        <GlobalThemeToggle /> {/* top-right on all pages EXCEPT /capture */}
         <main className="mx-auto max-w-screen-sm">{children}</main>
       </body>
     </html>

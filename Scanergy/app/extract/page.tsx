@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 type ExtractionResult = {
   brand: string | null;
@@ -128,6 +129,7 @@ useEffect(() => {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             <Button variant="outline" size="sm" className="inline-flex">
               Sign Out
             </Button>
