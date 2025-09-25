@@ -1,16 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Eye, EyeOff, User, Lock } from "lucide-react";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { User } from "lucide-react";
 
 
 export default function Page() {
@@ -42,8 +38,6 @@ export default function Page() {
   }  
 
 function AuthTabs() {
-    const router = useRouter();
-    const searchParams = useSearchParams();
 
     const [getInfo, setInfo] = useState({
         username: "",

@@ -1,7 +1,7 @@
 'use client';
 
 //import { useState } from 'react';
-import { ArrowLeft, Check, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';

@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
 import { ArrowLeft, Camera, ImagePlus, X, RotateCcw, ChevronRight } from 'lucide-react'
 import React from 'react'
@@ -8,7 +9,6 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import { Progress } from '@/components/ui/progress'
 import useUploadToSupabase from '@/components/uploadtosupabase'
 import { handleSignOut } from "@/app/auth/handleSignOut"
 
@@ -51,10 +51,6 @@ export default function Page() {
   }
   const onRemove = () => {
     handlePick(null)
-  }
-
-  const signOut = () => {
-    // const response = await fetch(`/auth/`)
   }
 
   return (
