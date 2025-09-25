@@ -19,7 +19,7 @@ export async function POST(req: Request){
             return NextResponse.json({error: error.message}, { status: 400 });
         }
 
-        return NextResponse.json({ message: "Password reset email send"});
+        return NextResponse.json({ message: "Password reset email send", data:data});
 
     } catch(error){
         console.error("error handling resetpass", error);
