@@ -1,20 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Eye, EyeOff, User, Lock } from "lucide-react";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase/client";
-import { setSourceMapsEnabled } from "process";
-import { setupFsCheck } from "next/dist/server/lib/router-utils/filesystem";
 
 export default function Page() {
     return (
@@ -51,8 +44,6 @@ function AuthTabs() {
   const [getInfo, setInfo] = useState({ password: "" });
   const [confirmGetInfo, confirmSetInfo] = useState({ password: "" });
 
-  const [passwordMatch, setPasswordMatch] = useState(false);
-  const [passwordMatchError, setPasswordMatchError] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
@@ -93,7 +84,7 @@ function AuthTabs() {
       return;
     }
 
-    const { data, error } = await supabase.auth.updateUser({
+    const { error } = await supabase.auth.updateUser({
       password: getInfo.password,
     });
 

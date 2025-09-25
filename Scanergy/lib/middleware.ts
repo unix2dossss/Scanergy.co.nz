@@ -1,6 +1,6 @@
-import { createServerClient } from '@supabase/ssr'
-import { SupabaseClient } from '@supabase/supabase-js';
-import { NextRequest, NextResponse } from 'next/server'
+// import { createServerClient } from '@supabase/ssr'
+// import { SupabaseClient } from '@supabase/supabase-js';
+// import { NextRequest, NextResponse } from 'next/server'
 
 // export async function middleware(request: NextRequest) {
 

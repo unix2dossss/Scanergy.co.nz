@@ -20,6 +20,10 @@ export async function POST(req: Request) {
                 data: { fullname: userFullName }
             }
         })
+    
+    if(authError)
+        return NextResponse.json({message:`authentication error ${authError}`}, {status: 403});
+    
     return NextResponse.json({message:`authdata ${authData}`}, {status: 200});
 
     }catch (error) {
