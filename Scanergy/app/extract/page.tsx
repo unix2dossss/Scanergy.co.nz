@@ -2,7 +2,7 @@
 
 'use client';
 
-//import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
@@ -132,10 +132,16 @@ useEffect(() => {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
           <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="outline" size="sm" className="inline-flex">
-              Sign Out
-            </Button>
+              <ThemeToggle />
+              <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
+                Sign Out
+              </Button>
+            {/* <Link href="/submit" passHref>
+              <Button size="sm" className="inline-flex">
+                Next
+                <ChevronRight className="ml-1.5 h-4 w-4" />
+              </Button>
+            </Link> */}
           </div>
         </div>
       </header>
