@@ -13,7 +13,7 @@ export default function Page() {
     return (
       <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-8">
         <Card className="w-full max-w-sm border-0">
-          <CardContent className="p-0 flex flex-col items-center text-center">
+          <CardContent className="p-6 flex flex-col items-center text-center">
             <div className="mt-2 mb-6">
               <h1 className="text-3xl font-semibold tracking-tight">Scanergy</h1>
             </div>
@@ -108,15 +108,16 @@ function AuthTabs() {
           }}
         >
           <div>
-            <Label htmlFor="new-password">New Password:</Label>
+            <Label htmlFor="new-password" className="mb-2">New Password:</Label>
             <Input
+              className="mb-4"
               id="new-password"
               value={getInfo.password}
               onChange={(e) => setInfo({ ...getInfo, password: e.target.value })}
               type="password"
               required
             />
-            <Label htmlFor="confirm-password">Confirm New Password:</Label>
+            <Label htmlFor="confirm-password" className="mb-2">Confirm New Password:</Label>
             <Input
               id="confirm-password"
               value={confirmGetInfo.password}
