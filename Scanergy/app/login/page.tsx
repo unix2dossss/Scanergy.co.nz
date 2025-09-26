@@ -1,6 +1,8 @@
 "use client";
+/* eslint-disable @typescript-eslint/no-explicit-any*/
+/* eslint-disable  @typescript-eslint/no-unused-vars*/
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,9 +13,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { NextResponse } from 'next/server';
-import { Value } from "@radix-ui/react-select";
 
 function AuthSkeleton() {
   return (
@@ -29,7 +28,6 @@ function AuthSkeleton() {
     </div>
   );
 }
-
 
 export default function Page() {
   return (
@@ -47,6 +45,7 @@ export default function Page() {
               width={96}
               height={96}
               className="rounded-xl"
+              priority
             />
           </div>
 
@@ -68,230 +67,368 @@ function AuthTabs() {
     return q === "signup" ? "signup" : "login";
   }, [searchParams]);
 
+  const successMessage = () => {
+    const message = searchParams.get("message");
+    if(!message)
+      return;
+    
+    else if(message=="signout")
+      return (
+        <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
+           <p className="text-green-500 text-sm">Successfully signed out</p>
+        </div>
+    );
+
+    else if(message=="resetpassword")
+      return (
+        <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
+            <p className="text-green-500 text-sm">Successfully reset password</p>
+        </div>
+      );
+  };
+
   const [tab, setTab] = useState<"login" | "signup">(initialTab);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showSignupConfirm, setShowSignupConfirm] = useState(false);
+
   const [getSignUpForm, setSignUpForm] = useState({
     username: "",
     password: "",
+    confirmpassword: "",
+    fullname: "",
   });
+  const [getTerms, setTerms] = useState(false);
 
   const [getSignInForm, setSignInForm] = useState({
     username: "",
     password: "",
-  })
+  });
 
+  const [signupErrors, setSignupErrors] = useState<any>({});
+  const [signinErrors, setSigninErrors] = useState<any>({});
+
+  // animation states
+  const [isLoading, setIsLoading] = useState(false);
+  const [banner, setBanner] = useState<null | { type: "error" | "success"; text: string }>(null);
 
   const signUp = async () => {
-    console.log("email:", getSignUpForm.username, "password", getSignUpForm.password);
-    const response = await fetch(`/api/signup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ userEmail: getSignUpForm.username, userPassword: getSignUpForm.password }),
-    });
-
-    console.log(response);
-
-    const data = await response.json();
-    if(!data.error){
-      router.push("/login?tab=login");
+    const errors: any = {};
+    if (!getSignUpForm.fullname) errors.fullname = "Full name is required";
+    if (!getSignUpForm.username) errors.username = "Email is required";
+    if (!getSignUpForm.password) errors.password = "Password is required";
+    if (!getSignUpForm.confirmpassword) errors.confirmpassword = "Confirm your password";
+    if (!getTerms) errors.terms = "Please tick terms and service";
+    else if (getSignUpForm.confirmpassword !== getSignUpForm.password) {
+      errors.confirmpassword = "Passwords do not match";
     }
-  }
+
+    if (
+      getSignUpForm.password.length < 6 ||
+      !getSignUpForm.password.match(/\d/)
+    ) {
+      errors.password = "Password must be at least 6 characters with at least one number";
+    }
+
+    setSignupErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setIsLoading(true);
+    setBanner(null);
+
+    try {
+      const response = await fetch(`/api/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userEmail: getSignUpForm.username,
+          userPassword: getSignUpForm.password,
+          userFullName: getSignUpForm.fullname,
+        }),
+      });
+
+      const data = await response.json();
+      if (!data.error) {
+        setBanner({ type: "success", text: "Account created. Please log in." });
+        setTimeout(() => {
+          setIsLoading(false);
+          setTab("login");
+        }, 900);
+      } else {
+        setBanner({ type: "error", text: data.error ?? "Signup failed." });
+        setTimeout(() => setIsLoading(false), 1200);
+      }
+    } catch (_) {
+      setBanner({ type: "error", text: "Network error. Please try again." });
+      setTimeout(() => setIsLoading(false), 1200);
+    }
+  };
 
   const signIn = async () => {
-    console.log("email:", getSignInForm.username, "password", getSignInForm.password);
-    const response = await fetch(`/api/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ userEmail: getSignInForm.username, userPassword: getSignInForm.password }),
-    });
+    const errors: any = {};
+    if (!getSignInForm.username) errors.username = "Email is required";
+    if (!getSignInForm.password) errors.password = "Password is required";
 
-    console.log(response);
+    setSigninErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
-    if (response.status === 401) {
-      console.log("unauthorised")
-      // give user error
-      return;
+    setIsLoading(true);
+    setBanner(null);
+
+    try {
+      const response = await fetch(`/api/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userEmail: getSignInForm.username,
+          userPassword: getSignInForm.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401 || data.error) {
+        setBanner({ type: "error", text: "Wrong credentials, please try again." });
+        setSigninErrors({ overall: "Wrong credentials, please check and try again." });
+        setTimeout(() => setIsLoading(false), 1200);
+        return;
+      }
+
+      setBanner({ type: "success", text: "Login successful!" });
+      setSigninErrors({});
+      setTimeout(() => router.push("/capture"), 900);
+    } catch (_) {
+      setBanner({ type: "error", text: "Network error. Please try again." });
+      setSigninErrors({ overall: "Network error. Please try again." });
+      setTimeout(() => setIsLoading(false), 1200);
     }
-    router.push("/capture");
-  }
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("tab") !== tab) {
-      url.searchParams.set("tab", tab);
-      router.replace(`${url.pathname}?${url.searchParams.toString()}`);
-    }
-  }, [tab, router]);
+  };
 
   return (
-    <Tabs value={tab} onValueChange={(v) => setTab(v as "login" | "signup")} className="w-full">
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="login">Login</TabsTrigger>
-        <TabsTrigger value="signup">Create account</TabsTrigger>
-      </TabsList>
+    <div className="relative w-full">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as "login" | "signup")} className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="login">Login</TabsTrigger>
+          <TabsTrigger value="signup">Create account</TabsTrigger>
+        </TabsList>
 
-      <TabsContent value="login" className="pt-6">
-        <h2 className="text-xl font-medium mb-4">Welcome back</h2>
-        <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
-          <div>
-            <Label htmlFor="login-username">Email</Label>
-            <div className="relative mt-1">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input 
-                id="login-username" 
-                value={getSignInForm.username} 
-                onChange={e => setSignInForm({ ...getSignInForm, username: e.target.value })}
-                className="pl-9 pr-9" 
-              />
+      {successMessage()}
+
+        {/* Login */}
+        <TabsContent value="login" className="pt-6">
+          <h2 className="text-xl font-medium mb-2">Welcome back</h2>
+
+          <form
+            className="w-full space-y-4 text-left"
+            onSubmit={(e) => {
+              e.preventDefault();
+              signIn();
+            }}
+          >
+            <div>
+              <Label htmlFor="login-username">Email</Label>
+              <div className="relative mt-1">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="login-username"
+                  type="email"
+                  value={getSignInForm.username}
+                  onChange={(e) => setSignInForm({ ...getSignInForm, username: e.target.value })}
+                  className={`pl-9 pr-9 ${signinErrors.username ? "border-red-500" : ""}`}
+                />
+              </div>
+              {signinErrors.username && (
+                <p className="text-sm text-red-500 mt-1">{signinErrors.username}</p>
+              )}
             </div>
-          </div>
 
-          <div>
-            <Label htmlFor="login-password">Password</Label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input
-                id="login-password"
-                type={showLoginPassword ? "text" : "password"}
-                value={getSignInForm.password}
-                onChange={e => setSignInForm({ ...getSignInForm, password: e.target.value })}
-                className="pl-9 pr-9"
-              />
-              <button
+            <div>
+              <Label htmlFor="login-password">Password</Label>
+              <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="login-password"
+                  type={showLoginPassword ? "text" : "password"}
+                  value={getSignInForm.password}
+                  onChange={(e) => setSignInForm({ ...getSignInForm, password: e.target.value })}
+                  className={`pl-9 pr-9 ${signinErrors.password ? "border-red-500" : ""}`}
+                />
+                <button
+                  type="button"
+                  aria-label={showLoginPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowLoginPassword((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                >
+                  {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {signinErrors.password && (
+                <p className="text-sm text-red-500 mt-1">{signinErrors.password}</p>
+              )}
+            </div>
+
+            {/* Red error box under fields */}
+            {signinErrors.overall && (
+              <div className="rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-3 py-2 text-sm">
+                {signinErrors.overall}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between">
+              <Link
+                href="/forgetpassword"
                 type="button"
-                aria-label={showLoginPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowLoginPassword((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                className="text-sm underline underline-offset-4 cursor-pointer"
+                onClick={() => router.push("/forgetpassword")}
               >
-                {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+                Forgot password?
+              </Link>
             </div>
-          </div>
 
-          <div className="flex items-center justify-between">
+            <Button type="submit" className="w-full cursor-pointer" disabled={isLoading}>
+              Login
+            </Button>
+          </form>
+        </TabsContent>
+
+        {/* Signup */}
+        <TabsContent value="signup" className="pt-6">
+          <h2 className="text-xl font-medium mb-2">Create your account</h2>
+          <form
+            className="w-full space-y-4 text-left"
+            onSubmit={(e) => {
+              e.preventDefault();
+              signUp();
+            }}
+          >
+            <div>
+              <Label htmlFor="signup-name">Full name</Label>
+              <div className="relative mt-1">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="signup-name"
+                  value={getSignUpForm.fullname}
+                  onChange={(e) => setSignUpForm({ ...getSignUpForm, fullname: e.target.value })}
+                  className={`pl-9 pr-9 ${signupErrors.fullname ? "border-red-500" : ""}`}
+                />
+              </div>
+              {signupErrors.fullname && (
+                <p className="text-sm text-red-500 mt-1">{signupErrors.fullname}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="signup-username">Email</Label>
+              <div className="relative mt-1">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="signup-username"
+                  type="email"
+                  value={getSignUpForm.username}
+                  onChange={(e) => setSignUpForm({ ...getSignUpForm, username: e.target.value })}
+                  className={`pl-9 pr-9 ${signupErrors.username ? "border-red-500" : ""}`}
+                />
+              </div>
+              {signupErrors.username && (
+                <p className="text-sm text-red-500 mt-1">{signupErrors.username}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="signup-password">Password</Label>
+              <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="signup-password"
+                  type={showSignupPassword ? "text" : "password"}
+                  value={getSignUpForm.password}
+                  onChange={(e) => setSignUpForm({ ...getSignUpForm, password: e.target.value })}
+                  className={`pl-9 pr-9 ${signupErrors.password ? "border-red-500" : ""}`}
+                />
+                <button
+                  type="button"
+                  aria-label={showSignupPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowSignupPassword((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                >
+                  {showSignupPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {signupErrors.password && (
+                <p className="text-sm text-red-500 mt-1">{signupErrors.password}</p>
+              )}
+            </div>
+
+            <div>
+              <Label htmlFor="signup-confirm">Confirm password</Label>
+              <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
+                  id="signup-confirm"
+                  type={showSignupConfirm ? "text" : "password"}
+                  value={getSignUpForm.confirmpassword}
+                  onChange={(e) =>
+                    setSignUpForm({ ...getSignUpForm, confirmpassword: e.target.value })
+                  }
+                  className={`pl-9 pr-9 ${signupErrors.confirmpassword ? "border-red-500" : ""}`}
+                />
+                <button
+                  type="button"
+                  aria-label={showSignupConfirm ? "Hide password" : "Show password"}
+                  onClick={() => setShowSignupConfirm((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                >
+                  {showSignupConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {signupErrors.confirmpassword && (
+                <p className="text-sm text-red-500 mt-1">{signupErrors.confirmpassword}</p>
+              )}
+            </div>
+
             <label className="flex items-center gap-2 text-sm">
-              <Checkbox id="remember" defaultChecked />
-              <span>Remember me</span>
+              <Checkbox
+                id="terms"
+                checked={getTerms}
+                onCheckedChange={(checked) => setTerms(!!checked)}
+              />
+              <span>
+                I agree to the <a className="underline underline-offset-4" href="#">Terms</a> &{" "}
+                <a className="underline underline-offset-4" href="#">Privacy</a>
+              </span>
             </label>
-            <Link
-              href="#"
-              className="text-sm underline underline-offset-4"
-              onClick={(e) => e.preventDefault()}
-            >
-              Forgot password?
-            </Link>
-          </div>
+            {signupErrors.terms && (
+              <p className="text-sm text-red-500 mt-1">{signupErrors.terms}</p>
+            )}
 
-          <Button type="submit" className="w-full cursor-pointer">
-            Login
-          </Button>
+            <Button type="submit" className="w-full cursor-pointer" disabled={isLoading}>
+              Create account
+            </Button>
+          </form>
+        </TabsContent>
+      </Tabs>
 
-          <p className="text-center text-sm text-muted-foreground">
-            New here?{" "}
-            <button
-              type="button"
-              onClick={() => setTab("signup")}
-              className="underline underline-offset-4"
-            >
-              Create an account
-            </button>
-          </p>
-        </form>
-      </TabsContent>
-
-      <TabsContent value="signup" className="pt-6">
-        <h2 className="text-xl font-medium mb-4">Create your account</h2>
-        <form className="w-full space-y-4 text-left" onSubmit={(e) => { e.preventDefault(); signUp(); }}>
-          <div>
-            <Label htmlFor="signup-name">Full name</Label>
-            <div className="relative mt-1">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input id="signup-name" className="pl-9 pr-9" />
+      {/* Overlay with spinner + banner */}
+      {isLoading && (
+        <div className="pointer-events-auto fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm">
+          <div
+            className={[
+              "flex w-[min(92vw,28rem)] flex-col items-center gap-3 rounded-xl border px-6 py-5 text-center",
+              banner?.type === "error"
+                ? "border-red-500/30 bg-red-500/10 text-red-200"
+                : banner?.type === "success"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                : "bg-background/90 text-foreground",
+            ].join(" ")}
+            role="alert"
+          >
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            <div className="text-sm">
+              {banner?.text ?? (tab === "login" ? "Signing in…" : "Processing…")}
             </div>
           </div>
-
-          <div>
-            <Label htmlFor="signup-username">Email</Label>
-            <div className="relative mt-1">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input 
-                id="signup-username" 
-                className="pl-9 pr-9" 
-                value={getSignUpForm.username}
-                onChange={e => setSignUpForm({ ...getSignUpForm, username: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label htmlFor="signup-password">Password</Label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input
-                id="signup-password"
-                type={showSignupPassword ? "text" : "password"}
-                className="pl-9 pr-9"
-                value={getSignUpForm.password}
-                onChange={e => setSignUpForm({ ...getSignUpForm, password: e.target.value })
-              }
-              />
-              <button
-                type="button"
-                aria-label={showSignupPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowSignupPassword((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
-              >
-                {showSignupPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <Label htmlFor="signup-confirm">Confirm password</Label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
-              <Input
-                id="signup-confirm"
-                type={showSignupConfirm ? "text" : "password"}
-                className="pl-9 pr-9"
-              />
-              <button
-                type="button"
-                aria-label={showSignupConfirm ? "Hide password" : "Show password"}
-                onClick={() => setShowSignupConfirm((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
-              >
-                {showSignupConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox id="terms" />
-            <span>
-              I agree to the <a className="underline underline-offset-4" href="#">Terms</a> &{" "}
-              <a className="underline underline-offset-4" href="#">Privacy</a>
-            </span>
-          </label>
-
-          <Button type="submit" className="w-full cursor-pointer">
-            Create account
-          </Button>
-
-          <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <button
-              type="button"
-              onClick={() => setTab("login")}
-              className="underline underline-offset-4"
-            >
-              Log in
-            </button>
-          </p>
-        </form>
-      </TabsContent>
-    </Tabs>
+        </div>
+      )}
+    </div>
   );
 }

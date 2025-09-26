@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { handleSignOut } from "@/app/auth/handleSignOut"
 
 export default function Page() {
   const router = useRouter();
@@ -96,6 +97,10 @@ export default function Page() {
     }
   }
 
+  const signOut = () => {
+    // const response = await fetch(`/auth/`)
+  }
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -107,7 +112,7 @@ export default function Page() {
 
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle /> {/* to the LEFT of Sign Out */}
-            <Button variant="outline" size="sm" className="inline-flex">
+            <Button variant="outline" size="sm" className="inline-flex" onClick={handleSignOut}>
               Sign Out
             </Button>
             {/* <Button

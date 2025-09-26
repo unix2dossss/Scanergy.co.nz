@@ -2,13 +2,16 @@
 
 'use client';
 
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
-import Link from "next/link";
+import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { handleSignOut } from "@/app/auth/handleSignOut"
+//import { Textarea } from '@/components/ui/textarea';
+
 import {
   Select,
   SelectContent,
@@ -129,10 +132,10 @@ useEffect(() => {
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
           <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="outline" size="sm" className="inline-flex">
-              Sign Out
-            </Button>
+              <ThemeToggle />
+              <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
+                Sign Out
+              </Button>
             {/* <Link href="/submit" passHref>
               <Button size="sm" className="inline-flex">
                 Next
