@@ -2,6 +2,8 @@
 
 'use client';
 
+import { useCaptureStore } from "@/lib/capture-store";
+import useUploadToSupabase from "@/components/uploadtosupabase";
 import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
 import Link from "next/link"
@@ -10,7 +12,6 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { handleSignOut } from "@/app/auth/handleSignOut"
-//import { Textarea } from '@/components/ui/textarea';
 
 import {
   Select,
@@ -35,20 +36,18 @@ type ExtractionResult = {
 };
 
 export default function Page() {
-  const [previewURL, setPreviewURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
   const [category, setCategory] = useState("4");
   const loggedRef = useRef(false);
 
+  const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase();
+  const previewURL = useCaptureStore((s) => s.previewURL);
+  const file = useCaptureStore((s) => s.file);
+
   useEffect(() => {
     if (loggedRef.current) return;
     loggedRef.current = true;
-
-    const uploadedImage = sessionStorage.getItem("uploadedImage")
-    if (uploadedImage) {
-      setPreviewURL(uploadedImage)
-    }
 
     const raw = sessionStorage.getItem("extractionResult");
     if (raw) {
@@ -96,6 +95,10 @@ useEffect(() => {
       if (!raw) throw new Error('No extraction data found')
       const obj: ExtractionResult = JSON.parse(raw)
 
+      if (file) {
+        const returnedUrl = await handleUpload(file);
+      }
+
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: {
@@ -136,12 +139,6 @@ useEffect(() => {
               <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
                 Sign Out
               </Button>
-            {/* <Link href="/submit" passHref>
-              <Button size="sm" className="inline-flex">
-                Next
-                <ChevronRight className="ml-1.5 h-4 w-4" />
-              </Button>
-            </Link> */}
           </div>
         </div>
       </header>
@@ -276,9 +273,9 @@ useEffect(() => {
             <Button 
             className="flex-[1.2]"
             onClick={handleSubmit}
-            disabled={loading}
+            disabled={loading || uploading}
             >
-              {loading ? 'Submitting...' : 'Submit & Sync'}
+              {loading || uploading ? 'Submitting...' : 'Submit'}
              </Button>
           </div>
         </div>
