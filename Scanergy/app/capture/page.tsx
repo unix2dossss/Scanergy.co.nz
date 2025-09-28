@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Camera, ImagePlus, X, RotateCcw, ChevronRight } from "lucide-react";
+import { Camera, ImagePlus, X, RotateCcw, ChevronRight } from "lucide-react";
 import React from "react";
 import Link from "next/link";
 import createClient from "@/lib/supabase/client";
@@ -12,16 +12,19 @@ import { Progress } from "@/components/ui/progress";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut"
+import { useCaptureStore } from "@/lib/capture-store";
+
 
 export default function Page() {
   const router = useRouter();
   const supabase = createClient();
 
+  const previewURL = useCaptureStore((s) => s.previewURL);
+  const setPicked  = useCaptureStore((s) => s.setPicked);
+
   const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase()
 
   const [file, setFile] = React.useState<File | null>(null)
-  const [previewURL, setPreviewURL] = React.useState<string | null>(null)
-  const [dataURL, setDataURL] = React.useState<string | null>(null)
   const [extracting, setExtracting] = React.useState(false)
 
   React.useEffect(() => {
@@ -43,21 +46,8 @@ export default function Page() {
   const handlePick = async (picked: File | null) => {
     setMessage(null)
     setUrl(null)
-    setFile(picked)
-
-    if (previewURL) URL.revokeObjectURL(previewURL)
-    setPreviewURL(picked ? URL.createObjectURL(picked) : null)
-
-    if (picked) {
-      try {
-        const b64 = await fileToDataURL(picked)
-        setDataURL(b64)
-      } catch {
-        setDataURL(null)
-      }
-    } else {
-      setDataURL(null)
-    }
+    setFile(picked);
+    setPicked(picked);
   }
 
   const onCameraChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
@@ -75,55 +65,41 @@ export default function Page() {
   }
 
   const onExtract = async () => {
-    if (!dataURL) return
+    if (!file) return;
     try {
-      setExtracting(true)
-      //sets image to session storage for use in next page
-      sessionStorage.setItem("uploadedImage", dataURL)
+      setExtracting(true);
+
+      const b64 = await fileToDataURL(file);
+
       const res = await fetch('/api/openai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ base64: dataURL }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const json = await res.json()
-      sessionStorage.setItem('extractionResult', JSON.stringify(json))
-      router.push('/extract')
-    } catch (err) {
-      console.error(err)
-      alert('Extraction failed. Please try again.')
-    } finally {
-      setExtracting(false)
-    }
-  }
+        body: JSON.stringify({ base64: b64 }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-  const signOut = () => {
-    // const response = await fetch(`/auth/`)
-  }
+      const json = await res.json();
+      sessionStorage.setItem('extractionResult', JSON.stringify(json));
+      router.push('/extract');
+    } catch (err) {
+      console.error(err);
+      alert('Extraction failed. Please try again.');
+    } finally {
+      setExtracting(false);
+    }
+  };
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="shrink-0">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
 
           <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle /> {/* to the LEFT of Sign Out */}
+            <ThemeToggle />
             <Button variant="outline" size="sm" className="inline-flex" onClick={handleSignOut}>
               Sign Out
             </Button>
-            {/* <Button
-              size="sm"
-              className="inline-flex"
-              onClick={onExtract}
-              disabled={!dataURL || extracting}
-            >
-              {extracting ? 'Extracting…' : 'Next'}
-              <ChevronRight className="ml-1.5 h-4 w-4" />
-            </Button> */}
           </div>
         </div>
       </header>
@@ -204,18 +180,9 @@ export default function Page() {
         <div className="max-w-md mx-auto w-full px-4 py-3">
           <div className="flex items-center gap-2">
             <Button
-              className="flex-1"
-              variant="outline"
-              onClick={() => handleUpload(file)}
-              disabled={!file || uploading}
-              aria-label="Upload Image"
-            >
-              {uploading ? 'Uploading…' : 'Upload Image'}
-            </Button>
-            <Button
               className="flex-[1.2]"
               onClick={onExtract}
-              disabled={!dataURL || extracting}
+              disabled={!file || extracting}
             >
               {extracting ? 'Extracting…' : 'Extract'}
             </Button>
