@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
 
 export default function Page() {
     return (
@@ -26,6 +27,13 @@ export default function Page() {
                 height={96}
                 className="rounded-xl"
               />
+              {/* <Image
+                src="/svgicon.svg"
+                alt="Scanergy"
+                width={116}
+                height={116}
+                className="rounded-xl"
+              /> */}
             </div>
   
             <Suspense fallback={<div>Loading...</div>}>
@@ -129,12 +137,9 @@ function AuthTabs() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="cursor-pointer w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary/90 transition"
-          >
+          <Button type="submit" className="w-full cursor-pointer">
             Update password
-          </button>
+          </Button>
 
             {errorMessage && (
             <p className="text-red-500 text-sm mt-1">{errorMessage}</p>

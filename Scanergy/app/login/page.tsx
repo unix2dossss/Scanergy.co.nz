@@ -47,6 +47,14 @@ export default function Page() {
               className="rounded-xl"
               priority
             />
+            {/* <Image
+              src="/svgicon.svg"
+              alt="Scanergy"
+              width={116}
+              height={116}
+              className="rounded-xl"
+              priority
+            /> */}
           </div>
 
           <Suspense fallback={<AuthSkeleton />}>
