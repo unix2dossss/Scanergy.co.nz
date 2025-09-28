@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { User } from "lucide-react";
 
 
@@ -26,6 +27,13 @@ export default function Page() {
                 height={96}
                 className="rounded-xl"
               />
+              {/* <Image
+                src="/svgicon.svg"
+                alt="Scanergy"
+                width={116}
+                height={116}
+                className="rounded-xl"
+              /> */}
             </div>
   
             <Suspense fallback={<div>Loading...</div>}>
@@ -98,7 +106,10 @@ function AuthTabs() {
                 )
                 :
                 (
-                  <p className="relative text-sm text-green-500 mt-1">{getSuccess}</p>
+                  <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 mt-4 text-sm">
+                      <p className="text-green-500 text-sm">Password reset link sent to your inbox!</p>
+                  </div>
+                  // <p className="relative text-sm text-green-500 mt-1">Password reset link sent to your inbox!</p>
                 )
                 
               ) :
@@ -112,13 +123,9 @@ function AuthTabs() {
             
            
           </div>
-
-          <button
-            type="submit"
-            className="cursor-pointer w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-primary/90 transition"
-          >
+          <Button type="submit" className="w-full cursor-pointer">
             Send reset link
-          </button>
+          </Button>
         </form>
       </TabsContent>
     </Tabs>
