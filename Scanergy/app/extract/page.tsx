@@ -12,6 +12,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { handleSignOut } from "@/app/auth/handleSignOut"
+import { shrinkImage } from "@/utils/shrinkImage";
 
 import {
   Select,
@@ -95,8 +96,10 @@ useEffect(() => {
       if (!raw) throw new Error('No extraction data found')
       const obj: ExtractionResult = JSON.parse(raw)
 
-      if (file) {
-        const returnedUrl = await handleUpload(file);
+      let toUpload = file;
+      if (toUpload) {
+        toUpload = await shrinkImage(toUpload);
+        await handleUpload(toUpload);
       }
 
       const res = await fetch('/api/db', {
