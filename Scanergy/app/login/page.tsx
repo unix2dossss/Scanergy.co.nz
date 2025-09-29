@@ -421,7 +421,7 @@ function AuthTabs() {
               </span>
             </label>
             {signupErrors.terms && (
-              <p className="text-sm text-red-500 mt-1">{signupErrors.terms}</p>
+              <p className="text-sm text-red-500">{signupErrors.terms}</p>
             )}
 
             <Button type="submit" className="w-full cursor-pointer" disabled={isLoading}>
