@@ -97,7 +97,7 @@ function AuthTabs() {
           <div>
             <Label htmlFor="login-username">Email</Label>
             <div className="relative mt-1">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
               <Input
                 id="login-username"
                 value={getInfo.username}
