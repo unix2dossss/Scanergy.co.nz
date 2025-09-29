@@ -169,10 +169,11 @@ function AuthTabs() {
           <Button type="submit" className="w-full cursor-pointer">
             Update password
           </Button>
-
+          <div className="flex justify-center">
             {errorMessage && (
-            <p className="text-red-500 text-sm mt-1">{errorMessage}</p>
+            <p className="text-red-500 text-sm mt-1 text-align-center">{errorMessage}</p>
           )}
+          </div>
         </form>
       </TabsContent>
     </Tabs>

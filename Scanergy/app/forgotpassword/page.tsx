@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { User } from "lucide-react";
+import { User, ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 
@@ -17,9 +17,8 @@ export default function Page() {
       <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-4">
         <Card className="w-full max-w-sm border-0">
           <div className="flex px-4">
-          <Button type="submit" onClick={() => router.push("/login")}  className="w-20 cursor-pointer">
-              Back
-
+          <Button type="submit" onClick={() => router.push("/login")}  variant="ghost" size="icon" className="shrink-0  cursor-pointer">
+            <ArrowLeft className="h-5 w-5" />
           </Button>
           </div>
           <CardContent className="p-0 flex flex-col items-center text-center">
