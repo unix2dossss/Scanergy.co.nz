@@ -8,12 +8,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { User } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 
 export default function Page() {
+  const router = useRouter();
     return (
-      <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-8">
+      <main className="min-h-dvh flex items-center justify-center bg-background px-4 py-4">
         <Card className="w-full max-w-sm border-0">
+          <div className="flex px-4">
+          <Button type="submit" onClick={() => router.push("/login")}  className="w-20 cursor-pointer">
+              Back
+
+          </Button>
+          </div>
           <CardContent className="p-0 flex flex-col items-center text-center">
             <div className="mt-2 mb-6">
               <h1 className="text-3xl font-semibold tracking-tight">Scanergy</h1>
@@ -46,7 +54,7 @@ export default function Page() {
   }  
 
 function AuthTabs() {
-
+  
     const [getInfo, setInfo] = useState({
         username: "",
         password: "",
@@ -74,11 +82,13 @@ function AuthTabs() {
       
     
   return (
-    <Tabs className="w-full" defaultValue="login">
-      <TabsContent value="login" className="pt-6">
-        <h2 className="text-xl font-medium mb-4">Reset Password</h2>
+
+    <div className="relative w-full">
+    {/* <Tabs className="w-full" defaultValue="login">
+      <TabsContent value="login" className="pt-6"> */}
+        <h2 className="text-xl font-medium mb-2">Reset Password</h2>
         <form
-          className="w-full space-y-4 text-left"
+          className="w-full max-w-xs mx-auto space-y-4 text-center"
           onSubmit={(e) => {
             e.preventDefault();
             forgetPassword();
@@ -123,11 +133,14 @@ function AuthTabs() {
             
            
           </div>
-          <Button type="submit" className="w-full cursor-pointer">
-            Send reset link
-          </Button>
+          <div className="flex justify-center">
+            <Button type="submit" className="w-40 cursor-pointer">
+              Send reset link
+            </Button>
+          </div>
         </form>
-      </TabsContent>
-    </Tabs>
+      {/* </TabsContent>
+    </Tabs> */}
+    </div>
   );
 }

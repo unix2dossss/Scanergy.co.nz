@@ -284,10 +284,10 @@ function AuthTabs() {
 
             <div className="flex items-center justify-between">
               <Link
-                href="/forgetpassword"
+                href="/forgotpassword"
                 type="button"
                 className="text-sm underline underline-offset-4 cursor-pointer"
-                onClick={() => router.push("/forgetpassword")}
+                onClick={() => router.push("/forgotpassword")}
               >
                 Forgot password?
               </Link>
