@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { supabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Eye, EyeOff, User, Lock } from "lucide-react";
 
 export default function Page() {
     return (
@@ -55,6 +56,9 @@ function AuthTabs() {
   const [sessionReady, setSessionReady] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
+
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showNewPasswordConfirm, setShowNewPasswordConfirm] = useState(false);
 
   useEffect(() => {
     const run = async () => {
@@ -117,24 +121,49 @@ function AuthTabs() {
         >
           <div>
             <Label htmlFor="new-password" className="mb-2">New Password:</Label>
+            <div className="relative mt-1">
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
             <Input
-              className="mb-4"
+              className="pl-9 pr-9 mb-4"
               id="new-password"
               value={getInfo.password}
               onChange={(e) => setInfo({ ...getInfo, password: e.target.value })}
-              type="password"
+              type={showNewPassword ? "text" : "password"}
               required
             />
+              <button
+                  type="button"
+                  aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowNewPassword((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                >
+                  {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+            </div>
+
+
             <Label htmlFor="confirm-password" className="mb-2">Confirm New Password:</Label>
-            <Input
+            <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 opacity-60" />
+                <Input
               id="confirm-password"
               value={confirmGetInfo.password}
               onChange={(e) =>
                 confirmSetInfo({ ...confirmGetInfo, password: e.target.value })
               }
-              type="password"
+              type={showNewPasswordConfirm ? "text" : "password"}
               required
+              className="pl-9 pr-9 mb-4"
             />
+              <button
+                  type="button"
+                  aria-label={showNewPasswordConfirm ? "Hide password" : "Show password"}
+                  onClick={() => setShowNewPasswordConfirm((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-md hover:bg-accent"
+                >
+                  {showNewPasswordConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+                </div>
           </div>
 
           <Button type="submit" className="w-full cursor-pointer">
