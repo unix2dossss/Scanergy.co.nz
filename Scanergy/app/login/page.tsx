@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any*/
 /* eslint-disable  @typescript-eslint/no-unused-vars*/
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -75,27 +75,42 @@ function AuthTabs() {
     return q === "signup" ? "signup" : "login";
   }, [searchParams]);
 
-  const successMessage = () => {
-    const message = searchParams.get("message");
-    if(!message)
-      return;
-    
-    else if(message=="signout")
-      return (
-        <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
-           <p className="text-green-500 text-sm">Successfully signed out</p>
-        </div>
-    );
+  
+  const [tab, setTab] = useState<"login" | "signup">(initialTab);
+  const message = searchParams.get("message");
 
-    else if(message=="resetpassword")
+  useEffect(() => {
+    if (message && tab !== "login") {
+      const newParams = new URLSearchParams(searchParams.toString());
+      newParams.delete("message");
+      router.replace(`?${newParams.toString()}`);
+    }
+  }, [message, tab, searchParams, router]);
+  
+
+  const successMessage = () => {
+    if (!message || tab !== "login") return null;
+
+    if (message === "signout") {
       return (
         <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
-            <p className="text-green-500 text-sm">Successfully reset password</p>
+          <p className="text-green-500 text-sm">Successfully signed out</p>
         </div>
       );
+    }
+
+    if (message === "resetpassword") {
+      return (
+        <div className="rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-3 py-2 text-sm">
+          <p className="text-green-500 text-sm">Successfully reset password</p>
+        </div>
+      );
+    }
+
+    return null;
   };
 
-  const [tab, setTab] = useState<"login" | "signup">(initialTab);
+  
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showSignupConfirm, setShowSignupConfirm] = useState(false);
