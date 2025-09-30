@@ -131,7 +131,7 @@ useEffect(() => {
     <div className="min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
-          <Link href="/capture" passHref>
+          <Link href="/capture?from=extract" passHref>
             <Button variant="ghost" size="icon" className="shrink-0">
               <ArrowLeft className="h-5 w-5" />
             </Button>
@@ -165,10 +165,12 @@ useEffect(() => {
               <span className="text-xs text-muted-foreground">
                 Make sure text is clear before confirming.
               </span>
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Pencil className="h-4 w-4" />
-                Replace
-              </Button>
+              <Link href="/capture?from=extract" passHref>
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <Pencil className="h-4 w-4" />
+                  Replace
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

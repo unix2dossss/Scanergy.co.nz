@@ -4,7 +4,6 @@ import { Camera, ImagePlus, X, RotateCcw, ChevronRight } from "lucide-react";
 import React from "react";
 import Link from "next/link";
 import createClient from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -13,10 +12,18 @@ import useUploadToSupabase from "@/components/uploadtosupabase";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut"
 import { useCaptureStore } from "@/lib/capture-store";
+import { useRouter, useSearchParams } from "next/navigation";
 
+type CtaMode = "return" | "extract";
+
+const fileSig = (f: File | null) =>
+  f ? `${f.name}|${f.size}|${f.lastModified}` : "";
 
 export default function Page() {
   const router = useRouter();
+  const params = useSearchParams();
+  const fromExtract = params.get("from") === "extract";
+
   const supabase = createClient();
 
   const previewURL = useCaptureStore((s) => s.previewURL);
@@ -29,6 +36,8 @@ export default function Page() {
 
   // const [file, setFile] = React.useState<File | null>(null)
   const [extracting, setExtracting] = React.useState(false)
+  const [cta, setCta] = React.useState<CtaMode>("extract");
+
 
   React.useEffect(() => {
     const checkAuth = async () => {
@@ -37,6 +46,18 @@ export default function Page() {
     };
     checkAuth();
   }, [supabase, router]);
+
+  React.useEffect(() => {
+    if (!fromExtract) {
+      setCta("extract");
+      return;
+    }
+    const lastSig = sessionStorage.getItem("lastExtractFileSig") || "";
+    const curSig = fileSig(file);
+
+    if (!curSig || curSig === lastSig) setCta("return");
+    else setCta("extract");
+  }, [fromExtract, file]);
 
   const fileToDataURL = (f: File) =>
     new Promise<string>((resolve, reject) => {
@@ -67,26 +88,31 @@ export default function Page() {
     handlePick(null)
   }
 
-  const onExtract = async () => {
+  const onPrimaryCta = async () => {
+    if (cta === "return") {
+      // Just go back to the already-extracted data
+      router.push("/extract");
+      return;
+    }
+    // cta === "extract"
     if (!file) return;
     try {
       setExtracting(true);
-
       const b64 = await fileToDataURL(file);
-
-      const res = await fetch('/api/openai', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ base64: b64 }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
       const json = await res.json();
-      sessionStorage.setItem('extractionResult', JSON.stringify(json));
-      router.push('/extract');
+      sessionStorage.setItem("extractionResult", JSON.stringify(json));
+      // Save the signature of the file we just extracted from ⬅️
+      sessionStorage.setItem("lastExtractFileSig", fileSig(file));
+      router.push("/extract");
     } catch (err) {
       console.error(err);
-      alert('Extraction failed. Please try again.');
+      alert("Extraction failed. Please try again.");
     } finally {
       setExtracting(false);
     }
@@ -173,10 +199,13 @@ export default function Page() {
           <div className="flex items-center gap-2">
             <Button
               className="flex-[1.2]"
-              onClick={onExtract}
+              onClick={onPrimaryCta}
+              // disabled={cta === "extract" ? (!file || extracting) : false}
               disabled={!file || extracting}
             >
-              {extracting ? 'Extracting…' : 'Extract'}
+              {cta === "return"
+                ? "Return to Extracted Data"
+                : (extracting ? "Extracting…" : "Extract")}
             </Button>
           </div>
         </div>
