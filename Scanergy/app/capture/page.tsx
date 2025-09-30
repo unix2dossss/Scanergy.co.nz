@@ -20,11 +20,14 @@ export default function Page() {
   const supabase = createClient();
 
   const previewURL = useCaptureStore((s) => s.previewURL);
+  const file = useCaptureStore((s) => s.file);
+
   const setPicked  = useCaptureStore((s) => s.setPicked);
 
   const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase()
 
-  const [file, setFile] = React.useState<File | null>(null)
+
+  // const [file, setFile] = React.useState<File | null>(null)
   const [extracting, setExtracting] = React.useState(false)
 
   React.useEffect(() => {
@@ -44,9 +47,9 @@ export default function Page() {
     })
 
   const handlePick = async (picked: File | null) => {
-    setMessage(null)
-    setUrl(null)
-    setFile(picked);
+    // setMessage(null)
+    // setUrl(null)
+    // setFile(picked);
     setPicked(picked);
   }
 
@@ -111,7 +114,7 @@ export default function Page() {
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
             <label htmlFor="capture-camera" className="cursor-pointer" aria-label="Take a photo">
-              <input id="capture-camera" type="file" accept="image/*" capture="environment" className="hidden" onChange={onCameraChange} />
+              <input id="capture-camera" type="file" accept="image/*" capture="environment" className="hidden" onClick={(e) => { (e.currentTarget as HTMLInputElement).value = "" }} onChange={onCameraChange} />
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <Camera className="h-6 w-6 mb-2" />
                 <span className="text-sm font-medium">Take Photo</span>
@@ -120,7 +123,7 @@ export default function Page() {
             </label>
 
             <label htmlFor="capture-upload" className="cursor-pointer" aria-label="Upload from device">
-              <input id="capture-upload" type="file" accept="image/*" className="hidden" onChange={onUploadChange} />
+              <input id="capture-upload" type="file" accept="image/*" className="hidden" onClick={(e) => { (e.currentTarget as HTMLInputElement).value = "" }} onChange={onUploadChange} />
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <ImagePlus className="h-6 w-6 mb-2" />
                 <span className="text-sm font-medium">Upload</span>
@@ -147,24 +150,13 @@ export default function Page() {
               )}
             </div>
 
-            <div className="absolute top-2 right-2 flex gap-2">
-              <Button variant="secondary" size="sm" aria-label="Retake" onClick={onRetake} disabled={uploading}>
-                <RotateCcw className="h-4 w-4 mr-1" />
-                Retake
-              </Button>
-              <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={uploading || !file}>
+            <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
+              <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
                 <X className="h-4 w-4 mr-1" />
                 Remove
               </Button>
             </div>
           </div>
-
-          {!!message && <p className="text-xs text-muted-foreground mt-2">{message}</p>}
-          {!!url && (
-            <a href={url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 underline break-all">
-              Open uploaded file
-            </a>
-          )}
         </section>
 
         <Separator />
