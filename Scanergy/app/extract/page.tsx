@@ -2,6 +2,8 @@
 
 'use client';
 
+import { useCaptureStore } from "@/lib/capture-store";
+import useUploadToSupabase from "@/components/uploadtosupabase";
 import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
 import Link from "next/link"
@@ -10,7 +12,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { handleSignOut } from "@/app/auth/handleSignOut"
-//import { Textarea } from '@/components/ui/textarea';
+import { shrinkImage } from "@/utils/shrinkImage";
 
 import {
   Select,
@@ -35,20 +37,18 @@ type ExtractionResult = {
 };
 
 export default function Page() {
-  const [previewURL, setPreviewURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
   const [category, setCategory] = useState("4");
   const loggedRef = useRef(false);
 
+  const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase();
+  const previewURL = useCaptureStore((s) => s.previewURL);
+  const file = useCaptureStore((s) => s.file);
+
   useEffect(() => {
     if (loggedRef.current) return;
     loggedRef.current = true;
-
-    const uploadedImage = sessionStorage.getItem("uploadedImage")
-    if (uploadedImage) {
-      setPreviewURL(uploadedImage)
-    }
 
     const raw = sessionStorage.getItem("extractionResult");
     if (raw) {
@@ -96,6 +96,12 @@ useEffect(() => {
       if (!raw) throw new Error('No extraction data found')
       const obj: ExtractionResult = JSON.parse(raw)
 
+      let toUpload = file;
+      if (toUpload) {
+        toUpload = await shrinkImage(toUpload);
+        await handleUpload(toUpload);
+      }
+
       const res = await fetch('/api/db', {
         method: 'POST',
         headers: {
@@ -125,7 +131,7 @@ useEffect(() => {
     <div className="min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
-          <Link href="/capture" passHref>
+          <Link href="/capture?from=extract" passHref>
             <Button variant="ghost" size="icon" className="shrink-0">
               <ArrowLeft className="h-5 w-5" />
             </Button>
@@ -136,12 +142,6 @@ useEffect(() => {
               <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
                 Sign Out
               </Button>
-            {/* <Link href="/submit" passHref>
-              <Button size="sm" className="inline-flex">
-                Next
-                <ChevronRight className="ml-1.5 h-4 w-4" />
-              </Button>
-            </Link> */}
           </div>
         </div>
       </header>
@@ -165,10 +165,12 @@ useEffect(() => {
               <span className="text-xs text-muted-foreground">
                 Make sure text is clear before confirming.
               </span>
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <Pencil className="h-4 w-4" />
-                Replace
-              </Button>
+              <Link href="/capture?from=extract" passHref>
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <Pencil className="h-4 w-4" />
+                  Replace
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
@@ -276,9 +278,9 @@ useEffect(() => {
             <Button 
             className="flex-[1.2]"
             onClick={handleSubmit}
-            disabled={loading}
+            disabled={loading || uploading}
             >
-              {loading ? 'Submitting...' : 'Submit & Sync'}
+              {loading || uploading ? 'Submitting...' : 'Submit'}
              </Button>
           </div>
         </div>
