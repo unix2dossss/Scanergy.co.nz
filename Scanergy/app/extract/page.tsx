@@ -152,14 +152,14 @@ useEffect(() => {
             <CardTitle className="text-base">Label Preview</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <div className="relative aspect-[4/3] w-full rounded-xl border bg-muted grid place-items-center overflow-hidden">
+            <div className={`relative ${previewURL ? "" : "aspect-[4/3]"} w-full rounded-xl border bg-muted grid place-items-center overflow-hidden`}>
               {previewURL && (
                 <img
-                src={previewURL}
-                alt="Uploaded preview"
-                className="object-contain w-full h-full"
-              />
-            )}
+                  src={previewURL}
+                  alt="Uploaded preview"
+                  className="block max-w-full h-auto mx-auto"
+                />
+              )}
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
