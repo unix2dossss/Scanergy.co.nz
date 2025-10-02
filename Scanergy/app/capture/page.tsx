@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, ImagePlus, X, RotateCcw, ChevronRight } from "lucide-react";
+import { Suspense } from "react";
 import React from "react";
 import Link from "next/link";
 import createClient from "@/lib/supabase/client";
@@ -20,6 +21,14 @@ const fileSig = (f: File | null) =>
   f ? `${f.name}|${f.size}|${f.lastModified}` : "";
 
 export default function Page() {
+  return (
+    <Suspense fallback={<div className="p-4">Loading…</div>}>
+      <CapturePageInner />;
+    </Suspense>
+  )
+}
+
+function CapturePageInner() {
   const router = useRouter();
   const params = useSearchParams();
   const fromExtract = params.get("from") === "extract";
