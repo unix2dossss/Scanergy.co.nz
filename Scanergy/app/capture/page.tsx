@@ -310,15 +310,12 @@ function CapturePageInner() {
         <section aria-label="Image preview">
           <div className="text-sm font-medium mb-2">Preview</div>
           <div className="relative rounded-xl border overflow-hidden bg-muted">
-            <div className="relative aspect-[3/4]">
+            <div className={`relative ${previewURL ? "" : "aspect-[3/4]"}`}>
               {previewURL ? (
-                <Image
+                <img
                   src={previewURL}
                   alt="preview"
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 768px) 100vw, 400px"
-                  unoptimized
+                  className="block max-w-full h-auto mx-auto"
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center text-center px-6 py-10">
