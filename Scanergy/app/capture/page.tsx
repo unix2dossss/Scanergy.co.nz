@@ -1,17 +1,14 @@
 "use client";
 
-import { Camera, ImagePlus, X, RotateCcw, ChevronRight } from "lucide-react";
-import { Suspense } from "react";
-import React from "react";
-import Link from "next/link";
+import React, { Suspense } from "react";
+import Image from "next/image";
+import { Camera, ImagePlus, X } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Progress } from "@/components/ui/progress";
-import useUploadToSupabase from "@/components/uploadtosupabase";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { handleSignOut } from "@/app/auth/handleSignOut"
+import { handleSignOut } from "@/app/auth/handleSignOut";
 import { useCaptureStore } from "@/lib/capture-store";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -20,12 +17,13 @@ type CtaMode = "return" | "extract";
 const fileSig = (f: File | null) =>
   f ? `${f.name}|${f.size}|${f.lastModified}` : "";
 
+// Wrap useSearchParams in Suspense (Next 15 requirement)
 export default function Page() {
   return (
-    <Suspense fallback={<div className="p-4">Loading…</div>}>
-      <CapturePageInner />;
+    <Suspense fallback={null}>
+      <CapturePageInner />
     </Suspense>
-  )
+  );
 }
 
 function CapturePageInner() {
@@ -38,19 +36,35 @@ function CapturePageInner() {
   const previewURL = useCaptureStore((s) => s.previewURL);
   const file = useCaptureStore((s) => s.file);
 
-  const setPicked  = useCaptureStore((s) => s.setPicked);
-
-  const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase()
-
+  const setPicked = useCaptureStore((s) => s.setPicked);
 
   // const [file, setFile] = React.useState<File | null>(null)
-  const [extracting, setExtracting] = React.useState(false)
+  const [extracting, setExtracting] = React.useState(false);
   const [cta, setCta] = React.useState<CtaMode>("extract");
 
+  // --- Desktop/Mobile detection
+  const [isMobile, setIsMobile] = React.useState<boolean>(true);
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const ua = navigator.userAgent || "";
+      const likelyMobile =
+        /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || "ontouchstart" in window;
+      setIsMobile(likelyMobile);
+    }
+  }, []);
+
+  // --- Webcam modal state (desktop only)
+  const [webcamOpen, setWebcamOpen] = React.useState(false);
+  const [webcamError, setWebcamError] = React.useState<string | null>(null);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const streamRef = React.useRef<MediaStream | null>(null);
 
   React.useEffect(() => {
     const checkAuth = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) router.push("/login");
     };
     checkAuth();
@@ -70,32 +84,127 @@ function CapturePageInner() {
 
   const fileToDataURL = (f: File) =>
     new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = reject
-      reader.readAsDataURL(f)
-    })
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(f);
+    });
 
   const handlePick = async (picked: File | null) => {
-    // setMessage(null)
-    // setUrl(null)
-    // setFile(picked);
     setPicked(picked);
-  }
+  };
 
   const onCameraChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
-    handlePick(e.target.files?.[0] ?? null)
-  }
+    handlePick(e.target.files?.[0] ?? null);
+  };
   const onUploadChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
-    handlePick(e.target.files?.[0] ?? null)
-  }
+    handlePick(e.target.files?.[0] ?? null);
+  };
 
-  const onRetake = () => {
-    (document.getElementById('capture-camera') as HTMLInputElement)?.click()
-  }
+  // CHANGED: startWebcam now only opens the modal; stream is handled in the effect below
+  const startWebcam = () => {
+    setWebcamError(null);
+    setWebcamOpen(true);
+  };
+
+  const stopWebcam = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setWebcamOpen(false);
+  };
+
+  const captureFromWebcam = async () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+    const w = video.videoWidth || 1080;
+    const h = video.videoHeight || 1440;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, w, h);
+    const blob: Blob = await new Promise((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/jpeg", 0.92)
+    );
+    const f = new File([blob], `webcam_${Date.now()}.jpg`, {
+      type: "image/jpeg",
+      lastModified: Date.now(),
+    });
+    setPicked(f);
+    stopWebcam();
+  };
+
+  // ADDED: Open/attach stream when webcamOpen is true; cleanup on close/unmount
+  React.useEffect(() => {
+    if (!webcamOpen) return;
+
+    let active = true;
+
+    (async () => {
+      try {
+        // --- COMPACT FALLBACK CHAIN FOR 4:3 ---
+        const opts: MediaStreamConstraints[] = [
+          { video: { width: { exact: 1280 }, height: { exact: 960 }, facingMode: { ideal: "environment" } }, audio: false },
+          { video: { aspectRatio: { exact: 4 / 3 }, width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: "environment" } }, audio: false },
+          { video: { aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: "environment" } }, audio: false },
+          { video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: "environment" } }, audio: false },
+        ];
+        let stream: MediaStream | null = null;
+        for (const o of opts) { try { stream = await navigator.mediaDevices.getUserMedia(o); break; } catch {} }
+        if (!stream) throw new Error("No supported camera constraints");
+
+        if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
+
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          // eslint-disable-next-line @typescript-eslint/no-floating-promises
+          videoRef.current.play();
+
+          // --- NUDGE LIVE TRACK TOWARD 4:3 AFTER METADATA ---
+          const v = videoRef.current, track = stream.getVideoTracks()[0];
+          v?.addEventListener("loadedmetadata", async () => {
+            const ar = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 0;
+            if (Math.abs(ar - 4/3) > 0.02) { try { await track.applyConstraints({ aspectRatio: 4/3 }); } catch {} }
+          }, { once: true });
+        }
+      } catch (err: unknown) {
+        console.error("getUserMedia error:", err);
+        const msg = err instanceof Error ? err.message : "Could not access the camera.";
+        setWebcamError(`${msg} Check permissions or use Upload.`);
+        setWebcamOpen(false);
+        (document.getElementById("capture-camera") as HTMLInputElement)?.click();
+      }
+    })();
+
+    return () => {
+      active = false;
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+    };
+  }, [webcamOpen]);
+
+  // Click handler for the “Take Photo” tile
+  const onClickTakePhoto = () => {
+    if (isMobile) {
+      (document.getElementById("capture-camera") as HTMLInputElement)?.click();
+    } else {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        (document.getElementById("capture-upload") as HTMLInputElement)?.click();
+        return;
+      }
+      void startWebcam();
+    }
+  };
+
   const onRemove = () => {
-    handlePick(null)
-  }
+    void handlePick(null);
+  };
 
   const onPrimaryCta = async () => {
     if (cta === "return") {
@@ -148,17 +257,47 @@ function CapturePageInner() {
             <CardTitle className="text-lg">Add an image</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
-            <label htmlFor="capture-camera" className="cursor-pointer" aria-label="Take a photo">
-              <input id="capture-camera" type="file" accept="image/*" capture="environment" className="hidden" onClick={(e) => { (e.currentTarget as HTMLInputElement).value = "" }} onChange={onCameraChange} />
+            {/* Hidden inputs used for mobile camera and as fallback */}
+            <input
+              id="capture-camera"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onClick={(e) => {
+                (e.currentTarget as HTMLInputElement).value = "";
+              }}
+              onChange={onCameraChange}
+            />
+            <input
+              id="capture-upload"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onClick={(e) => {
+                (e.currentTarget as HTMLInputElement).value = "";
+              }}
+              onChange={onUploadChange}
+            />
+
+            {/* Take Photo tile (button) */}
+            <button
+              type="button"
+              onClick={onClickTakePhoto}
+              className="cursor-pointer"
+              aria-label="Take a photo"
+            >
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <Camera className="h-6 w-6 mb-2" />
                 <span className="text-sm font-medium">Take Photo</span>
-                <span className="text-xs text-muted-foreground mt-1">Camera</span>
+                <span className="text-xs text-muted-foreground mt-1">
+                  {isMobile ? "Camera" : "Webcam"}
+                </span>
               </div>
-            </label>
+            </button>
 
+            {/* Upload tile */}
             <label htmlFor="capture-upload" className="cursor-pointer" aria-label="Upload from device">
-              <input id="capture-upload" type="file" accept="image/*" className="hidden" onClick={(e) => { (e.currentTarget as HTMLInputElement).value = "" }} onChange={onUploadChange} />
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <ImagePlus className="h-6 w-6 mb-2" />
                 <span className="text-sm font-medium">Upload</span>
@@ -171,11 +310,18 @@ function CapturePageInner() {
         <section aria-label="Image preview">
           <div className="text-sm font-medium mb-2">Preview</div>
           <div className="relative rounded-xl border overflow-hidden bg-muted">
-            <div className="aspect-[3/4] flex items-center justify-center">
+            <div className="relative aspect-[3/4]">
               {previewURL ? (
-                <img src={previewURL} alt="preview" className="max-h-full object-contain" />
+                <Image
+                  src={previewURL}
+                  alt="preview"
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  unoptimized
+                />
               ) : (
-                <div className="text-center px-6 py-10">
+                <div className="absolute inset-0 flex items-center justify-center text-center px-6 py-10">
                   <div className="text-sm text-muted-foreground">
                     No image selected yet
                     <br />
@@ -199,8 +345,6 @@ function CapturePageInner() {
         <div className="text-xs text-muted-foreground leading-relaxed">
           Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
         </div>
-        
-
       </div>
 
       <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -209,16 +353,37 @@ function CapturePageInner() {
             <Button
               className="flex-[1.2]"
               onClick={onPrimaryCta}
-              // disabled={cta === "extract" ? (!file || extracting) : false}
               disabled={!file || extracting}
             >
               {cta === "return"
                 ? "Return to Extracted Data"
-                : (extracting ? "Extracting…" : "Extract")}
+                : extracting
+                ? "Extracting…"
+                : "Extract"}
             </Button>
           </div>
         </div>
       </footer>
+
+      {/* --- Webcam Modal (desktop only) --- */}
+      {webcamOpen && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="bg-background rounded-xl shadow-xl w-[92vw] max-w-md p-4">
+            <div className="text-sm font-medium mb-2">Webcam</div>
+            {webcamError && <div className="text-xs text-red-600 mb-2">{webcamError}</div>}
+            <div className="rounded-lg overflow-hidden border">
+              <div className="relative w-full aspect-[4/3] bg-black">
+                <video ref={videoRef} playsInline autoPlay muted className="absolute inset-0 h-full w-full object-contain" />
+              </div>
+            </div>
+            <canvas ref={canvasRef} className="hidden" />
+            <div className="mt-3 flex items-center gap-2 justify-end">
+              <Button variant="secondary" onClick={stopWebcam}>Cancel</Button>
+              <Button onClick={captureFromWebcam}>Capture</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
