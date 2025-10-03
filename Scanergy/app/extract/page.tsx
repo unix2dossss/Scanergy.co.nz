@@ -26,6 +26,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 type ExtractionResult = {
   brand: string | null;
   category: string;
+  subcategory: string | null;
   model_number: string | null;
   amps: string | null;
   volts: string | null;
@@ -34,11 +35,40 @@ type ExtractionResult = {
   other_markings: string[];
 };
 
+const subcategories: Record<string, string[]> = {
+  "1": ["80 litre fridge", "40 litre fridge", "Refrigerator - Other"],
+  "2": ["TV", "Laptop", "Mobile", "Electronics - Other"],
+  "3": ["LED", "Halogen", "Lights - Other"],
+  "5": ["Microwave", "Blender", "Toaster", "Coffee Machine", "Kitchen Appliances - Other"],
+  "6": ["Water Pump", "Water Pump - Other"],
+  "4": ["Miscellaneous"],
+};
+
+const subCategoriesMap: Record<number, string> = {
+
+  14: "Refrigerator - Other",
+  15: "Electronics - Other",
+  16: "Lights - Other",
+  8: "Miscellaneous",
+  17: "Kitchen Appliances - Other",
+  18: "Water Pump - Other"
+}
+
+const defaultSubCategory: Record<number, number> = {
+  1: 14,
+  2: 15,
+  3: 16,
+  4: 8,
+  5: 17,
+  6: 18
+}
+
 export default function Page() {
   const [previewURL, setPreviewURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
   const [category, setCategory] = useState("4");
+  const [subcategory, setSubCategory] = useState<string | null>(null);
   const loggedRef = useRef(false);
 
   useEffect(() => {
@@ -77,6 +107,9 @@ useEffect(() => {
 
     const cat = data?.category ?? "4"
     setCategory(cat.trim());
+
+    const sub = data?.subcategory ?? null
+    setSubCategory(sub)
 
   }, [data]);
 
@@ -197,6 +230,10 @@ useEffect(() => {
               <Select value={category} onValueChange={(val) => {
                 setCategory(val)
                 updateField("category", val)
+                const newSub = defaultSubCategory[parseInt(val)]
+                const newSubVal = subCategoriesMap[newSub]
+                setSubCategory(newSubVal)
+                updateField("subcategory", newSubVal)
               }}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select category" />
@@ -212,6 +249,27 @@ useEffect(() => {
               </Select>
             </div>
 
+            {category && subcategories[category] && (
+              <div className="space-y-2">
+                <Label>Subcategory</Label>
+                <Select
+                  value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
+                  onValueChange={(val) => {
+                    setSubCategory(val); 
+                    updateField("subcategory", val);
+                  }}
+                  >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select subcategory" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {subcategories[category].map((sub, idx) => (
+                      <SelectItem key={idx} value={sub}>{sub}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <Separator />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
