@@ -74,12 +74,14 @@ export default function Page() {
   const [subcategory, setSubCategory] = useState<string | null>(null);
   const loggedRef = useRef(false);
 
-  const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase();
+  const { handleUpload, uploading, url, setUrl } = useUploadToSupabase();
   const previewURL = useCaptureStore((s) => s.previewURL);
   const file = useCaptureStore((s) => s.file);
 
   const supabase = createClient();
   const router = useRouter();
+
+  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (loggedRef.current) return;
@@ -151,15 +153,25 @@ useEffect(() => {
       console.log(JSON.stringify(obj))
 
       if (!res.ok) {
+        sessionStorage.setItem('errorMessage', 'Unsuccessfully submitted data')
+        const msg = sessionStorage.getItem('errorMessage');
+        setMessage(msg);
+        sessionStorage.removeItem('errorMessage');
         throw new Error("Failed to save data.")
       }
 
       const result = await res.json()
       console.log('server response', result)
-      alert('data saved successfully')
+      sessionStorage.setItem('successMessage', 'Successfully submitted data')
+      const msg = sessionStorage.getItem('successMessage');
+      setMessage(msg);
+      sessionStorage.removeItem('successMessage');
     } catch (err) {
       console.error(err)
-      alert(err)
+      sessionStorage.setItem('errorMessage', 'Unsuccessfully submitted data')
+      const msg = sessionStorage.getItem('errorMessage');
+      setMessage(msg);
+      sessionStorage.removeItem('errorMessage');
     } finally {
       setLoading(false)
     }
@@ -189,9 +201,16 @@ useEffect(() => {
     checkAuth();
   }, [supabase, router]);
   
+  useEffect(() => {
+    const msg = sessionStorage.getItem('successMessage');
+    if (msg) {
+      setMessage(msg);
+      sessionStorage.removeItem('successMessage');
+    }
+  }, []);
 
   return (
-    <div className="min-h-dvh bg-background flex flex-col">
+    <div className="mx-auto max-w-md min-h-[100dvh] min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
           <Link href="/capture?from=extract" passHref>
@@ -209,7 +228,15 @@ useEffect(() => {
         </div>
       </header>
 
+
       <main className="max-w-md mx-auto w-full px-4 pb-20 pt-4 space-y-4">
+        
+        {message && (
+          <div className="mx-auto max-w-md w-full rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-4 py-2 text-sm">
+            <p className="text-green-500 text-sm">{message}</p>
+          </div>
+        )}
+
         <Card>
           <CardHeader className="py-3">
             <CardTitle className="text-base">Label Preview</CardTitle>
