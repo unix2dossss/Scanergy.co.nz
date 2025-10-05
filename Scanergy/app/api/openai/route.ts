@@ -30,10 +30,18 @@ STRICT RULES:
 - Return ONLY the JSON object described by the schema. No extra text.
 - We also need the category of appliance (fridge, microwave, etc.). Select 4 if you do not know. May need to use the internet for this.
 - the category field MUST be a string representation of a number, here are the mappings: refrigerator: 1, electronics: 2, lights: 3, other: 4, kitchen appliances: 5, water pump: 6.
+- The subcategory mappings are as follows (if you do not know, return null):
+  - For category 1 (refrigerator): "80 litre fridge", "40 litre fridge"
+  - For category 2 (electronics): "TV", "Laptop", "Mobile"
+  - For category 3 (lights): "LED", "Halogen"
+  - For category 5 (kitchen appliances): "Microwave", "Blender", "Toaster", "Coffee Machine"
+  - For category 6 (water pump): "Water Pump"
+  - For category 4 (other): "Miscellaneous"
 
 FIELDS TO EXTRACT (exactly these keys):
 - brand: string | null
 - category: string
+- subcategory: string | null
 - model_number: string | null
 - amps: string | null
 - volts: string | null

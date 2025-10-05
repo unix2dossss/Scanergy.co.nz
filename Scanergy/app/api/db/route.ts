@@ -14,10 +14,49 @@ export async function POST(req: Request) {
         const extraction = JSON.parse(text)
         let category = parseInt(extraction.category)
 
+        const subCategoriesMap: Record<string, number> = {
+            "80 litre fridge": 1,
+            "40 litre fridge": 2,
+            "Refrigerator - Other": 14,
+            "TV": 3,
+            "Laptop": 4,
+            "Mobile": 5,
+            "Electronics - Other": 15,
+            "LED": 6,
+            "Halogen": 7,
+            "Lights - Other": 16,
+            "Miscellaneous": 8,
+            "Microwave": 9,
+            "Blender": 10,
+            "Toaster": 11,
+            "Coffee Machine": 12,
+            "Kitchen Appliances - Other": 17,
+            "Water Pump": 13,
+            "Water Pump - Other": 18
+        }
+
+        const defaultSubCategory: Record<number, number> = {
+            1: 8,
+            2: 14,
+            3: 15,
+            4: 16,
+            5: 17,
+            6: 18
+        }
+
+
+        let subCategory = subCategoriesMap[extraction.subcategory]
+
+        if (subCategory === undefined) {
+            subCategory = defaultSubCategory[category] || 8
+        }
+
         const { data: A, error: e1 } = await supabase.from("Appliance").insert([
             {
                 model: extraction.model_number,
-                categoryID: category
+                categoryID: category,
+                subCategoryID: subCategory,
+                brand: extraction.brand
             }
         ]).select()
 
