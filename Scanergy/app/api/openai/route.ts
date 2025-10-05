@@ -21,6 +21,11 @@ interface OpenAIResponse {
 const prompt = `
 You are extracting appliance label fields from an image.
 
+BEFORE READING THE TEXT:
+1. Detect the correct text orientation — the image may be rotated sideways or upside-down.
+2. Mentally rotate or deskew the image so all text is upright and readable.
+3. Then read and extract the visible text fields.
+
 STRICT RULES:
 - Read only what's visibly present in the image. Do NOT infer or guess.
 - If a field is not clearly visible or legible, return null for that field.
@@ -38,7 +43,8 @@ STRICT RULES:
 - If there is a value for watts, amps or voltage but appears inside parentheses, still extract the numeric value and unit (e.g., "(2.50A)" → "2.50A", "(12V)"  → "12V" or "(30W)" → "30W").
 - Return ONLY the JSON object described by the schema. No extra text.
 - We also need the category of appliance (fridge, microwave, etc.). Select 4 if you do not know. May need to use the internet for this.
-- the category field MUST be a string representation of a number, here are the mappings: refrigerator: 1, electronics: 2, lights: 3, other: 4, kitchen appliances: 5, water pump: 6.
+- The category field MUST be a string representation of a number, here are the mappings: refrigerator: 1, electronics: 2, lights: 3, other: 4, kitchen appliances: 5, water pump: 6.
+- Choose a category only if there is clear, verbatim evidence from the text/logos on the product/box/label/tag. If not clearly matched, return category: "4", subcategory: "Miscellaneous".
 - The subcategory mappings are as follows (if you do not know, return null):
   - For category 1 (refrigerator): "80 litre fridge", "40 litre fridge"
   - For category 2 (electronics): "TV", "Laptop", "Mobile"
@@ -56,6 +62,22 @@ BRAND FIELD RULES:
 - If multiple possible brands are visible, choose the most prominent or clearly associated with the appliance.
 - If no clear brand name is visible anywhere in the image, return null.
 - Preserve capitalization as it appears.
+- If two or more consecutive words appear visually grouped (same line, same logo area, or similar font/spacing) and at least one is capitalized, treat them as one brand phrase, unless the trailing word is a known generic category (like “LED,” “Microwave,” “Fridge,” “Light,” etc.).
+
+Where to look (priority order):
+Word(s) immediately preceding a model pattern like F2536, AB-123, or any letters+digits cluster → treat those preceding word(s) as the likely brand.
+Large/centered typography near the primary product photo.
+Logo text (stylized word mark) even if not in a sentence.
+Retail price cards or shelf labels only if they clearly describe the same item.
+
+Positive cues:
+Capitalized single token or short phrase (1–2 words) e.g., “EcoSpot”, “Samsung”.
+Appears verbatim on the packaging, card, or faceplate.
+Sits next to or above a model code.
+
+Negative cues (never return as brand):
+Retailers (Harvey Norman, Noel Leeming, Bunnings, Mitre 10).
+Generic category words (Lighting, LED, Warm White, Batch, Lumens, Nickel, Finish).
 
 FIELDS TO EXTRACT (exactly these keys):
 - brand: string | null
@@ -66,7 +88,6 @@ FIELDS TO EXTRACT (exactly these keys):
 - volts: string | null
 - watts: string | null
 - frequency: string | null
-- other_markings: string[]
 `;
 
 export async function POST(req: Request): Promise<Response> {
