@@ -5,7 +5,7 @@
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ChevronRight, Image as ImageIcon, Pencil } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -158,6 +158,20 @@ useEffect(() => {
     } finally {
       setLoading(false)
     }
+  }
+
+  const discardExtraction = async () => {
+    setLoading(false);
+    setData(null);
+    setCategory("4");
+    setSubCategory(null);
+
+    useCaptureStore.setState({ previewURL: null, file: null });
+
+    if (loggedRef) loggedRef.current = false;
+
+    window.location.href = "/capture";
+
   }
 
   return (
@@ -332,7 +346,7 @@ useEffect(() => {
       <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-md mx-auto w-full px-4 py-3">
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="flex-1">Discard</Button>
+            <Button variant="outline" className="flex-1" onClick={discardExtraction}>Discard</Button>
             <Button 
             className="flex-[1.2]"
             onClick={handleSubmit}
