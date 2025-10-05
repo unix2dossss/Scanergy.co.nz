@@ -4,7 +4,7 @@
 
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { handleSignOut } from "@/app/auth/handleSignOut"
 import { shrinkImage } from "@/utils/shrinkImage";
+import createClient from "@/lib/supabase/client";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import {
   Select,
@@ -75,6 +77,9 @@ export default function Page() {
   const { handleUpload, uploading, message, url, setUrl, setMessage } = useUploadToSupabase();
   const previewURL = useCaptureStore((s) => s.previewURL);
   const file = useCaptureStore((s) => s.file);
+
+  const supabase = createClient();
+  const router = useRouter();
 
   useEffect(() => {
     if (loggedRef.current) return;
@@ -173,6 +178,17 @@ useEffect(() => {
     window.location.href = "/capture";
 
   }
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) router.push("/login");
+    };
+    checkAuth();
+  }, [supabase, router]);
+  
 
   return (
     <div className="min-h-dvh bg-background flex flex-col">
