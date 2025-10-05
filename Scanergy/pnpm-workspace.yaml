@@ -1,6 +1,0 @@
-onlyBuiltDependencies:
-  - '@tailwindcss/oxide'
-  - msw
-  - sharp
-  - supabase
-  - unrs-resolver
