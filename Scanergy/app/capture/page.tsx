@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut";
 import { useCaptureStore } from "@/lib/capture-store";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { shrinkImage } from "@/utils/shrinkImage";
 
 type CtaMode = "return" | "extract";
