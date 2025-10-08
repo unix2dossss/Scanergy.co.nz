@@ -37,6 +37,8 @@ type ExtractionResult = {
   watts: string | null;
   frequency: string | null;
   other_markings: string[];
+  always_on: boolean;
+  power_type: "AC" | "DC" | null;
 };
 
 const subcategories: Record<string, string[]> = {
@@ -65,6 +67,55 @@ const defaultSubCategory: Record<number, number> = {
   4: 8,
   5: 17,
   6: 18
+}
+
+function Segmented({
+  value,
+  onChange,
+  options,
+  className = "",
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  options: { label: string; value: string }[];
+  className?: string;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      className={
+        "inline-flex items-center rounded-full border bg-background p-1 " + className
+      }
+    >
+      {options.map((opt, i) => {
+        const active = value === opt.value;
+        return (
+          <div key={opt.value} className="flex items-stretch">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(opt.value)}
+              className={
+                "px-3 py-1 text-xs rounded-full transition " +
+                (active
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "text-muted-foreground")
+              }
+            >
+              {opt.label}
+            </button>
+            {i < options.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="mx-1 my-1 self-stretch w-px bg-border pointer-events-none"
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function Page() {
@@ -396,6 +447,43 @@ useEffect(() => {
                 </div>
               </div>
             </div>
+
+            <Separator/>
+
+            {/* Row: Always On (left) + Voltage Type (right) */}
+            <div className="col-span-1 sm:col-span-2">
+              <div className="flex items-start justify-between gap-4">
+                {/* Always On */}
+                <div className="inline-flex w-fit flex-col items-center gap-2">
+                  <Label htmlFor="alwaysOn" className="text-center">Always On</Label>
+                  <Segmented
+                    value={(data?.always_on ?? false) ? "on" : "off"} // default to NO
+                    onChange={(val) => updateField("always_on", val === "on")}
+                    options={[
+                      { label: "NO", value: "off" },  // left & default
+                      { label: "YES", value: "on" },
+                    ]}
+                  />
+                </div>
+
+                {/* Voltage Type */}
+                <div className="inline-flex w-fit flex-col items-center gap-2">
+                  <Label htmlFor="voltageType" className="text-center">Voltage Type</Label>
+                  <Segmented
+                    value={data?.power_type ?? "unknown"} // default to "Unsure"
+                    onChange={(val) =>
+                      updateField("power_type", val === "unknown" ? null : (val as "AC" | "DC"))
+                    }
+                    options={[
+                      { label: "AC", value: "AC" },
+                      { label: "Unsure", value: "unknown" },
+                      { label: "DC", value: "DC" },
+                    ]}
+                  />
+                </div>
+              </div>
+            </div>
+
           </CardContent>
 
           <CardFooter className="pt-0">
