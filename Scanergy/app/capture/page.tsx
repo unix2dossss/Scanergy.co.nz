@@ -273,53 +273,6 @@ function CapturePageInner() {
       setExtracting(false);
     };
   };
-  
-  async function applyCropToFile(): Promise<File | null> {
-    if (!imgRef.current || !completedCrop) return null;
-
-    const img = imgRef.current;
-    const crop = completedCrop;
-
-    const renderedW = img.clientWidth;
-    const renderedH = img.clientHeight;
-
-    const scaleX = img.naturalWidth / renderedW;
-    const scaleY = img.naturalHeight / renderedH;
-
-    const outW = Math.max(1, renderedW* (crop.width/100) * scaleX);
-    const outH = Math.max(1, renderedH * (crop.height/100) * scaleY);
-
-    const canvas = document.createElement("canvas");
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = outW * dpr;
-    canvas.height = outH * dpr;
-
-    const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingQuality = "high";
-
-    const sx = img.naturalWidth * (crop.x / 100);
-
-    const sy = img.naturalHeight * (crop.y / 100);
-    const sw = Math.max(1, (crop.width/100) * scaleX * img.clientWidth);
-    const sh = Math.max(1, (crop.height/100) * scaleY * img.clientHeight);
-
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-
-    const blob: Blob = await new Promise((res, rej) =>
-      canvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob failed"))), "image/jpeg", 0.95)
-    );
-    return new File([blob], "crop.jpg", { type: "image/jpeg", lastModified: Date.now() });
-  }
-
-
-  const finalizeCrop = async () => {
-    if (!file || !completedCrop) return;
-    const cropped = await applyCropToFile();
-    setPicked(cropped);
-    setCropOpen(false);
-    setCta("extract");
-  };
 
   async function applyCropToFile(): Promise<File | null> {
     if (!imgRef.current || !completedCrop) return null;
@@ -358,54 +311,6 @@ function CapturePageInner() {
     );
     return new File([blob], "crop.jpg", { type: "image/jpeg", lastModified: Date.now() });
   }
-
-
-  const finalizeCrop = async () => {
-    if (!file || !completedCrop) return;
-    const cropped = await applyCropToFile();
-    setPicked(cropped);
-    setCropOpen(false);
-    setCta("extract");
-  };
-
-  async function applyCropToFile(): Promise<File | null> {
-    if (!imgRef.current || !completedCrop) return null;
-
-    const img = imgRef.current;
-    const crop = completedCrop;
-
-    const renderedW = img.clientWidth;
-    const renderedH = img.clientHeight;
-
-    const scaleX = img.naturalWidth / renderedW;
-    const scaleY = img.naturalHeight / renderedH;
-
-    const outW = Math.max(1, renderedW* (crop.width/100) * scaleX);
-    const outH = Math.max(1, renderedH * (crop.height/100) * scaleY);
-
-    const canvas = document.createElement("canvas");
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = outW * dpr;
-    canvas.height = outH * dpr;
-
-    const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingQuality = "high";
-
-    const sx = img.naturalWidth * (crop.x / 100);
-
-    const sy = img.naturalHeight * (crop.y / 100);
-    const sw = Math.max(1, (crop.width/100) * scaleX * img.clientWidth);
-    const sh = Math.max(1, (crop.height/100) * scaleY * img.clientHeight);
-
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-
-    const blob: Blob = await new Promise((res, rej) =>
-      canvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob failed"))), "image/jpeg", 0.95)
-    );
-    return new File([blob], "crop.jpg", { type: "image/jpeg", lastModified: Date.now() });
-  }
-
 
   const finalizeCrop = async () => {
     if (!file || !completedCrop) return;
