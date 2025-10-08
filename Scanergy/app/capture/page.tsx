@@ -373,6 +373,9 @@ function CapturePageInner() {
             </div>
 
             <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
+              <Button variant="secondary" size="sm" onClick={() => setCropOpen(true)} disabled={!previewURL}>
+                Crop
+              </Button>
               <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
                 <X className="h-4 w-4 mr-1" />
                 Remove
