@@ -6,13 +6,15 @@ import { Camera, ImagePlus, X } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useState, useEffect, } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut";
 import { useCaptureStore } from "@/lib/capture-store";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { shrinkImage } from "@/utils/shrinkImage";
+import ReactImageCrop, { type Crop, type PixelCrop, type PercentCrop } from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
 
 
 type CtaMode = "return" | "extract";
@@ -20,7 +22,6 @@ type CtaMode = "return" | "extract";
 const fileSig = (f: File | null) =>
   f ? `${f.name}|${f.size}|${f.lastModified}` : "";
 
-// Wrap useSearchParams in Suspense (Next 15 requirement)
 export default function Page() {
   return (
     <Suspense fallback={null}>
@@ -45,8 +46,11 @@ function CapturePageInner() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const pathname = usePathname();
 
+  const [cropOpen, setCropOpen] = useState(false);
+  const [crop, setCrop] = useState<Crop>({ unit: "px", x: 20, y: 20, width: 200, height: 120 });
+  const [completedCrop, setCompletedCrop] = useState<PercentCrop | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
-  // const [file, setFile] = React.useState<File | null>(null)
   const [extracting, setExtracting] = React.useState(false);
   const [cta, setCta] = React.useState<CtaMode>("extract");
 
@@ -268,8 +272,52 @@ function CapturePageInner() {
     } finally {
       setExtracting(false);
     };
-    
+  };
 
+  async function applyCropToFile(): Promise<File | null> {
+    if (!imgRef.current || !completedCrop) return null;
+
+    const img = imgRef.current;
+    const crop = completedCrop;
+
+    const renderedW = img.clientWidth;
+    const renderedH = img.clientHeight;
+
+    const scaleX = img.naturalWidth / renderedW;
+    const scaleY = img.naturalHeight / renderedH;
+
+    const outW = Math.max(1, renderedW* (crop.width/100) * scaleX);
+    const outH = Math.max(1, renderedH * (crop.height/100) * scaleY);
+
+    const canvas = document.createElement("canvas");
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = outW * dpr;
+    canvas.height = outH * dpr;
+
+    const ctx = canvas.getContext("2d")!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingQuality = "high";
+
+    const sx = img.naturalWidth * (crop.x / 100);
+
+    const sy = img.naturalHeight * (crop.y / 100);
+    const sw = Math.max(1, (crop.width/100) * scaleX * img.clientWidth);
+    const sh = Math.max(1, (crop.height/100) * scaleY * img.clientHeight);
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+
+    const blob: Blob = await new Promise((res, rej) =>
+      canvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob failed"))), "image/jpeg", 0.95)
+    );
+    return new File([blob], "crop.jpg", { type: "image/jpeg", lastModified: Date.now() });
+  }
+
+  const finalizeCrop = async () => {
+    if (!file || !completedCrop) return;
+    const cropped = await applyCropToFile();
+    setPicked(cropped);
+    setCropOpen(false);
+    setCta("extract");
   };
 
   return (
@@ -373,6 +421,9 @@ function CapturePageInner() {
             </div>
 
             <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
+              <Button variant="secondary" size="sm" onClick={() => setCropOpen(true)} disabled={!previewURL}>
+                Crop
+              </Button>
               <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
                 <X className="h-4 w-4 mr-1" />
                 Remove
@@ -428,6 +479,44 @@ function CapturePageInner() {
             <div className="mt-3 flex items-center gap-2 justify-end">
               <Button variant="secondary" onClick={stopWebcam}>Cancel</Button>
               <Button onClick={captureFromWebcam}>Capture</Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {cropOpen && previewURL && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="bg-background rounded-xl shadow-xl w-[92vw] max-w-md p-4">
+            <div className="text-sm font-medium mb-2">Crop image</div>
+
+            <div className="relative w-full rounded-lg overflow-hidden border bg-black max-h-[70vh]">
+              <ReactImageCrop
+                crop={crop}
+                onChange={(c) => setCrop(c)}
+                onComplete={(_, percentCrop) => setCompletedCrop(percentCrop)}
+                keepSelection
+              >
+                <img
+                  ref={imgRef}
+                  src={previewURL}
+                  alt="to crop"
+                  onLoad={() => {
+                    const width = 80;
+                    const height = 60;
+                    setCrop({
+                      unit: "%",
+                      width,
+                      height,
+                      x: (100 - width) / 2,
+                      y: (100 - height) / 2,
+                    });
+                  }}
+                />
+              </ReactImageCrop>
+            </div>
+
+            <div className="mt-3 flex items-center gap-2 justify-end">
+              <Button variant="secondary" onClick={() => setCropOpen(false)}>Cancel</Button>
+              <Button onClick={finalizeCrop} disabled={!completedCrop}>Apply Crop</Button>
             </div>
           </div>
         </div>
