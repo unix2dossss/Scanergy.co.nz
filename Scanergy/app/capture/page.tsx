@@ -6,7 +6,7 @@ import { Camera, ImagePlus, X } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useState, useEffect, } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut";
@@ -22,7 +22,6 @@ type CtaMode = "return" | "extract";
 const fileSig = (f: File | null) =>
   f ? `${f.name}|${f.size}|${f.lastModified}` : "";
 
-// Wrap useSearchParams in Suspense (Next 15 requirement)
 export default function Page() {
   return (
     <Suspense fallback={null}>
@@ -273,7 +272,7 @@ function CapturePageInner() {
     } finally {
       setExtracting(false);
     };
-    
+
   };
 
   async function applyCropToFile(): Promise<File | null> {
