@@ -212,6 +212,16 @@ function CapturePageInner() {
     void handlePick(null);
   };
 
+  useEffect(() => {
+    console.log(sessionStorage.getItem('submissionStatus'));
+
+    const msg = sessionStorage.getItem('submissionStatus');
+    if (msg) {
+      setMessage(msg);
+      sessionStorage.removeItem('submissionStatus');
+    }
+  }, [pathname]);
+
   const onPrimaryCta = async () => {
     if (cta === "return") {
       // Just go back to the already-extracted data
@@ -252,17 +262,6 @@ function CapturePageInner() {
     } finally {
       setExtracting(false);
     };
-
-
-    useEffect(() => {
-      console.log(sessionStorage.getItem('submissionStatus'));
-
-      const msg = sessionStorage.getItem('submissionStatus');
-      if (msg) {
-        setMessage(msg);
-        sessionStorage.removeItem('submissionStatus');
-      }
-    }, [pathname]);
     
 
   };
