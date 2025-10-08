@@ -12,6 +12,8 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut";
 import { useCaptureStore } from "@/lib/capture-store";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { shrinkImage } from "@/utils/shrinkImage";
+
 
 type CtaMode = "return" | "extract";
 
@@ -231,7 +233,12 @@ function CapturePageInner() {
     if (!file) return;
     try {
       setExtracting(true);
-      const b64 = await fileToDataURL(file);
+      console.log("Original:", (file.size/1024).toFixed(1), "KB");
+      const small = await shrinkImage(file);
+      // const b64 = await fileToDataURL(file);
+      console.log("Compressed:", (small.size/1024).toFixed(1), "KB");
+      const b64 = await fileToDataURL(small);
+
       const res = await fetch("/api/openai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
