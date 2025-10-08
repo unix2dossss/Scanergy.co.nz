@@ -249,7 +249,7 @@ useEffect(() => {
       <main className="max-w-md mx-auto w-full px-4 pb-20 pt-4 space-y-4">
         
         {message && (
-          <div className="mx-auto max-w-md w-full rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-4 py-2 text-sm">
+          <div className="items-center mx-auto max-w-md w-full rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-4 py-2 text-sm text-center">
             <p className="text-green-500 text-sm">{message}</p>
           </div>
         )}
@@ -406,7 +406,7 @@ useEffect(() => {
         </Card>
 
         {errorMessage && (
-          <div className="w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2">
+          <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
             <p className="text-red-500 text-sm">{errorMessage}</p>
           </div>
         )}
