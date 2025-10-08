@@ -14,6 +14,7 @@ import { useCaptureStore } from "@/lib/capture-store";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { shrinkImage } from "@/utils/shrinkImage";
 
+
 type CtaMode = "return" | "extract";
 
 const fileSig = (f: File | null) =>
