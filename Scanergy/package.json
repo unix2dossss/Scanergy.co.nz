@@ -27,6 +27,7 @@
     "openai": "^5.20.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "react-image-crop": "^11.0.10",
     "supabase": "^2.34.3",
     "tailwind-merge": "^3.3.1",
     "workbox-window": "^7.3.0",
