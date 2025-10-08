@@ -6,11 +6,12 @@ import { Camera, ImagePlus, X } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect, } from 'react';
 import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { handleSignOut } from "@/app/auth/handleSignOut";
 import { useCaptureStore } from "@/lib/capture-store";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 type CtaMode = "return" | "extract";
 
@@ -37,6 +38,11 @@ function CapturePageInner() {
   const file = useCaptureStore((s) => s.file);
 
   const setPicked = useCaptureStore((s) => s.setPicked);
+
+  const [message, setMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const pathname = usePathname();
+
 
   // const [file, setFile] = React.useState<File | null>(null)
   const [extracting, setExtracting] = React.useState(false);
@@ -222,18 +228,43 @@ function CapturePageInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ base64: b64 }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) 
+        {
+          sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
+          const msg = sessionStorage.getItem('errorMessage');
+          setErrorMessage(msg);
+          sessionStorage.removeItem('errorMessage');
+          throw new Error(`HTTP ${res.status}`);
+        }      
+        
       const json = await res.json();
       sessionStorage.setItem("extractionResult", JSON.stringify(json));
       // Save the signature of the file we just extracted from ⬅️
       sessionStorage.setItem("lastExtractFileSig", fileSig(file));
+      sessionStorage.setItem('successMessage', 'Successfully extracted the image')
       router.push("/extract");
     } catch (err) {
       console.error(err);
-      alert("Extraction failed. Please try again.");
+      sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image');
+      const msg = sessionStorage.getItem('errorMessage');
+      setErrorMessage(msg);
+      sessionStorage.removeItem('errorMessage');
     } finally {
       setExtracting(false);
-    }
+    };
+
+
+    useEffect(() => {
+      console.log(sessionStorage.getItem('submissionStatus'));
+
+      const msg = sessionStorage.getItem('submissionStatus');
+      if (msg) {
+        setMessage(msg);
+        sessionStorage.removeItem('submissionStatus');
+      }
+    }, [pathname]);
+    
+
   };
 
   return (
@@ -251,7 +282,15 @@ function CapturePageInner() {
         </div>
       </header>
 
+    
+
       <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
+        {message && (
+          <div className="mx-auto max-w-md w-full rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-4 py-2 text-sm">
+            <p className="text-green-500 text-sm">{message}</p>
+          </div>
+        )}
+
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-lg">Add an image</CardTitle>
@@ -341,6 +380,13 @@ function CapturePageInner() {
 
         <div className="text-xs text-muted-foreground leading-relaxed">
           Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
+
+      {errorMessage && (
+          <div className="w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2">
+            <p className="text-red-500 text-sm">{errorMessage}</p>
+          </div>
+        )}
+
         </div>
       </div>
 
