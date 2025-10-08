@@ -45,8 +45,11 @@ function CapturePageInner() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const pathname = usePathname();
 
+  const [cropOpen, setCropOpen] = useState(false);
+  const [crop, setCrop] = useState<Crop>({ unit: "px", x: 20, y: 20, width: 200, height: 120 });
+  const [completedCrop, setCompletedCrop] = useState<PercentCrop | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
-  // const [file, setFile] = React.useState<File | null>(null)
   const [extracting, setExtracting] = React.useState(false);
   const [cta, setCta] = React.useState<CtaMode>("extract");
 
