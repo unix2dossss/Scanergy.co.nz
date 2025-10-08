@@ -84,28 +84,34 @@ function Segmented({
     <div
       role="radiogroup"
       className={
-        "inline-flex items-center gap-1 rounded-full border bg-background p-1 " +
-        className
+        "inline-flex items-center rounded-full border bg-background p-1 " + className
       }
     >
-      {options.map((opt) => {
+      {options.map((opt, i) => {
         const active = value === opt.value;
         return (
-          <button
-            key={opt.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(opt.value)}
-            className={
-              "px-3 py-1 text-xs rounded-full transition " +
-              (active
-                ? "bg-primary text-primary-foreground shadow"
-                : "text-muted-foreground")
-            }
-          >
-            {opt.label}
-          </button>
+          <div key={opt.value} className="flex items-stretch">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(opt.value)}
+              className={
+                "px-3 py-1 text-xs rounded-full transition " +
+                (active
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "text-muted-foreground")
+              }
+            >
+              {opt.label}
+            </button>
+            {i < options.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="mx-1 my-1 self-stretch w-px bg-border pointer-events-none"
+              />
+            )}
+          </div>
         );
       })}
     </div>
