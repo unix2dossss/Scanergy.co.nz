@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { handleSignOut } from "@/app/auth/handleSignOut"
 import { shrinkImage } from "@/utils/shrinkImage";
 import createClient from "@/lib/supabase/client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 import {
   Select,
@@ -82,6 +82,8 @@ export default function Page() {
   const router = useRouter();
 
   const [message, setMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
 
   useEffect(() => {
     if (loggedRef.current) return;
@@ -153,24 +155,39 @@ useEffect(() => {
       console.log(JSON.stringify(obj))
 
       if (!res.ok) {
-        sessionStorage.setItem('errorMessage', 'Unsuccessfully submitted data')
+        sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
         const msg = sessionStorage.getItem('errorMessage');
-        setMessage(msg);
+        setMessage(null);
+        setErrorMessage(msg);
         sessionStorage.removeItem('errorMessage');
         throw new Error("Failed to save data.")
       }
 
       const result = await res.json()
       console.log('server response', result)
-      sessionStorage.setItem('successMessage', 'Successfully submitted data')
-      const msg = sessionStorage.getItem('successMessage');
-      setMessage(msg);
-      sessionStorage.removeItem('successMessage');
+
+
+
+      setLoading(false);
+      setData(null);
+      setCategory("4");
+      setSubCategory(null);
+  
+      useCaptureStore.setState({ previewURL: null, file: null });
+  
+      if (loggedRef) loggedRef.current = false;
+
+      sessionStorage.setItem('submissionStatus', 'Successfully submitted data')
+
+      window.location.href = "/capture";
+
+
     } catch (err) {
       console.error(err)
-      sessionStorage.setItem('errorMessage', 'Unsuccessfully submitted data')
+      sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
       const msg = sessionStorage.getItem('errorMessage');
-      setMessage(msg);
+      setMessage(null);
+      setErrorMessage(msg);
       sessionStorage.removeItem('errorMessage');
     } finally {
       setLoading(false)
@@ -236,6 +253,8 @@ useEffect(() => {
             <p className="text-green-500 text-sm">{message}</p>
           </div>
         )}
+
+
 
         <Card>
           <CardHeader className="py-3">
@@ -385,6 +404,13 @@ useEffect(() => {
             </div>
           </CardFooter>
         </Card>
+
+        {errorMessage && (
+          <div className="w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2">
+            <p className="text-red-500 text-sm">{errorMessage}</p>
+          </div>
+        )}
+
       </main>
       <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-md mx-auto w-full px-4 py-3">
