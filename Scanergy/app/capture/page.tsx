@@ -432,6 +432,44 @@ function CapturePageInner() {
           </div>
         </div>
       )}
+      {cropOpen && previewURL && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="bg-background rounded-xl shadow-xl w-[92vw] max-w-md p-4">
+            <div className="text-sm font-medium mb-2">Crop image</div>
+
+            <div className="relative w-full rounded-lg overflow-hidden border bg-black max-h-[70vh]">
+              <ReactImageCrop
+                crop={crop}
+                onChange={(c) => setCrop(c)}
+                onComplete={(_, percentCrop) => setCompletedCrop(percentCrop)}
+                keepSelection
+              >
+                <img
+                  ref={imgRef}
+                  src={previewURL}
+                  alt="to crop"
+                  onLoad={() => {
+                    const width = 80;
+                    const height = 60;
+                    setCrop({
+                      unit: "%",
+                      width,
+                      height,
+                      x: (100 - width) / 2,
+                      y: (100 - height) / 2,
+                    });
+                  }}
+                />
+              </ReactImageCrop>
+            </div>
+
+            <div className="mt-3 flex items-center gap-2 justify-end">
+              <Button variant="secondary" onClick={() => setCropOpen(false)}>Cancel</Button>
+              <Button onClick={finalizeCrop} disabled={!completedCrop}>Apply Crop</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
