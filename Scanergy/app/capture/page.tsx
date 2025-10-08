@@ -13,6 +13,8 @@ import { handleSignOut } from "@/app/auth/handleSignOut";
 import { useCaptureStore } from "@/lib/capture-store";
 import { useRouter, useSearchParams } from "next/navigation";
 import { shrinkImage } from "@/utils/shrinkImage";
+import ReactImageCrop, { type Crop, type PixelCrop, type PercentCrop } from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
 
 
 type CtaMode = "return" | "extract";
