@@ -502,7 +502,7 @@ function CapturePageInner() {
         <Separator />
 
         <div className="text-xs text-muted-foreground leading-relaxed">
-          Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
+          Tip: Make sure the energy label fills the frame the Crop button can help. If needed, use Rotate to align it upright, and avoid glare or blur for best results.
 
       {errorMessage && (
           <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
