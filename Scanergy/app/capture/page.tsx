@@ -323,6 +323,58 @@ function CapturePageInner() {
     setCta("extract");
   };
 
+  async function rotateCurrent(direction: "cw" | "ccw") {
+    if (!previewURL) return;
+    try {
+      setIsRotating(true);
+
+      const imgEl = new Image();
+      imgEl.crossOrigin = "anonymous";
+      imgEl.src = previewURL;
+      await new Promise((res, rej) => {
+        imgEl.onload = res;
+        imgEl.onerror = rej;
+      });
+
+      const angle = direction === "cw" ? 90 : -90;
+      const radians = (angle * Math.PI) / 180;
+
+      const srcW = imgEl.naturalWidth || imgEl.width;
+      const srcH = imgEl.naturalHeight || imgEl.height;
+
+      const dstW = Math.abs(angle) === 90 ? srcH : srcW;
+      const dstH = Math.abs(angle) === 90 ? srcW : srcH;
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      canvas.width = dstW;
+      canvas.height = dstH;
+
+      ctx.translate(dstW / 2, dstH / 2);
+      ctx.rotate(radians);
+      ctx.drawImage(imgEl, -srcW / 2, -srcH / 2);
+
+      const mime = file?.type || "image/jpeg";
+      const blob: Blob = await new Promise((res, rej) =>
+        canvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob failed"))), mime, 0.95)
+      );
+
+      const newName =
+        (file?.name?.replace(/\.\w+$/, "") || "image") +
+        `_rot${direction === "cw" ? "90" : "-90"}` +
+        (mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : ".jpg");
+
+      const rotatedFile = new File([blob], newName, { type: mime, lastModified: Date.now() });
+
+      setPicked(rotatedFile);
+
+      setCompletedCrop(null);
+      setCropOpen(false);
+    } finally {
+      setIsRotating(false);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
