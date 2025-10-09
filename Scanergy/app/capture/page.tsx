@@ -106,6 +106,7 @@ function CapturePageInner() {
 
   const handlePick = async (picked: File | null) => {
     setPicked(picked);
+    setCropOpen(true);
   };
 
   const onCameraChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
