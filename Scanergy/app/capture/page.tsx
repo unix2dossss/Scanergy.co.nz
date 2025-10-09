@@ -1,8 +1,8 @@
 "use client";
 
 import React, { Suspense } from "react";
-import Image from "next/image";
-import { Camera, ImagePlus, X } from "lucide-react";
+import NextImage from "next/image";
+import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,6 +54,8 @@ function CapturePageInner() {
   const [extracting, setExtracting] = React.useState(false);
   const [cta, setCta] = React.useState<CtaMode>("extract");
 
+  const [isRotating, setIsRotating] = useState(false);
+
   // --- Desktop/Mobile detection
   const [isMobile, setIsMobile] = React.useState<boolean>(true);
   React.useEffect(() => {
@@ -104,6 +106,7 @@ function CapturePageInner() {
 
   const handlePick = async (picked: File | null) => {
     setPicked(picked);
+    setCropOpen(true);
   };
 
   const onCameraChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
@@ -320,6 +323,58 @@ function CapturePageInner() {
     setCta("extract");
   };
 
+  async function rotateCurrent(direction: "cw" | "ccw") {
+    if (!previewURL) return;
+    try {
+      setIsRotating(true);
+
+      const imgEl = new Image();
+      imgEl.crossOrigin = "anonymous";
+      imgEl.src = previewURL;
+      await new Promise((res, rej) => {
+        imgEl.onload = res;
+        imgEl.onerror = rej;
+      });
+
+      const angle = direction === "cw" ? 90 : -90;
+      const radians = (angle * Math.PI) / 180;
+
+      const srcW = imgEl.naturalWidth || imgEl.width;
+      const srcH = imgEl.naturalHeight || imgEl.height;
+
+      const dstW = Math.abs(angle) === 90 ? srcH : srcW;
+      const dstH = Math.abs(angle) === 90 ? srcW : srcH;
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      canvas.width = dstW;
+      canvas.height = dstH;
+
+      ctx.translate(dstW / 2, dstH / 2);
+      ctx.rotate(radians);
+      ctx.drawImage(imgEl, -srcW / 2, -srcH / 2);
+
+      const mime = file?.type || "image/jpeg";
+      const blob: Blob = await new Promise((res, rej) =>
+        canvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob failed"))), mime, 0.95)
+      );
+
+      const newName =
+        (file?.name?.replace(/\.\w+$/, "") || "image") +
+        `_rot${direction === "cw" ? "90" : "-90"}` +
+        (mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : ".jpg");
+
+      const rotatedFile = new File([blob], newName, { type: mime, lastModified: Date.now() });
+
+      setPicked(rotatedFile);
+
+      setCompletedCrop(null);
+      setCropOpen(false);
+    } finally {
+      setIsRotating(false);
+    }
+  }
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -421,8 +476,20 @@ function CapturePageInner() {
             </div>
 
             <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
-              <Button variant="secondary" size="sm" onClick={() => setCropOpen(true)} disabled={!previewURL}>
+              <Button variant="secondary" size="sm" aria-label="Crop" onClick={() => setCropOpen(true)} disabled={!previewURL}>
+                <CropIcon className="h-4 w-4 mr-1" />
                 Crop
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => rotateCurrent("cw")}
+                disabled={!previewURL || isRotating}
+                aria-label="Rotate clockwise"
+                title="Rotate +90°"
+              >
+                <RotateCw className="h-4 w-4 mr-1" />
+                Rotate
               </Button>
               <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
                 <X className="h-4 w-4 mr-1" />
@@ -435,7 +502,7 @@ function CapturePageInner() {
         <Separator />
 
         <div className="text-xs text-muted-foreground leading-relaxed">
-          Tip: Fill the frame with the energy label. Avoid glare or blur for best results.
+          Tip: Make sure the energy label fills the frame the Crop button can help. If needed, use Rotate to align it upright, and avoid glare or blur for best results.
 
       {errorMessage && (
           <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
