@@ -480,6 +480,17 @@ function CapturePageInner() {
                 <Crop className="h-4 w-4 mr-1" />
                 Crop
               </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => rotateCurrent("cw")}
+                disabled={!previewURL || isRotating}
+                aria-label="Rotate clockwise"
+                title="Rotate +90°"
+              >
+                <RotateCw className="h-4 w-4 mr-1" />
+                Rotate
+              </Button>
               <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
                 <X className="h-4 w-4 mr-1" />
                 Remove
