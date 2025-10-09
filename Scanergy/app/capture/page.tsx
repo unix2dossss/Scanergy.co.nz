@@ -54,6 +54,8 @@ function CapturePageInner() {
   const [extracting, setExtracting] = React.useState(false);
   const [cta, setCta] = React.useState<CtaMode>("extract");
 
+  const [isRotating, setIsRotating] = useState(false);
+
   // --- Desktop/Mobile detection
   const [isMobile, setIsMobile] = React.useState<boolean>(true);
   React.useEffect(() => {
