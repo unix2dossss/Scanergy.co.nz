@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import NextImage from "next/image";
-import { Camera, ImagePlus, X, RotateCw, Crop } from "lucide-react";
+import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -477,7 +477,7 @@ function CapturePageInner() {
 
             <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
               <Button variant="secondary" size="sm" aria-label="Crop" onClick={() => setCropOpen(true)} disabled={!previewURL}>
-                <Crop className="h-4 w-4 mr-1" />
+                <CropIcon className="h-4 w-4 mr-1" />
                 Crop
               </Button>
               <Button
