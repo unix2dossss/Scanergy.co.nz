@@ -1,8 +1,8 @@
 "use client";
 
 import React, { Suspense } from "react";
-import Image from "next/image";
-import { Camera, ImagePlus, X } from "lucide-react";
+import NextImage from "next/image";
+import { Camera, ImagePlus, X, RotateCw, Crop } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
