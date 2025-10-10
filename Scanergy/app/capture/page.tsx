@@ -329,7 +329,7 @@ function CapturePageInner() {
   const finalizeCrop = async () => {
     if (!file || !completedCrop) return;
     const cropped = await applyCropToFile();
-    setPicked(cropped);
+    setCroppedandRotated(cropped);
     setCropOpen(false);
     setCta("extract");
   };
@@ -377,7 +377,7 @@ function CapturePageInner() {
 
       const rotatedFile = new File([blob], newName, { type: mime, lastModified: Date.now() });
 
-      setPicked(rotatedFile);
+      setCroppedandRotated(rotatedFile);
 
       setCompletedCrop(null);
       setCropOpen(false);
