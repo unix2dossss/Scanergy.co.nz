@@ -106,6 +106,10 @@ function CapturePageInner() {
       reader.readAsDataURL(f);
     });
 
+  const handleReset = async (picked: File | null) => {
+    setPicked(originalFile);
+  };
+
   const handlePick = async (picked: File | null) => {
     setPicked(picked);
     setCropOpen(true);
