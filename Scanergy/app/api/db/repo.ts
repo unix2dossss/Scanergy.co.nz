@@ -10,6 +10,7 @@ export async function insertAppliance(
     amps?: number | null,
     userId?:string
 ) {
+    // function in supabase called insert_appliance which pushes all data atomically, no current support for transactions in supabase.
     const { data, error } = await supabase.rpc('insert_appliance', {
         model, 
         brand, 

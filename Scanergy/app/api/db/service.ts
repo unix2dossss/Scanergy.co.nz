@@ -2,6 +2,7 @@
 import { insertAppliance } from './repo'
 
 export async function extractionToDatabase(extraction: any, userId: string) {
+        // Map strings from GPT to subcategory IDs
             const subCategoriesMap: Record<string, number> = {
             "80 litre fridge": 1,
             "40 litre fridge": 2,
@@ -22,7 +23,7 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             "Water Pump": 13,
             "Water Pump - Other": 18
         }
-
+        // map subcategories to their default subcategory
         const defaultSubCategory: Record<number, number> = {
             1: 8,
             2: 14,
@@ -39,6 +40,7 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             subCategory = defaultSubCategory[category] || 8
         }
 
+        // get volts, watts, amps as integers or null if not provided
         let volts;
         if (extraction.volts != null) {
             volts = parseInt(extraction.volts)
@@ -59,6 +61,7 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             amps = null
         }
 
+        // call repo method
         const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, volts, watts, amps, userId)
 
 

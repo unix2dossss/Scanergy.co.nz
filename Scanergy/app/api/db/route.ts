@@ -11,6 +11,7 @@ export async function POST(req: Request) {
         const text = (parsed.output_text ?? "").replace(/```json\s*([\s\S]*?)```/i, "$1").trim();
         const extraction = JSON.parse(text)
 
+        // get userId from the frontend request (should change this preferentially)
         const userId = parsed.userId
         if (!userId) throw new Error("No user ID provided")
 
