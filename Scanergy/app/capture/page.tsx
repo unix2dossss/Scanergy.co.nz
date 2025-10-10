@@ -227,6 +227,11 @@ function CapturePageInner() {
     void handlePick(null);
   };
 
+  const onReset = () => {
+    void handleReset(null);
+  };
+
+
   useEffect(() => {
 
     const msg = sessionStorage.getItem('submissionStatus');
