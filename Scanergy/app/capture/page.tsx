@@ -38,9 +38,11 @@ function CapturePageInner() {
   const supabase = createClient();
 
   const previewURL = useCaptureStore((s) => s.previewURL);
+  const originalFile = useCaptureStore((s) => s.originalFile);
   const file = useCaptureStore((s) => s.file);
 
   const setPicked = useCaptureStore((s) => s.setPicked);
+  const setCroppedandRotated = useCaptureStore((s) => s.setCroppedandRotated);
 
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
