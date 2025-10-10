@@ -108,6 +108,7 @@ function CapturePageInner() {
 
   const handleReset = async (picked: File | null) => {
     setPicked(originalFile);
+    setHasBeenCroppedOrRotated(false);
   };
 
   const handlePick = async (picked: File | null) => {
@@ -332,6 +333,7 @@ function CapturePageInner() {
     setCroppedandRotated(cropped);
     setCropOpen(false);
     setCta("extract");
+    setHasBeenCroppedOrRotated(true);
   };
 
   async function rotateCurrent(direction: "cw" | "ccw") {
@@ -381,10 +383,13 @@ function CapturePageInner() {
 
       setCompletedCrop(null);
       setCropOpen(false);
+      setHasBeenCroppedOrRotated(true);
     } finally {
       setIsRotating(false);
     }
   }
+
+  const [hasBeenCroppedOrRotated, setHasBeenCroppedOrRotated] = useState(false);
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
@@ -487,13 +492,23 @@ function CapturePageInner() {
             </div>
 
             <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
-              <Button variant="secondary" size="sm" aria-label="Crop" onClick={onReset} disabled={!previewURL}>
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Crop"
+                onClick={onReset}
+                disabled={!hasBeenCroppedOrRotated || !previewURL}
+              >
                 <ImageOff className="h-4 w-4 mr-1" />
+                <strong>
                 Reset
+                </strong>
               </Button>
               <Button variant="secondary" size="sm" aria-label="Crop" onClick={() => setCropOpen(true)} disabled={!previewURL}>
                 <CropIcon className="h-4 w-4 mr-1" />
+                <strong>
                 Crop
+                </strong>
               </Button>
               <Button
                 variant="secondary"
@@ -504,11 +519,15 @@ function CapturePageInner() {
                 title="Rotate +90°"
               >
                 <RotateCw className="h-4 w-4 mr-1" />
+                <strong>
                 Rotate
+                </strong>
               </Button>
               <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
                 <X className="h-4 w-4 mr-1" />
+                <strong>
                 Remove
+                </strong>
               </Button>
             </div>
           </div>
