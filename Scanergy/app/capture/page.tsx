@@ -537,7 +537,7 @@ function CapturePageInner() {
 
         <div className="text-xs text-muted-foreground leading-relaxed">
           <strong>
-            Tip: Make sure the energy label fills the frame the Crop button can help. If needed, use Rotate to align it upright, and avoid glare or blur for best results.
+            Tip: Fill the frame with the label. Use Crop and Rotate to align it, and avoid glare or blur for best results.
           </strong>
 
       {errorMessage && (
