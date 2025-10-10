@@ -189,6 +189,14 @@ useEffect(() => {
       if (!raw) throw new Error('No extraction data found')
       const obj: ExtractionResult = JSON.parse(raw)
 
+      const {
+        data: { user },
+        error: userError
+      } = await supabase.auth.getUser()
+      if (userError) throw userError
+      const userId = user?.id
+      if (!userId) throw new Error("User not logged in")
+
       let toUpload = file;
       if (toUpload) {
         toUpload = await shrinkImage(toUpload);
@@ -200,7 +208,7 @@ useEffect(() => {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(obj)
+        body: JSON.stringify({ ...obj, userId })
       })
 
       console.log(JSON.stringify(obj))

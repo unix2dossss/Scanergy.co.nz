@@ -1,9 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, prefer-const, @typescript-eslint/no-unused-vars */
 import { insertAppliance } from './repo'
-import { insertVoltage } from './repo'
-import { insertApplianceVoltage } from './repo'
 
-export async function extractionToDatabase(extraction: any) {
+export async function extractionToDatabase(extraction: any, userId: string) {
             const subCategoriesMap: Record<string, number> = {
             "80 litre fridge": 1,
             "40 litre fridge": 2,
@@ -41,16 +39,12 @@ export async function extractionToDatabase(extraction: any) {
             subCategory = defaultSubCategory[category] || 8
         }
 
-        const appliance = await insertAppliance(extraction.model_number, category, subCategory, extraction.brand)
-
         let volts;
         if (extraction.volts != null) {
             volts = parseInt(extraction.volts)
         } else {
             volts = null;
         }
-
-        const voltage = await insertVoltage(false, volts)
 
         let watts, amps;
         if (extraction.watts != null) {
@@ -65,7 +59,8 @@ export async function extractionToDatabase(extraction: any) {
             amps = null
         }
 
-        insertApplianceVoltage(appliance.applianceID, voltage.voltageID, watts, amps)
+        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, volts, watts, amps, userId)
 
-        return { appliance, voltage }
+
+        return { appliance }
 }
