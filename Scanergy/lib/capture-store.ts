@@ -6,8 +6,11 @@ type CaptureState = {
   file: File | null;
   previewURL: string | null;
   extraction: any | null;
+  originalFile: File | null;
   setPicked: (picked: File | null) => void;
   setExtraction: (data: any | null) => void;
+  setOriginal: (picked: File | null) => void;
+  setCroppedandRotated: (picked: File | null) => void;
   clear: () => void;
 };
 
