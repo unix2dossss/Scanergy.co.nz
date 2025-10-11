@@ -331,7 +331,9 @@ useEffect(() => {
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
-                Make sure text is clear before confirming.
+                <strong>
+                  Make sure text is clear before confirming.
+                </strong>
               </span>
               <Link href="/capture?from=extract" passHref>
                 <Button variant="outline" size="sm" className="gap-1.5">

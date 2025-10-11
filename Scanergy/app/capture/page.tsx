@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import NextImage from "next/image";
-import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon } from "lucide-react";
+import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,9 +38,11 @@ function CapturePageInner() {
   const supabase = createClient();
 
   const previewURL = useCaptureStore((s) => s.previewURL);
+  const originalFile = useCaptureStore((s) => s.originalFile);
   const file = useCaptureStore((s) => s.file);
 
   const setPicked = useCaptureStore((s) => s.setPicked);
+  const setCroppedandRotated = useCaptureStore((s) => s.setCroppedandRotated);
 
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -103,6 +105,10 @@ function CapturePageInner() {
       reader.onerror = reject;
       reader.readAsDataURL(f);
     });
+
+  const handleReset = async (picked: File | null) => {
+    setPicked(originalFile);
+  };
 
   const handlePick = async (picked: File | null) => {
     setPicked(picked);
@@ -221,6 +227,11 @@ function CapturePageInner() {
     void handlePick(null);
   };
 
+  const onReset = () => {
+    void handleReset(null);
+  };
+
+
   useEffect(() => {
 
     const msg = sessionStorage.getItem('submissionStatus');
@@ -318,7 +329,7 @@ function CapturePageInner() {
   const finalizeCrop = async () => {
     if (!file || !completedCrop) return;
     const cropped = await applyCropToFile();
-    setPicked(cropped);
+    setCroppedandRotated(cropped);
     setCropOpen(false);
     setCta("extract");
   };
@@ -366,7 +377,7 @@ function CapturePageInner() {
 
       const rotatedFile = new File([blob], newName, { type: mime, lastModified: Date.now() });
 
-      setPicked(rotatedFile);
+      setCroppedandRotated(rotatedFile);
 
       setCompletedCrop(null);
       setCropOpen(false);
@@ -374,6 +385,8 @@ function CapturePageInner() {
       setIsRotating(false);
     }
   }
+  
+  const hasBeenCroppedOrRotated = useCaptureStore((s) => s.hasBeenCroppedOrRotated);
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
@@ -475,11 +488,44 @@ function CapturePageInner() {
               )}
             </div>
 
-            <div className="absolute top-2 right-2 flex gap-2 cursor-pointer">
-              <Button variant="secondary" size="sm" aria-label="Crop" onClick={() => setCropOpen(true)} disabled={!previewURL}>
-                <CropIcon className="h-4 w-4 mr-1" />
-                Crop
+            {/* top-right REMOVE only */}
+            <div className="absolute top-2 right-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Remove"
+                onClick={onRemove}
+                disabled={!previewURL}
+              >
+                <X className="h-4 w-4 mr-1" />
+                <strong>Remove</strong>
               </Button>
+            </div>
+
+            {/* bottom-right RESET / CROP / ROTATE */}
+            <div className="absolute bottom-2 right-2 flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Reset"
+                onClick={onReset}
+                disabled={!hasBeenCroppedOrRotated || !previewURL}
+              >
+                <ImageOff className="h-4 w-4 mr-1" />
+                <strong>Reset</strong>
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label="Crop"
+                onClick={() => setCropOpen(true)}
+                disabled={!previewURL}
+              >
+                <CropIcon className="h-4 w-4 mr-1" />
+                <strong>Crop</strong>
+              </Button>
+
               <Button
                 variant="secondary"
                 size="sm"
@@ -489,11 +535,7 @@ function CapturePageInner() {
                 title="Rotate +90°"
               >
                 <RotateCw className="h-4 w-4 mr-1" />
-                Rotate
-              </Button>
-              <Button variant="secondary" size="sm" aria-label="Remove" onClick={onRemove} disabled={!previewURL}>
-                <X className="h-4 w-4 mr-1" />
-                Remove
+                <strong>Rotate</strong>
               </Button>
             </div>
           </div>
@@ -502,7 +544,9 @@ function CapturePageInner() {
         <Separator />
 
         <div className="text-xs text-muted-foreground leading-relaxed">
-          Tip: Make sure the energy label fills the frame the Crop button can help. If needed, use Rotate to align it upright, and avoid glare or blur for best results.
+          <strong>
+            Tip: Fill the frame with the label. Use Crop and Rotate to align it, and avoid glare or blur for best results.
+          </strong>
 
       {errorMessage && (
           <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
