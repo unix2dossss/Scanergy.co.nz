@@ -15,7 +15,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 
 type ApplianceType = {
@@ -137,6 +136,13 @@ export default function AppliancePortfolioPage() {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<ApplianceType | null>(null);
 
+  // >>> added for counting placeholders as appliances <<<
+  const displayingPlaceholders = loading || appliances.length === 0;
+  const totalDisplayed = displayingPlaceholders
+    ? PLACEHOLDER_APPLIANCES.length
+    : appliances.length;
+  // <<< end added >>>
+
   useEffect(() => {
     const checkAuthAndFetch = async () => {
       const {
@@ -184,7 +190,6 @@ export default function AppliancePortfolioPage() {
       className="text-left"
     >
       <Card className="rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition">
-        {/* Preview area (matches capture/extract look) */}
         <div className="relative aspect-[4/3] w-full bg-muted grid place-items-center overflow-hidden">
           {a.image_url ? (
             <img
@@ -253,7 +258,7 @@ export default function AppliancePortfolioPage() {
         {showPlaceholders ? (
           <>
             <div className="text-center text-sm text-muted-foreground">
-              Loading your appliances… here are some samples.
+              Loading your appliances…
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
@@ -262,7 +267,7 @@ export default function AppliancePortfolioPage() {
         ) : appliances.length === 0 ? (
           <>
             <div className="text-center py-4 text-muted-foreground text-sm">
-              No appliances yet. Try scanning your first appliance.
+              Showing your appliances.
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
@@ -285,9 +290,7 @@ export default function AppliancePortfolioPage() {
       <Separator />
 
       <footer className="p-4 text-center text-xs text-muted-foreground">
-        {showPlaceholders
-          ? "Loading — showing samples"
-          : `Showing ${appliances.length} appliance${appliances.length !== 1 ? "s" : ""}`}
+        Showing {totalDisplayed} appliance{totalDisplayed !== 1 && "s"}
       </footer>
 
       {/* Details modal */}
@@ -297,7 +300,6 @@ export default function AppliancePortfolioPage() {
             <DialogTitle>
               {selected ? `${selected.brand || "Unknown"} ${selected.model_number || ""}` : "Appliance"}
             </DialogTitle>
-            <DialogDescription>Quick details (read-only preview).</DialogDescription>
           </DialogHeader>
 
           {selected && (
@@ -318,11 +320,6 @@ export default function AppliancePortfolioPage() {
             <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
               Close
             </Button>
-            {selected && selected.id && (
-              <Link href={`/extract?id=${encodeURIComponent(selected.id)}`}>
-                <Button size="sm">Open full details</Button>
-              </Link>
-            )}
           </div>
         </DialogContent>
       </Dialog>
