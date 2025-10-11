@@ -28,22 +28,25 @@ type ApplianceType = {
   power_type: string;
   volts: string;
   watts: string;
+  amps: string;
   always_on: boolean;
   image_url: string | null;
   created_at: string;
 };
 
+// Placeholder appliances this will change once we have user data
 const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
   {
     id: "ph-1",
     user_id: "",
-    brand: "Sample",
-    model_number: "Fridge 300L",
+    brand: "Fisher & Paykel",
+    model_number: "RF372BRPX6",
     category: "Refrigerator",
     subcategory: "Top Mount",
     power_type: "AC",
     volts: "230",
-    watts: "120",
+    watts: "130",
+    amps: "0.57",
     always_on: true,
     image_url: null,
     created_at: "",
@@ -51,13 +54,14 @@ const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
   {
     id: "ph-2",
     user_id: "",
-    brand: "Sample",
-    model_number: "MW-1000",
-    category: "Kitchen Appliance",
-    subcategory: "Microwave",
+    brand: "Panasonic",
+    model_number: "NN-ST64JW",
+    category: "Microwave",
+    subcategory: "Countertop",
     power_type: "AC",
     volts: "230",
-    watts: "1000",
+    watts: "1100",
+    amps: "4.78",
     always_on: false,
     image_url: null,
     created_at: "",
@@ -65,13 +69,14 @@ const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
   {
     id: "ph-3",
     user_id: "",
-    brand: "Sample",
-    model_number: "Washer X",
+    brand: "LG",
+    model_number: "WV5-801W",
     category: "Washing Machine",
     subcategory: "Front Loader",
     power_type: "AC",
     volts: "230",
     watts: "600",
+    amps: "2.61",
     always_on: false,
     image_url: null,
     created_at: "",
@@ -79,13 +84,14 @@ const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
   {
     id: "ph-4",
     user_id: "",
-    brand: "Sample",
-    model_number: "Dryer D5",
+    brand: "Haier",
+    model_number: "HDV70A1",
     category: "Clothes Dryer",
     subcategory: "Vented",
     power_type: "AC",
     volts: "230",
     watts: "1800",
+    amps: "7.83",
     always_on: false,
     image_url: null,
     created_at: "",
@@ -93,13 +99,14 @@ const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
   {
     id: "ph-5",
     user_id: "",
-    brand: "Sample",
-    model_number: "Kettle K1",
+    brand: "Breville",
+    model_number: "BKE395",
     category: "Kettle",
     subcategory: "Electric",
     power_type: "AC",
     volts: "230",
     watts: "2200",
+    amps: "9.57",
     always_on: false,
     image_url: null,
     created_at: "",
@@ -107,13 +114,14 @@ const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
   {
     id: "ph-6",
     user_id: "",
-    brand: "Sample",
-    model_number: "TV-55UHD",
+    brand: "Sony",
+    model_number: "KD-55X80L",
     category: "Television",
     subcategory: "LED",
     power_type: "AC",
     volts: "230",
     watts: "95",
+    amps: "0.41",
     always_on: false,
     image_url: null,
     created_at: "",
@@ -294,11 +302,15 @@ export default function AppliancePortfolioPage() {
 
           {selected && (
             <div className="space-y-1">
-              {detailsRow("Category", `${selected.category} • ${selected.subcategory}`)}
+              {detailsRow("Brand", `${selected.brand || "Unknown"}`)}
+              {detailsRow("Model Number", `${selected.model_number || "Unknown"}`)}
+              {detailsRow("Category • Subcategory", `${selected.category} • ${selected.subcategory}`)}
               {detailsRow("Power Type", selected.power_type)}
               {detailsRow("Volts", selected.volts)}
               {detailsRow("Watts", selected.watts)}
+              {detailsRow("Amps", selected.amps)}
               {detailsRow("Always On", selected.always_on ? "Yes" : "No")}
+              {detailsRow("Power Type", selected.power_type)}
             </div>
           )}
 
