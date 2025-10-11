@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { handleSignOut } from "@/app/auth/handleSignOut";
 import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { Power, Zap, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Power, Zap, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import {
   Dialog,
@@ -239,6 +239,11 @@ export default function AppliancePortfolioPage() {
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
+          <Link href="/capture?from=appliancedisplay" passHref>
+            <Button variant="ghost" size="icon" className="shrink-0">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
           <h1 className="text-lg font-semibold tracking-tight">My Appliances</h1>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
@@ -295,18 +300,21 @@ export default function AppliancePortfolioPage() {
 
       {/* Details modal */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="mx-auto w-[92vw] max-w-[26rem] sm:max-w-md rounded-2xl p-4">
           <DialogHeader>
             <DialogTitle>
               {selected ? `${selected.brand || "Unknown"} ${selected.model_number || ""}` : "Appliance"}
             </DialogTitle>
           </DialogHeader>
 
+          <Separator />
+
           {selected && (
             <div className="space-y-1">
               {detailsRow("Brand", `${selected.brand || "Unknown"}`)}
               {detailsRow("Model Number", `${selected.model_number || "Unknown"}`)}
-              {detailsRow("Category • Subcategory", `${selected.category} • ${selected.subcategory}`)}
+              {detailsRow("Category", `${selected.category || "Unknown"}`)}
+              {detailsRow("Subcategory", `${selected.subcategory || "Unknown"}`)}
               {detailsRow("Power Type", selected.power_type)}
               {detailsRow("Volts", selected.volts)}
               {detailsRow("Watts", selected.watts)}
