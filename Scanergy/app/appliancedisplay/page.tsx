@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { handleSignOut } from "@/app/auth/handleSignOut"
 import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { PlusCircle, Power, Zap } from "lucide-react";
+import { Power, Zap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -67,10 +67,10 @@ export default function AppliancePortfolioPage() {
         <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
           <h1 className="text-lg font-semibold tracking-tight">My Appliances</h1>
           <div className="ml-auto flex items-center gap-2">
-              <ThemeToggle />
-              <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
+            <ThemeToggle />
+            <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
               Sign Out
-              </Button>
+            </Button>
           </div>
         </div>
       </header>

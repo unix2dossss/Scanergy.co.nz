@@ -7,7 +7,7 @@ export default function GlobalThemeToggle() {
   const pathname = usePathname();
 
   // Hide the floating toggle on pages that already render a header toggle
-  const HIDE_ON = ["/capture", "/extract", "/submit"];
+  const HIDE_ON = ["/capture", "/extract", "/submit", "/appliancedisplay"];
   if (pathname && HIDE_ON.some((p) => pathname.startsWith(p))) {
     return null;
   }
