@@ -5,13 +5,18 @@ import createClient from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { handleSignOut } from "@/app/auth/handleSignOut"
+import { handleSignOut } from "@/app/auth/handleSignOut";
 import { Separator } from "@/components/ui/separator";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { Power, Zap } from "lucide-react";
+import { Power, Zap, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 type ApplianceType = {
   id: string;
@@ -28,12 +33,101 @@ type ApplianceType = {
   created_at: string;
 };
 
+const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
+  {
+    id: "ph-1",
+    user_id: "",
+    brand: "Sample",
+    model_number: "Fridge 300L",
+    category: "Refrigerator",
+    subcategory: "Top Mount",
+    power_type: "AC",
+    volts: "230",
+    watts: "120",
+    always_on: true,
+    image_url: null,
+    created_at: "",
+  },
+  {
+    id: "ph-2",
+    user_id: "",
+    brand: "Sample",
+    model_number: "MW-1000",
+    category: "Kitchen Appliance",
+    subcategory: "Microwave",
+    power_type: "AC",
+    volts: "230",
+    watts: "1000",
+    always_on: false,
+    image_url: null,
+    created_at: "",
+  },
+  {
+    id: "ph-3",
+    user_id: "",
+    brand: "Sample",
+    model_number: "Washer X",
+    category: "Washing Machine",
+    subcategory: "Front Loader",
+    power_type: "AC",
+    volts: "230",
+    watts: "600",
+    always_on: false,
+    image_url: null,
+    created_at: "",
+  },
+  {
+    id: "ph-4",
+    user_id: "",
+    brand: "Sample",
+    model_number: "Dryer D5",
+    category: "Clothes Dryer",
+    subcategory: "Vented",
+    power_type: "AC",
+    volts: "230",
+    watts: "1800",
+    always_on: false,
+    image_url: null,
+    created_at: "",
+  },
+  {
+    id: "ph-5",
+    user_id: "",
+    brand: "Sample",
+    model_number: "Kettle K1",
+    category: "Kettle",
+    subcategory: "Electric",
+    power_type: "AC",
+    volts: "230",
+    watts: "2200",
+    always_on: false,
+    image_url: null,
+    created_at: "",
+  },
+  {
+    id: "ph-6",
+    user_id: "",
+    brand: "Sample",
+    model_number: "TV-55UHD",
+    category: "Television",
+    subcategory: "LED",
+    power_type: "AC",
+    volts: "230",
+    watts: "95",
+    always_on: false,
+    image_url: null,
+    created_at: "",
+  },
+];
+
 export default function AppliancePortfolioPage() {
   const router = useRouter();
   const supabase = createClient();
 
   const [appliances, setAppliances] = useState<ApplianceType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<ApplianceType | null>(null);
 
   useEffect(() => {
     const checkAuthAndFetch = async () => {
@@ -46,7 +140,6 @@ export default function AppliancePortfolioPage() {
         return;
       }
 
-      // Fetching from your table named: "Appliance"
       const { data, error } = await supabase
         .from("Appliance")
         .select("*")
@@ -61,6 +154,74 @@ export default function AppliancePortfolioPage() {
     checkAuthAndFetch();
   }, [router, supabase]);
 
+  const handleCardClick = (a: ApplianceType) => {
+    setSelected(a);
+    setOpen(true);
+  };
+
+  const detailsRow = (label: string, value?: string | number | boolean | null) => (
+    <div className="flex items-center justify-between py-1">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-sm font-medium">
+        {value === null || value === undefined || value === "" ? "—" : String(value)}
+      </span>
+    </div>
+  );
+
+  const renderCard = (a: ApplianceType, isPlaceholder = false) => (
+    <button
+      key={a.id}
+      type="button"
+      onClick={() => handleCardClick(a)}
+      className="text-left"
+    >
+      <Card className="rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition">
+        {/* Preview area (matches capture/extract look) */}
+        <div className="relative aspect-[4/3] w-full bg-muted grid place-items-center overflow-hidden">
+          {a.image_url ? (
+            <img
+              src={a.image_url}
+              alt={a.brand || "Appliance image"}
+              className="object-contain w-full h-full"
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center text-muted-foreground text-xs">
+              <ImageIcon className="h-6 w-6 mb-1 opacity-80" />
+              <span>Preview</span>
+            </div>
+          )}
+        </div>
+
+        {/* Content */}
+        <CardContent className="p-3 space-y-1 min-h-[92px]">
+          <h2 className="text-sm font-semibold truncate">
+            {(a.brand || "Unknown") + " " + (a.model_number || "")}
+          </h2>
+          <p className="text-xs text-muted-foreground truncate">
+            {a.category} • {a.subcategory}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-muted-foreground">
+            {a.power_type && (
+              <span className="inline-flex items-center gap-1">
+                <Power className="h-3 w-3" />
+                {a.power_type}
+              </span>
+            )}
+            {a.watts && (
+              <span className="inline-flex items-center gap-1">
+                <Zap className="h-3 w-3" />
+                {a.watts} W
+              </span>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </button>
+  );
+
+  const showPlaceholders = loading;
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -68,7 +229,12 @@ export default function AppliancePortfolioPage() {
           <h1 className="text-lg font-semibold tracking-tight">My Appliances</h1>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="inline-flex cursor-pointer"
+              onClick={handleSignOut}
+            >
               Sign Out
             </Button>
           </div>
@@ -76,74 +242,34 @@ export default function AppliancePortfolioPage() {
       </header>
 
       <section className="flex-1 px-4 py-6 space-y-4">
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {[...Array(6)].map((_, i) => (
-              <Card key={i}>
-                <CardContent className="p-2 space-y-2">
-                  <Skeleton className="w-full aspect-square rounded-xl" />
-                  <Skeleton className="h-3 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+        {showPlaceholders ? (
+          <>
+            <div className="text-center text-sm text-muted-foreground">
+              Loading your appliances… here are some samples.
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
+            </div>
+          </>
         ) : appliances.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground text-sm">
-            No appliances yet.
-            <br />
-            <Link href="/capture" className="underline underline-offset-2">
-              Add one now
-            </Link>
-            .
-          </div>
+          <>
+            <div className="text-center py-4 text-muted-foreground text-sm">
+              No appliances yet. Try scanning your first appliance.
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
+            </div>
+            <div className="flex justify-center">
+              <Link href="/capture">
+                <Button className="mt-3" size="sm">
+                  Scan an appliance
+                </Button>
+              </Link>
+            </div>
+          </>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {appliances.map((a) => (
-              <Card
-                key={a.id}
-                className="rounded-2xl shadow-sm hover:shadow-md transition"
-              >
-                <div className="relative w-full aspect-square bg-muted rounded-t-2xl overflow-hidden">
-                  {a.image_url ? (
-                    <Image
-                      src={a.image_url}
-                      alt={a.brand ?? "Appliance image"}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground text-xs">
-                      No image
-                    </div>
-                  )}
-                </div>
-
-                <CardContent className="p-3 space-y-1">
-                  <h2 className="text-sm font-semibold truncate">
-                    {a.brand || "Unknown"} {a.model_number || ""}
-                  </h2>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {a.category} • {a.subcategory}
-                  </p>
-
-                  <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                    {a.power_type && (
-                      <>
-                        <Power className="h-3 w-3" />
-                        <span>{a.power_type}</span>
-                      </>
-                    )}
-                    {a.watts && (
-                      <>
-                        <Zap className="h-3 w-3" />
-                        <span>{a.watts} W</span>
-                      </>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            {appliances.map((a) => renderCard(a))}
           </div>
         )}
       </section>
@@ -151,8 +277,43 @@ export default function AppliancePortfolioPage() {
       <Separator />
 
       <footer className="p-4 text-center text-xs text-muted-foreground">
-        Showing {appliances.length} appliance{appliances.length !== 1 && "s"}
+        {showPlaceholders
+          ? "Loading — showing samples"
+          : `Showing ${appliances.length} appliance${appliances.length !== 1 ? "s" : ""}`}
       </footer>
+
+      {/* Details modal */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {selected ? `${selected.brand || "Unknown"} ${selected.model_number || ""}` : "Appliance"}
+            </DialogTitle>
+            <DialogDescription>Quick details (read-only preview).</DialogDescription>
+          </DialogHeader>
+
+          {selected && (
+            <div className="space-y-1">
+              {detailsRow("Category", `${selected.category} • ${selected.subcategory}`)}
+              {detailsRow("Power Type", selected.power_type)}
+              {detailsRow("Volts", selected.volts)}
+              {detailsRow("Watts", selected.watts)}
+              {detailsRow("Always On", selected.always_on ? "Yes" : "No")}
+            </div>
+          )}
+
+          <div className="mt-4 flex items-center justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
+              Close
+            </Button>
+            {selected && selected.id && (
+              <Link href={`/extract?id=${encodeURIComponent(selected.id)}`}>
+                <Button size="sm">Open full details</Button>
+              </Link>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
