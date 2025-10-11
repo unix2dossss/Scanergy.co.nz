@@ -288,22 +288,32 @@ useEffect(() => {
 
   return (
     <div className="mx-auto max-w-md min-h-[100dvh] min-h-dvh bg-background flex flex-col">
-<header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-  <div className="max-w-md mx-auto w-full px-4 py-3">
-    <div className="flex items-center gap-2">
-      <Link
-        href="/capture"
-        className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-accent"
-        aria-label="Back to capture"
-      >
-        ←
-      </Link>
-      <h1 className="ml-2 text-lg font-semibold tracking-tight">Extract</h1>
-      <div className="ml-auto">
-        <ProfileMenu />
-      </div>
+<header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+  {/* header row */}
+  <div
+    className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2"
+    data-menu-boundary
+  >
+    <Link
+      href="/capture"
+      aria-label="Back to Capture"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
+    >
+      <ArrowLeft className="h-4 w-4" />
+    </Link>
+
+    <h1 className="ml-2 text-lg font-semibold tracking-tight">Extract</h1>
+
+    <div className="ml-auto">
+      <ProfileMenu />
     </div>
-    <div className="mt-2 h-px bg-border" />
+  </div>
+
+  {/* divider pinned to the very bottom, aligned to content */}
+  <div className="pointer-events-none absolute inset-x-0 bottom-0">
+<div className="mx-auto w-full max-w-xl px-2">
+      <div className="h-px bg-border" />
+    </div>
   </div>
 </header>
 
@@ -337,12 +347,14 @@ useEffect(() => {
                   Make sure text is clear before confirming.
                 </strong>
               </span>
-              <Link href="/capture?from=extract" passHref>
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <Pencil className="h-4 w-4" />
-                  Replace
-                </Button>
+              <Link
+                href="/capture"
+                aria-label="Back to Capture"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
+              >
+                <ArrowLeft className="h-4 w-4" />
               </Link>
+
             </div>
           </CardContent>
         </Card>

@@ -391,18 +391,22 @@ function CapturePageInner() {
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
-<header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-  <div className="max-w-md mx-auto w-full px-4 py-3">
-    <div className="flex items-center gap-2">
-      <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
-      <div className="ml-auto">
-        <ProfileMenu />
-      </div>
+<header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+  {/* header row */}
+  <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
+    <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
+    <div className="ml-auto">
+      <ProfileMenu />
     </div>
-    <div className="mt-2 h-px bg-border" />
+  </div>
+
+  {/* divider pinned to the very bottom of the blurred header */}
+  <div className="pointer-events-none absolute inset-x-0 bottom-0">
+<div className="mx-auto w-full max-w-xl px-2">
+      <div className="h-px bg-border" />
+    </div>
   </div>
 </header>
-
     
 
       <div className="flex-1 px-4 pt-4 pb-20 space-y-4">

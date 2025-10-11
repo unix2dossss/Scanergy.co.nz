@@ -14,12 +14,12 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import PasswordSection from "@/components/account/PasswordFieldWithStrength";
+import { ArrowLeft } from "lucide-react";
+import ProfileMenu from "@/components/ui/ProfileMenu";
 
-/** Read live cookies/session */
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-/* ----------------- helpers (server) ----------------- */
 async function getUserStrict() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
@@ -27,7 +27,6 @@ async function getUserStrict() {
   return data.user;
 }
 
-/* ----------------- Server Action: update profile ----------------- */
 export async function updateProfile(formData: FormData) {
   "use server";
   const supabase = await createClient();
@@ -40,13 +39,11 @@ export async function updateProfile(formData: FormData) {
   if (name.length < 2) return { ok: false, message: "Name must be at least 2 characters." };
   if (!/\S+@\S+\.\S+/.test(email)) return { ok: false, message: "Please enter a valid email." };
 
-  // Save display name in Auth metadata
   const { error: metaErr } = await supabase.auth.updateUser({
     data: { full_name: name, fullname: name },
   });
   if (metaErr) return { ok: false, message: metaErr.message };
 
-  // If email changed, try to update (may require confirmation)
   const oldEmail = data.user.email ?? "";
   if (email !== oldEmail) {
     const { error: emailErr } = await supabase.auth.updateUser({ email });
@@ -60,7 +57,6 @@ export async function updateProfile(formData: FormData) {
   return { ok: true, message: "Profile updated." };
 }
 
-/* ----------------- Server Action: change password ----------------- */
 export async function changePassword(formData: FormData) {
   "use server";
   const supabase = await createClient();
@@ -74,7 +70,6 @@ export async function changePassword(formData: FormData) {
   if (newPw !== confirmPw) return { ok: false, message: "Passwords do not match." };
   if (newPw.length < 8) return { ok: false, message: "Password must be at least 8 characters." };
 
-  // Re-authenticate to verify current password
   const { error: signInErr } = await supabase.auth.signInWithPassword({
     email: data.user.email!,
     password: currentPw,
@@ -88,7 +83,6 @@ export async function changePassword(formData: FormData) {
   return { ok: true, message: "Password changed." };
 }
 
-/* ----------------- Page (Server Component) ----------------- */
 export default async function AccountPage({
   searchParams,
 }: {
@@ -97,29 +91,46 @@ export default async function AccountPage({
   const user = await getUserStrict();
   if (!user) redirect("/login?message=unauthorized");
 
-  const fullName =
+  const meta =
     (user.user_metadata?.full_name as string) ||
     (user.user_metadata?.fullname as string) ||
     "";
+
+  const initialEmail = user.email ?? null;
+  const initialFullName = meta || null;
 
   const flash = typeof searchParams?.flash === "string" ? searchParams.flash : null;
   const ftype = typeof searchParams?.ftype === "string" ? searchParams.ftype : null;
 
   return (
-    <main className="min-h-dvh bg-background px-4 py-10">
-      <div className="mx-auto w-full max-w-xl">
-        {/* Top bar */}
-        <div className="mb-6 flex items-center justify-between">
-          <Link
-            href="/capture"
-            className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-accent"
-          >
-            ← Back to Capture
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
-        </div>
+    <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
+      {/* Header matches Capture width + acts as menu boundary */}
+<header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+  {/* header row */}
+  <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
+    <Link
+      href="/capture"
+      aria-label="Back to Capture"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
+    >
+      <ArrowLeft className="h-4 w-4" />
+    </Link>
 
-        {/* Flash banner */}
+    <h1 className="ml-1 text-lg font-semibold tracking-tight">Account</h1>
+
+    <div className="ml-auto">
+      <ProfileMenu initialEmail={initialEmail} initialFullName={initialFullName} />
+    </div>
+  </div>
+
+  {/* constrained divider (aligns with content) */}
+  <div className="mx-auto w-full max-w-md px-4">
+    <div className="h-px bg-border" />
+  </div>
+</header>
+
+      {/* Content container now max-w-md like Capture */}
+<div className="mx-auto w-full max-w-md px-4 pt-4 pb-8">
         {flash && (
           <div
             className={[
@@ -133,7 +144,6 @@ export default async function AccountPage({
           </div>
         )}
 
-        {/* Profile card */}
         <Card className="mb-6">
           <CardHeader>
             <CardTitle>Profile</CardTitle>
@@ -157,7 +167,7 @@ export default async function AccountPage({
                 <Input
                   id="acct-name"
                   name="name"
-                  defaultValue={fullName}
+                  defaultValue={initialFullName ?? ""}
                   minLength={2}
                   required
                 />
@@ -169,7 +179,7 @@ export default async function AccountPage({
                   id="acct-email"
                   name="email"
                   type="email"
-                  defaultValue={user.email ?? ""}
+                  defaultValue={initialEmail ?? ""}
                   required
                 />
               </div>
@@ -181,7 +191,6 @@ export default async function AccountPage({
           </CardContent>
         </Card>
 
-        {/* Password card */}
         <Card>
           <CardHeader>
             <CardTitle>Change Password</CardTitle>
@@ -202,13 +211,7 @@ export default async function AccountPage({
               }}
               className="grid grid-cols-1 gap-4"
             >
-              {/* 👇 Client password island with eyes + strength */}
-              <PasswordSection
-                currentName="currentPw"
-                newName="newPw"
-                confirmName="confirmPw"
-              />
-
+              <PasswordSection currentName="currentPw" newName="newPw" confirmName="confirmPw" />
               <div className="pt-2">
                 <Button type="submit" className="w-full">Change Password</Button>
               </div>

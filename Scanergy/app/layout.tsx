@@ -42,8 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh bg-background text-foreground">
-        {/* no global header = no top border line */}
-        <main className="mx-auto max-w-screen-md p-6">{children}</main>
+        <main className="mx-auto max-w-screen-md">{children}</main>
       </body>
     </html>
   );

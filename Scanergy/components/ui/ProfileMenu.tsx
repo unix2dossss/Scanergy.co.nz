@@ -1,4 +1,3 @@
-// components/ui/ProfileMenu.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +13,6 @@ type Props = {
   initialFullName: string | null;
 };
 
-/** Derive initials from full name or email prefix */
 function initialsFromName(name?: string | null, email?: string | null) {
   const base = (name && name.trim()) || (email && email.split("@")[0]) || "";
   const parts = base.split(/\s+/).filter(Boolean);
@@ -28,7 +26,6 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
   const pathname = usePathname();
   const router = useRouter();
 
-  // seed from server props
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(initialEmail ?? null);
   const [fullName, setFullName] = useState<string | null>(initialFullName ?? null);
@@ -37,14 +34,36 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | null>(null);
 
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  // positioning state
+  const [coords, setCoords] = useState<{ top: number; right: number } | null>(null);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [useFixed, setUseFixed] = useState(false); // true only when we fall back to body
+
+  /** Compute position relative to boundary when present, else to viewport */
   const place = () => {
     if (!btnRef.current) return;
-    const r = btnRef.current.getBoundingClientRect();
-    setPos({ top: Math.round(r.bottom + 8), right: Math.round(window.innerWidth - r.right) });
+
+    const boundary = btnRef.current.closest("[data-menu-boundary]") as HTMLElement | null;
+    const btnRect = btnRef.current.getBoundingClientRect();
+
+    if (boundary) {
+      const bRect = boundary.getBoundingClientRect();
+      // absolute coordinates relative to boundary
+      const top = Math.round(btnRect.bottom - bRect.top + 8);
+      const right = Math.round(bRect.right - btnRect.right);
+      setUseFixed(false);
+      setPortalTarget(boundary);
+      setCoords({ top, right });
+    } else {
+      // fallback to viewport/right alignment
+      const top = Math.round(btnRect.bottom + 8);
+      const right = Math.round(window.innerWidth - btnRect.right);
+      setUseFixed(true);
+      setPortalTarget(document.body);
+      setCoords({ top, right });
+    }
   };
 
-  // keep fresh from client session events
   const setFromSession = (session: import("@supabase/supabase-js").Session | null) => {
     const u = session?.user ?? null;
     if (!u) {
@@ -61,9 +80,8 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) setFromSession(data.session);
     }).catch(() => {});
-
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "USER_UPDATED" || event === "TOKEN_REFRESHED") {
+      if (["INITIAL_SESSION", "SIGNED_IN", "USER_UPDATED", "TOKEN_REFRESHED"].includes(event)) {
         setFromSession(session);
       } else if (event === "SIGNED_OUT") {
         setFromSession(null);
@@ -106,13 +124,78 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
     } catch {}
   };
 
-  // hide on auth pages
   const isAuthRoute =
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname === "/forgotpassword" ||
     (pathname ?? "").startsWith("/reset-password");
   if (isAuthRoute) return null;
+
+  const menu = (
+    <div
+      role="menu"
+      tabIndex={-1}
+      data-profilemenu-portal="true"
+      className={`${useFixed ? "fixed" : "absolute"} z-[9999] w-80 rounded-2xl border bg-popover text-popover-foreground shadow-xl outline-none`}
+      style={coords ?? undefined}
+      onMouseEnter={cancelClose}
+      onMouseLeave={scheduleClose}
+    >
+      <div className="flex items-center gap-3 px-4 py-3">
+        <div className="grid h-10 w-10 place-items-center rounded-full bg-muted font-medium">
+          {initialsFromName(fullName, email)}
+        </div>
+        <div className="min-w-0">
+          <div className="truncate text-sm font-medium">{fullName || "Your Account"}</div>
+          <div className="truncate text-xs text-muted-foreground">{email || "—"}</div>
+        </div>
+        <div className="ml-auto">
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div className="border-t" />
+
+      <nav className="p-2" aria-label="Profile menu">
+        <Link
+          href="/account"
+          role="menuitem"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted focus:bg-muted"
+          onClick={() => setOpen(false)}
+        >
+          <Settings className="h-4 w-4" />
+          <div>
+            <div className="leading-5">Account Settings</div>
+            <div className="text-xs text-muted-foreground">Email, password, security</div>
+          </div>
+        </Link>
+
+        <Link
+          href="https://www.notion.so/27776ef8bb9e80b5b5d5e9aa82ac523c?v=27976ef8bb9e80a5b512000c0df0e31e&source=copy_link"
+          role="menuitem"
+          className="mt-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted focus:bg-muted"
+          onClick={() => setOpen(false)}
+        >
+          <HelpCircle className="h-4 w-4" />
+          <div>
+            <div className="leading-5">Help & Support</div>
+            <div className="text-xs text-muted-foreground">FAQ & contact</div>
+          </div>
+        </Link>
+
+        <div className="my-2 border-t" />
+
+        <button
+          role="menuitem"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-500/10 focus:bg-red-500/10"
+          onClick={handleLogout}
+        >
+          <LogOut className="h-4 w-4" />
+          <span>Sign out</span>
+        </button>
+      </nav>
+    </div>
+  );
 
   return (
     <div
@@ -131,75 +214,7 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
         <UserIcon className="h-5 w-5" />
       </button>
 
-      {open && pos && typeof document !== "undefined" &&
-        createPortal(
-          <div
-            role="menu"
-            tabIndex={-1}
-            data-profilemenu-portal="true"
-            className="fixed z-[9999] w-80 rounded-2xl border bg-popover text-popover-foreground shadow-xl outline-none"
-            style={{ top: pos.top, right: pos.right }}
-            onMouseEnter={cancelClose}
-            onMouseLeave={scheduleClose}
-          >
-            {/* Header with name/email + toggle on the right */}
-            <div className="flex items-center gap-3 px-4 py-3">
-              <div className="grid h-10 w-10 place-items-center rounded-full bg-muted font-medium">
-                {initialsFromName(fullName, email)}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-sm font-medium">{fullName || "Your Account"}</div>
-                <div className="truncate text-xs text-muted-foreground">{email || "—"}</div>
-              </div>
-              {/* theme toggle only (no label), aligned to the right of the username */}
-              <div className="ml-auto">
-                <ThemeToggle />
-              </div>
-            </div>
-
-            <div className="border-t" />
-
-            <nav className="p-2" aria-label="Profile menu">
-              <Link
-                href="/account"
-                role="menuitem"
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted focus:bg-muted"
-                onClick={() => setOpen(false)}
-              >
-                <Settings className="h-4 w-4" />
-                <div>
-                  <div className="leading-5">Account Settings</div>
-                  <div className="text-xs text-muted-foreground">Email, password, security</div>
-                </div>
-              </Link>
-
-              <Link
-                href="https://www.notion.so/27776ef8bb9e80b5b5d5e9aa82ac523c?v=27976ef8bb9e80a5b512000c0df0e31e&source=copy_link"
-                role="menuitem"
-                className="mt-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted focus:bg-muted"
-                onClick={() => setOpen(false)}
-              >
-                <HelpCircle className="h-4 w-4" />
-                <div>
-                  <div className="leading-5">Help & Support</div>
-                  <div className="text-xs text-muted-foreground">FAQ & contact</div>
-                </div>
-              </Link>
-
-              <div className="my-2 border-t" />
-
-              <button
-                role="menuitem"
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-500/10 focus:bg-red-500/10"
-                onClick={handleLogout}
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign out</span>
-              </button>
-            </nav>
-          </div>,
-          document.body
-        )}
+      {open && coords && portalTarget && createPortal(menu, portalTarget)}
     </div>
   );
 }
