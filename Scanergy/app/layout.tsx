@@ -1,7 +1,6 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import HoverUserMenu from "@/components/ui/ProfileMenu";
 
 export const viewport: Viewport = {
   viewportFit: "cover",
@@ -18,11 +17,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" }
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Scanergy" }
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Scanergy" },
 };
 
 const themeScript = `
@@ -37,23 +36,15 @@ const themeScript = `
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const themeScript = `
-  (function () {
-    try {
-      var stored = localStorage.getItem('theme');
-      var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      var useDark = stored ? (stored === 'dark') : systemDark;
-      document.documentElement.classList.toggle('dark', useDark);
-    } catch (_) {}
-  })();
-  `;
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-<body className="min-h-dvh bg-background text-foreground">
-  <HoverUserMenu />
-  <main className="mx-auto max-w-screen-sm">{children}</main>
-</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-dvh bg-background text-foreground">
+        {/* no global header = no top border line */}
+        <main className="mx-auto max-w-screen-md p-6">{children}</main>
+      </body>
     </html>
   );
 }

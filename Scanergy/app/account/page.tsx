@@ -13,7 +13,7 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import PasswordFieldWithStrength from "@/components/account/PasswordFieldWithStrength";
+import PasswordSection from "@/components/account/PasswordFieldWithStrength";
 
 /** Read live cookies/session */
 export const dynamic = "force-dynamic";
@@ -40,13 +40,13 @@ export async function updateProfile(formData: FormData) {
   if (name.length < 2) return { ok: false, message: "Name must be at least 2 characters." };
   if (!/\S+@\S+\.\S+/.test(email)) return { ok: false, message: "Please enter a valid email." };
 
-  // 1) Save display name in Auth metadata
+  // Save display name in Auth metadata
   const { error: metaErr } = await supabase.auth.updateUser({
     data: { full_name: name, fullname: name },
   });
   if (metaErr) return { ok: false, message: metaErr.message };
 
-  // 2) If email changed, try to update (may require confirmation)
+  // If email changed, try to update (may require confirmation)
   const oldEmail = data.user.email ?? "";
   if (email !== oldEmail) {
     const { error: emailErr } = await supabase.auth.updateUser({ email });
@@ -111,10 +111,10 @@ export default async function AccountPage({
         {/* Top bar */}
         <div className="mb-6 flex items-center justify-between">
           <Link
-            href="/login"
+            href="/capture"
             className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-accent"
           >
-            ← Back to Login
+            ← Back to Capture
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
         </div>
@@ -202,35 +202,12 @@ export default async function AccountPage({
               }}
               className="grid grid-cols-1 gap-4"
             >
-              <div className="grid gap-2">
-                <Label htmlFor="pw-current">Current password</Label>
-                <Input
-                  id="pw-current"
-                  name="currentPw"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-
-              {/* New password + strength (client sub-component) */}
-              <PasswordFieldWithStrength
-                inputId="pw-new"
-                name="newPw"
-                label="New password"
-                autoComplete="new-password"
+              {/* 👇 Client password island with eyes + strength */}
+              <PasswordSection
+                currentName="currentPw"
+                newName="newPw"
+                confirmName="confirmPw"
               />
-
-              <div className="grid gap-2">
-                <Label htmlFor="pw-confirm">Confirm new password</Label>
-                <Input
-                  id="pw-confirm"
-                  name="confirmPw"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                />
-              </div>
 
               <div className="pt-2">
                 <Button type="submit" className="w-full">Change Password</Button>
