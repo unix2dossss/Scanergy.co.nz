@@ -1,4 +1,5 @@
 // app/account/page.tsx
+import * as React from 'react'
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
@@ -86,8 +87,11 @@ export async function changePassword(formData: FormData) {
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+
+  const params = await searchParams;
+  
   const user = await getUserStrict();
   if (!user) redirect("/login?message=unauthorized");
 
@@ -99,8 +103,14 @@ export default async function AccountPage({
   const initialEmail = user.email ?? null;
   const initialFullName = meta || null;
 
-  const flash = typeof searchParams?.flash === "string" ? searchParams.flash : null;
-  const ftype = typeof searchParams?.ftype === "string" ? searchParams.ftype : null;
+  const flash = 
+    typeof params?.flash === "string"
+    ? params.flash
+    : Array.isArray(params?.flash) ? params.flash[0] : null;
+  const ftype =
+    typeof params?.ftype === "string"
+    ? params.ftype
+    : Array.isArray(params?.ftype) ? params.ftype[0] : null;
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
