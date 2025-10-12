@@ -25,10 +25,10 @@ export async function extractionToDatabase(extraction: any, userId: string) {
         }
         // map subcategories to their default subcategory
         const defaultSubCategory: Record<number, number> = {
-            1: 8,
-            2: 14,
-            3: 15,
-            4: 16,
+            1: 14,
+            2: 15,
+            3: 16,
+            4: 8,
             5: 17,
             6: 18
         }
