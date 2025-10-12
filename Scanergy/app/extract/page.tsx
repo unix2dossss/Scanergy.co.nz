@@ -200,7 +200,7 @@ useEffect(() => {
       let toUpload = file;
       if (toUpload) {
         toUpload = await shrinkImage(toUpload);
-        await handleUpload(toUpload, data);
+        await handleUpload(toUpload, data ?? undefined);
       }
 
       const res = await fetch('/api/db', {

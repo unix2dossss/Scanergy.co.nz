@@ -4,8 +4,22 @@ import * as React from 'react';
 import createClient from '@/lib/supabase/client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+type ExtractionResult = {
+  brand: string | null;
+  category: string;
+  subcategory: string | null;
+  model_number: string | null;
+  amps: string | null;
+  volts: string | null;
+  watts: string | null;
+  frequency: string | null;
+  other_markings: string[];
+  always_on: boolean;
+  power_type: "AC" | "DC" | null;
+};
+
 type UploadHookReturn = {
-  handleUpload: (file: File | null) => Promise<void>;
+  handleUpload: (file: File | null, extract_data?: ExtractionResult) => Promise<void>;
   uploading: boolean;
   message: string | null;
   url: string | null;
@@ -23,7 +37,7 @@ export default function useUploadToSupabase(): UploadHookReturn {
   const bucket = 'image-uploads';
   const makePublicUrl = true;
 
-  const handleUpload = async (file: File | null, extract_data: ExtractionResult): Promise<void> => {
+  const handleUpload = async (file: File | null, extract_data?: ExtractionResult | null): Promise<void> => {
     if (!file) {
       setMessage('Choose a file first.');
       return;
@@ -46,7 +60,7 @@ export default function useUploadToSupabase(): UploadHookReturn {
       const base = dotIndex > 0 ? file.name.slice(0, dotIndex) : file.name;
       const ext = dotIndex > 0 ? file.name.slice(dotIndex + 1) : '';
 
-      const path = `${user.id}/${extract_data.brand}_${extract_data.model_number}${Date.now()}_${base}${ext ? `.${ext}` : ''}`;
+      const path = `${user.id}/${extract_data?.brand ?? ''}_${extract_data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `.${ext}` : ''}`;
 
       // upload
       const { error: uploadError } = await supabase.storage
