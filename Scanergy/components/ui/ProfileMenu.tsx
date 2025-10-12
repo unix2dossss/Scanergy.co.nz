@@ -182,7 +182,7 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
         </Link>
 
         <Link
-          href="/appliancesdisplay"
+          href="/appliancedisplay"
           role="menuitem"
           className="mt-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted focus:bg-muted"
           onClick={() => setOpen(false)}

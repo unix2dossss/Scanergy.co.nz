@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useState, useEffect, } from 'react';
 import createClient from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import ProfileMenu from "@/components/ui/ProfileMenu";
 
 type ApplianceType = {
   id: string;
@@ -235,6 +236,23 @@ export default function AppliancePortfolioPage() {
 
   const showPlaceholders = loading;
 
+   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+  
+    React.useEffect(() => {
+      async function fetchUser() {
+        const { data, error } = await supabase.auth.getUser();
+        if (data?.user) {
+          const initialEmail = data.user.email ?? null;
+          const initialFullName =
+            (data.user.user_metadata?.fullname as string) ||
+            (data.user.user_metadata?.full_name as string) ||
+            null;
+          setUserInfo({ initialEmail, initialFullName });
+        }
+      }
+      fetchUser();
+    }, []);
+
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
@@ -245,16 +263,8 @@ export default function AppliancePortfolioPage() {
             </Button>
           </Link>
           <h1 className="text-lg font-semibold tracking-tight">My Appliances</h1>
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Button
-              variant="outline"
-              size="sm"
-              className="inline-flex cursor-pointer"
-              onClick={handleSignOut}
-            >
-              Sign Out
-            </Button>
+          <div className="ml-auto">
+            <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
           </div>
         </div>
       </header>
@@ -303,7 +313,7 @@ export default function AppliancePortfolioPage() {
         <DialogContent className="mx-auto w-[92vw] max-w-[26rem] sm:max-w-md rounded-2xl p-4">
           <DialogHeader>
             <DialogTitle>
-              {selected ? `${selected.brand || "Unknown"} ${selected.model_number || ""}` : "Appliance"}
+              {selected ? `${selected.brand || "Unknown"} • ${selected.model_number || ""}` : "Appliance"}
             </DialogTitle>
           </DialogHeader>
 
