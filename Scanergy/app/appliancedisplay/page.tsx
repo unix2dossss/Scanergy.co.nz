@@ -281,18 +281,18 @@ export default function AppliancePortfolioPage() {
           </>
         ) : appliances.length === 0 ? (
           <>
-            <div className="text-center py-4 text-muted-foreground text-sm">
-              Showing your appliances.
+            <div className="flex justify-center">
+              <Link href="/capture">
+                <Button className="mt-3 mb-5" size="sm">
+                  Scan an appliance
+                </Button>
+              </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
             </div>
-            <div className="flex justify-center">
-              <Link href="/capture">
-                <Button className="mt-3" size="sm">
-                  Scan an appliance
-                </Button>
-              </Link>
+            <div className="text-center py-4 text-muted-foreground text-sm">
+              Showing your appliances.
             </div>
           </>
         ) : (
