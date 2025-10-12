@@ -174,13 +174,13 @@ function AuthTabs() {
       });
 
       const data = await response.json();
-      if (!data.error) {
-// inside signIn() success block in login.tsx
-setBanner({ type: "success", text: "Login successful!" });
-setSigninErrors({});
-setTimeout(() => {
-  window.location.href = "/capture"; // not router.push
-}, 900);
+      if (response.ok) {
+        // inside signIn() success block in login.tsx
+        setBanner({ type: "success", text: "Login successful!" });
+        setSigninErrors({});
+        setTimeout(() => {
+          window.location.href = "/capture"; // not router.push
+    }, 900);
       } else {
         setBanner({ type: "error", text: data.error ?? "Signup failed." });
         setTimeout(() => setIsLoading(false), 1200);
@@ -221,12 +221,12 @@ setTimeout(() => {
         return;
       }
 
-      if (data?.session?.access_token && data?.session?.refresh_token) {
-  await supabase.auth.setSession({
-    access_token: data.session.access_token,
-    refresh_token: data.session.refresh_token,
-  });
-}
+//       if (data?.session?.access_token && data?.session?.refresh_token) {
+//   await supabase.auth.setSession({
+//     access_token: data.session.access_token,
+//     refresh_token: data.session.refresh_token,
+//   });
+// }
 
 
       setBanner({ type: "success", text: "Login successful!" });

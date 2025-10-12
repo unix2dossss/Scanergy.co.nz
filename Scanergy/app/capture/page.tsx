@@ -44,7 +44,8 @@ function CapturePageInner() {
 
   const setPicked = useCaptureStore((s) => s.setPicked);
   const setCroppedandRotated = useCaptureStore((s) => s.setCroppedandRotated);
-
+  const hasBeenCroppedOrRotated = useCaptureStore((s) => s.hasBeenCroppedOrRotated);
+  
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const pathname = usePathname();
@@ -387,7 +388,24 @@ function CapturePageInner() {
     }
   }
   
-  const hasBeenCroppedOrRotated = useCaptureStore((s) => s.hasBeenCroppedOrRotated);
+  const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+
+  React.useEffect(() => {
+    async function fetchUser() {
+      const { data, error } = await supabase.auth.getUser();
+      if (data?.user) {
+        const initialEmail = data.user.email ?? null;
+        const initialFullName =
+          (data.user.user_metadata?.fullname as string) ||
+          (data.user.user_metadata?.full_name as string) ||
+          null;
+        setUserInfo({ initialEmail, initialFullName });
+      }
+    }
+    fetchUser();
+  }, []);
+
+ 
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
@@ -396,7 +414,7 @@ function CapturePageInner() {
         <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
           <div className="ml-auto">
-            <ProfileMenu />
+           <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
           </div>
         </div>
 

@@ -1,4 +1,3 @@
-// app/account/page.tsx
 import * as React from 'react'
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -21,68 +20,8 @@ import ProfileMenu from "@/components/ui/ProfileMenu";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-async function getUserStrict() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) return null;
-  return data.user;
-}
+import { updateProfile, changePassword } from "./test";
 
-export async function updateProfile(formData: FormData) {
-  "use server";
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) return { ok: false, message: "Not signed in." };
-
-  const name = String(formData.get("name") || "").trim();
-  const email = String(formData.get("email") || "").trim();
-
-  if (name.length < 2) return { ok: false, message: "Name must be at least 2 characters." };
-  if (!/\S+@\S+\.\S+/.test(email)) return { ok: false, message: "Please enter a valid email." };
-
-  const { error: metaErr } = await supabase.auth.updateUser({
-    data: { full_name: name, fullname: name },
-  });
-  if (metaErr) return { ok: false, message: metaErr.message };
-
-  const oldEmail = data.user.email ?? "";
-  if (email !== oldEmail) {
-    const { error: emailErr } = await supabase.auth.updateUser({ email });
-    if (emailErr) {
-      revalidatePath("/account");
-      return { ok: true, message: `Name saved. Email change pending/blocked: ${emailErr.message}` };
-    }
-  }
-
-  revalidatePath("/account");
-  return { ok: true, message: "Profile updated." };
-}
-
-export async function changePassword(formData: FormData) {
-  "use server";
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) return { ok: false, message: "Not signed in." };
-
-  const currentPw = String(formData.get("currentPw") || "");
-  const newPw = String(formData.get("newPw") || "");
-  const confirmPw = String(formData.get("confirmPw") || "");
-
-  if (newPw !== confirmPw) return { ok: false, message: "Passwords do not match." };
-  if (newPw.length < 8) return { ok: false, message: "Password must be at least 8 characters." };
-
-  const { error: signInErr } = await supabase.auth.signInWithPassword({
-    email: data.user.email!,
-    password: currentPw,
-  });
-  if (signInErr) return { ok: false, message: "Current password is incorrect." };
-
-  const { error: updErr } = await supabase.auth.updateUser({ password: newPw });
-  if (updErr) return { ok: false, message: updErr.message };
-
-  revalidatePath("/account");
-  return { ok: true, message: "Password changed." };
-}
 
 export default async function AccountPage({
   searchParams,
@@ -91,13 +30,15 @@ export default async function AccountPage({
 }) {
 
   const params = await searchParams;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
   
-  const user = await getUserStrict();
-  if (!user) redirect("/login?message=unauthorized");
+  if (error || !data?.user) redirect("/login?message=unauthorized");
+  const user = data.user;
 
   const meta =
-    (user.user_metadata?.full_name as string) ||
     (user.user_metadata?.fullname as string) ||
+    (user.user_metadata?.full_name as string)
     "";
 
   const initialEmail = user.email ?? null;

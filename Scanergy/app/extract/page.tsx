@@ -4,7 +4,7 @@
 
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
-import { useState, useRef, useEffect, } from 'react';
+import React, { useState, useRef, useEffect, } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
@@ -286,6 +286,24 @@ useEffect(() => {
     }
   }, []);
 
+   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+  
+    React.useEffect(() => {
+      async function fetchUser() {
+        const { data, error } = await supabase.auth.getUser();
+        if (data?.user) {
+          const initialEmail = data.user.email ?? null;
+          const initialFullName =
+            (data.user.user_metadata?.fullname as string) ||
+            (data.user.user_metadata?.full_name as string) ||
+            null;
+          setUserInfo({ initialEmail, initialFullName });
+        }
+      }
+      fetchUser();
+    }, []);
+  
+
   return (
     <div className="mx-auto max-w-md min-h-[100dvh] min-h-dvh bg-background flex flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
@@ -305,7 +323,7 @@ useEffect(() => {
           <h1 className="ml-2 text-lg font-semibold tracking-tight">Extract</h1>
 
           <div className="ml-auto">
-            <ProfileMenu />
+             <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
           </div>
         </div>
 

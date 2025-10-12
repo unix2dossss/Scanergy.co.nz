@@ -64,30 +64,31 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
     }
   };
 
-  const setFromSession = (session: import("@supabase/supabase-js").Session | null) => {
-    const u = session?.user ?? null;
-    if (!u) {
-      setEmail(null);
-      setFullName(null);
-      return;
-    }
-    setEmail(u.email ?? null);
-    const meta = (u.user_metadata as any) || {};
-    setFullName(meta.full_name || meta.fullname || meta.name || meta.username || null);
-  };
-
+  // ✅ Simplified user fetching using getUser()
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setFromSession(data.session);
-    }).catch(() => {});
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (["INITIAL_SESSION", "SIGNED_IN", "USER_UPDATED", "TOKEN_REFRESHED"].includes(event)) {
-        setFromSession(session);
-      } else if (event === "SIGNED_OUT") {
-        setFromSession(null);
+    const fetchUser = async () => {
+      const { data, error } = await supabase.auth.getUser();
+
+      if (error || !data?.user) {
+        setEmail(null);
+        setFullName(null);
+        return;
       }
-    });
-    return () => data.subscription.unsubscribe();
+
+      const user = data.user;
+      const meta = user.user_metadata || {};
+
+      setEmail(user.email ?? null);
+      setFullName(
+        meta.full_name ||
+          meta.fullname ||
+          meta.name ||
+          meta.username ||
+          null
+      );
+    };
+
+    fetchUser();
   }, [supabase]);
 
   useEffect(() => {
@@ -114,8 +115,17 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
     return () => document.removeEventListener("click", onDoc);
   }, [open]);
 
-  const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
-  const scheduleClose = () => { cancelClose(); closeTimer.current = window.setTimeout(() => setOpen(false), 120); };
+  const cancelClose = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => setOpen(false), 120);
+  };
 
   const handleLogout = async () => {
     try {
@@ -129,6 +139,7 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
     pathname === "/signup" ||
     pathname === "/forgotpassword" ||
     (pathname ?? "").startsWith("/reset-password");
+
   if (isAuthRoute) return null;
 
   const menu = (
@@ -209,7 +220,11 @@ export default function ProfileMenu({ initialEmail, initialFullName }: Props) {
         aria-label="Open user menu"
         aria-expanded={open}
         className="inline-flex h-10 w-10 items-center justify-center rounded-full border bg-card text-foreground shadow hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={() => { const next = !open; setOpen(next); if (next) place(); }}
+        onClick={() => {
+          const next = !open;
+          setOpen(next);
+          if (next) place();
+        }}
       >
         <UserIcon className="h-5 w-5" />
       </button>
