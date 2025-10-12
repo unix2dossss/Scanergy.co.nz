@@ -13,6 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
+import createClient from "@/lib/supabase/client";
+const supabase = createClient();
+
 
 function AuthSkeleton() {
   return (
@@ -171,12 +174,13 @@ function AuthTabs() {
       });
 
       const data = await response.json();
-      if (!data.error) {
-        setBanner({ type: "success", text: "Account created. Please log in." });
+      if (response.ok) {
+        // inside signIn() success block in login.tsx
+        setBanner({ type: "success", text: "Login successful!" });
+        setSigninErrors({});
         setTimeout(() => {
-          setIsLoading(false);
-          setTab("login");
-        }, 900);
+          window.location.href = "/capture"; // not router.push
+    }, 900);
       } else {
         setBanner({ type: "error", text: data.error ?? "Signup failed." });
         setTimeout(() => setIsLoading(false), 1200);
@@ -216,6 +220,14 @@ function AuthTabs() {
         setTimeout(() => setIsLoading(false), 1200);
         return;
       }
+
+//       if (data?.session?.access_token && data?.session?.refresh_token) {
+//   await supabase.auth.setSession({
+//     access_token: data.session.access_token,
+//     refresh_token: data.session.refresh_token,
+//   });
+// }
+
 
       setBanner({ type: "success", text: "Login successful!" });
       setSigninErrors({});

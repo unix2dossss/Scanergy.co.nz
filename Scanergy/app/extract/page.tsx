@@ -4,7 +4,7 @@
 
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
-import { useState, useRef, useEffect, } from 'react';
+import React, { useState, useRef, useEffect, } from 'react';
 import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import { handleSignOut } from "@/app/auth/handleSignOut"
 import { shrinkImage } from "@/utils/shrinkImage";
 import createClient from "@/lib/supabase/client";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import ProfileMenu from "@/components/ui/ProfileMenu";
 
 import {
   Select,
@@ -285,25 +286,54 @@ useEffect(() => {
     }
   }, []);
 
+   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+  
+    React.useEffect(() => {
+      async function fetchUser() {
+        const { data, error } = await supabase.auth.getUser();
+        if (data?.user) {
+          const initialEmail = data.user.email ?? null;
+          const initialFullName =
+            (data.user.user_metadata?.fullname as string) ||
+            (data.user.user_metadata?.full_name as string) ||
+            null;
+          setUserInfo({ initialEmail, initialFullName });
+        }
+      }
+      fetchUser();
+    }, []);
+  
+
   return (
     <div className="mx-auto max-w-md min-h-[100dvh] min-h-dvh bg-background flex flex-col">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
-          <Link href="/capture?from=extract" passHref>
-            <Button variant="ghost" size="icon" className="shrink-0">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+        {/* header row */}
+        <div
+          className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2"
+          data-menu-boundary
+        >
+          <Link
+            href="/capture"
+            aria-label="Back to Capture"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
+          >
+            <ArrowLeft className="h-4 w-4" />
           </Link>
-          <h1 className="text-lg font-semibold tracking-tight">Extraction</h1>
-          <div className="ml-auto flex items-center gap-2">
-              <ThemeToggle />
-              <Button variant="outline" size="sm" className="inline-flex cursor-pointer" onClick={handleSignOut}>
-                Sign Out
-              </Button>
+
+          <h1 className="ml-2 text-lg font-semibold tracking-tight">Extract</h1>
+
+          <div className="ml-auto">
+             <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
+          </div>
+        </div>
+
+        {/* divider pinned to the very bottom, aligned to content */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0">
+      <div className="mx-auto w-full max-w-xl px-2">
+            <div className="h-px bg-border" />
           </div>
         </div>
       </header>
-
 
       <main className="max-w-md mx-auto w-full px-4 pb-20 pt-4 space-y-4">
         
@@ -335,12 +365,14 @@ useEffect(() => {
                   Make sure text is clear before confirming.
                 </strong>
               </span>
-              <Link href="/capture?from=extract" passHref>
-                <Button variant="outline" size="sm" className="gap-1.5">
-                  <Pencil className="h-4 w-4" />
-                  Replace
-                </Button>
+              <Link
+                href="/capture"
+                aria-label="Back to Capture"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
+              >
+                <ArrowLeft className="h-4 w-4" />
               </Link>
+
             </div>
           </CardContent>
         </Card>

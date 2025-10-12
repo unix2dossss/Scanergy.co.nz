@@ -15,6 +15,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { shrinkImage } from "@/utils/shrinkImage";
 import ReactImageCrop, { type Crop, type PixelCrop, type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
+import ProfileMenu from "@/components/ui/ProfileMenu";
 
 
 type CtaMode = "return" | "extract";
@@ -43,7 +44,8 @@ function CapturePageInner() {
 
   const setPicked = useCaptureStore((s) => s.setPicked);
   const setCroppedandRotated = useCaptureStore((s) => s.setCroppedandRotated);
-
+  const hasBeenCroppedOrRotated = useCaptureStore((s) => s.hasBeenCroppedOrRotated);
+  
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const pathname = usePathname();
@@ -386,23 +388,43 @@ function CapturePageInner() {
     }
   }
   
-  const hasBeenCroppedOrRotated = useCaptureStore((s) => s.hasBeenCroppedOrRotated);
+  const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+
+  React.useEffect(() => {
+    async function fetchUser() {
+      const { data, error } = await supabase.auth.getUser();
+      if (data?.user) {
+        const initialEmail = data.user.email ?? null;
+        const initialFullName =
+          (data.user.user_metadata?.fullname as string) ||
+          (data.user.user_metadata?.full_name as string) ||
+          null;
+        setUserInfo({ initialEmail, initialFullName });
+      }
+    }
+    fetchUser();
+  }, []);
+
+ 
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
-        <div className="max-w-md mx-auto w-full px-4 py-3 flex items-center gap-2">
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+        {/* header row */}
+        <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
+          <div className="ml-auto">
+           <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
+          </div>
+        </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="outline" size="sm" className="inline-flex" onClick={handleSignOut}>
-              Sign Out
-            </Button>
+        {/* divider pinned to the very bottom of the blurred header */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0">
+      <div className="mx-auto w-full max-w-xl px-2">
+            <div className="h-px bg-border" />
           </div>
         </div>
       </header>
-
     
 
       <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
