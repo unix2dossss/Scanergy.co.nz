@@ -40,6 +40,9 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             subCategory = defaultSubCategory[category] || 8
         }
 
+        let isAc = extraction.power_type
+        console.log(isAc)
+
         // get volts, watts, amps as integers or null if not provided
         let volts;
         if (extraction.volts != null) {
@@ -62,7 +65,7 @@ export async function extractionToDatabase(extraction: any, userId: string) {
         }
 
         // call repo method
-        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, volts, watts, amps, userId)
+        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, isAc, volts, watts, amps, userId)
 
 
         return { appliance }
