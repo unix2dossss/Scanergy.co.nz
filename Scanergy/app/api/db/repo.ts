@@ -5,11 +5,20 @@ export async function insertAppliance(
     brand: string,
     category_id: number,
     subcategory_id: number,
+    isAc: "AC" | "DC" | null,
     volts?: number | null,
     watts?: number | null,
     amps?: number | null,
     userId?:string
 ) {
+    let isAcResult
+    if (isAc == "AC") {
+        isAcResult = true
+    } else if (isAc == "DC") {
+        isAcResult = false
+    } else {
+        isAcResult = null
+    }
     // function in supabase called insert_appliance which pushes all data atomically, no current support for transactions in supabase.
     const { data, error } = await supabase.rpc('insert_appliance', {
         model, 
@@ -17,7 +26,7 @@ export async function insertAppliance(
         category_id, 
         subcategory_id, 
         volts, 
-        isac: false,
+        isac: isAcResult,
         watts: watts ?? null,
         amps: amps ?? null,
         user_id: userId ?? null
