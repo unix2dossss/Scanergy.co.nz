@@ -23,7 +23,7 @@ export default function useUploadToSupabase(): UploadHookReturn {
   const bucket = 'image-uploads';
   const makePublicUrl = true;
 
-  const handleUpload = async (file: File | null): Promise<void> => {
+  const handleUpload = async (file: File | null, extract_data: ExtractionResult): Promise<void> => {
     if (!file) {
       setMessage('Choose a file first.');
       return;
@@ -45,7 +45,8 @@ export default function useUploadToSupabase(): UploadHookReturn {
       const dotIndex = file.name.lastIndexOf('.');
       const base = dotIndex > 0 ? file.name.slice(0, dotIndex) : file.name;
       const ext = dotIndex > 0 ? file.name.slice(dotIndex + 1) : '';
-      const path = `${user.id}/${Date.now()}_${base}${ext ? `.${ext}` : ''}`;
+
+      const path = `${user.id}/${extract_data.brand}_${extract_data.model_number}${Date.now()}_${base}${ext ? `.${ext}` : ''}`;
 
       // upload
       const { error: uploadError } = await supabase.storage
