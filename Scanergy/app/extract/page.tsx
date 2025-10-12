@@ -305,7 +305,7 @@ useEffect(() => {
   
 
   return (
-    <div className="mx-auto max-w-md min-h-[100dvh] min-h-dvh bg-background flex flex-col">
+    <div className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
         {/* header row */}
         <div
@@ -320,7 +320,7 @@ useEffect(() => {
             <ArrowLeft className="h-4 w-4" />
           </Link>
 
-          <h1 className="ml-2 text-lg font-semibold tracking-tight">Extract</h1>
+          <h1 className="text-lg font-semibold tracking-tight">Extract</h1>
 
           <div className="ml-auto">
              <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
@@ -329,7 +329,7 @@ useEffect(() => {
 
         {/* divider pinned to the very bottom, aligned to content */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0">
-      <div className="mx-auto w-full max-w-xl px-2">
+          <div className="mx-auto w-full max-w-xl px-2">
             <div className="h-px bg-border" />
           </div>
         </div>
