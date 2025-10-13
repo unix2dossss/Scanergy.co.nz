@@ -33,9 +33,13 @@ type ExtractionResult = {
   category: string;
   subcategory: string | null;
   model_number: string | null;
-  amps: string | null;
-  volts: string | null;
-  watts: string | null;
+
+  amps: string[] | null;
+  volts: string[] | null;
+  isac: (boolean | null)[] | null;
+
+  watts: string[] | null;
+
   frequency: string | null;
   other_markings: string[];
   always_on: boolean;
@@ -119,6 +123,18 @@ function Segmented({
   );
 }
 
+const sanitizeNum = (s: string) => s.replace(/[^\d.]/g, "");
+
+function setArrayIndex<T>(
+  arr: T[] | null | undefined,
+  index: number,
+  value: T
+): T[] {
+  const safe = Array.isArray(arr) ? [...arr] : [];
+  safe[index] = value;
+  return safe;
+}
+
 export default function Page() {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
@@ -136,6 +152,22 @@ export default function Page() {
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+
+  const updateArrayField = <K extends keyof ExtractionResult>(
+    key: K,
+    index: number,
+    value: any
+  ) => {
+    setData(prev => {
+      const prevVal = prev?.[key] as any[] | null | undefined;
+      const nextArr = setArrayIndex(prevVal, index, value);
+      const newData = { ...(prev ?? {}), [key]: nextArr } as ExtractionResult;
+      sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(newData) }));
+      return newData;
+    });
+
+    console.log(data);
+  };
 
   useEffect(() => {
     if (loggedRef.current) return;
@@ -241,7 +273,7 @@ useEffect(() => {
 
       sessionStorage.setItem('submissionStatus', 'Successfully submitted data')
 
-      // window.location.href = "/capture";
+      window.location.href = "/capture";
 
 
     } catch (err) {
@@ -445,59 +477,89 @@ useEffect(() => {
             )}
             <Separator />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="voltage">Voltage</Label>
-                <div className="relative">
-                  <Input
-                    id="voltage"
-                    placeholder="e.g. 230"
-                    value={data?.volts?.[0]?.replace(/[^\d.]/g, "") ?? ""}
-                    onChange={(e) => updateField("volts", e.target.value)}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    V
-                  </span>
-                </div>
+            <div className="space-y-2">
+              <Label>Power Details</Label>
+
+              <div className="grid grid-cols-12 gap-2 text-xs text-muted-foreground">
+                <div className="col-span-3">Voltage (V)</div>
+                <div className="col-span-3">Amps (A)</div>
+                <div className="col-span-3">AC / DC</div>
+                <div className="col-span-3">Wattage (W)</div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="wattage">Wattage</Label>
-                <div className="relative">
-                  <Input
-                    id="wattage"
-                    placeholder="e.g. 150"
-                    value={data?.watts?.[0]?.replace(/[^\d.]/g, "") ?? ""}
-                    onChange={(e) => updateField("watts", e.target.value)}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    W
-                  </span>
-                </div>
-              </div>
+              {(data?.volts ?? []).map((_, i) => (
+                <div key={i} className="grid grid-cols-12 gap-2">
+                  <div className="col-span-3 relative">
+                    <Input
+                      inputMode="decimal"
+                      placeholder="e.g. 12"
+                      value={sanitizeNum(data?.volts?.[i] ?? "")}
+                      onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
+                  </div>
 
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="amps">Amps</Label>
-                <div className="relative">
-                  <Input
-                    id="amps"
-                    placeholder="e.g. 0.65"
-                    value={data?.amps?.[0]?.replace(/[^\d.]/g, "") ?? ""}
-                    onChange={(e) => updateField("amps", e.target.value)}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    A
-                  </span>
+                  <div className="col-span-3 relative">
+                    <Input
+                      inputMode="decimal"
+                      placeholder="e.g. 6.0"
+                      value={sanitizeNum(data?.amps?.[i] ?? "")}
+                      onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
+                  </div>
+
+                  <div className="col-span-3">
+                    <Select
+                      value={
+                        (data?.isac?.[i] === true && "AC") ||
+                        (data?.isac?.[i] === false && "DC") ||
+                        "unknown"
+                      }
+                      onValueChange={(val) =>
+                        updateArrayField(
+                          "isac",
+                          i,
+                          val === "unknown" ? null : val === "AC"
+                        )
+                      }
+                    >
+                      <SelectTrigger className="w-full text-xs h-8">
+                        <SelectValue placeholder="Unsure" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="AC">AC</SelectItem>
+                        <SelectItem value="DC">DC</SelectItem>
+                        <SelectItem value="unknown">?</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="col-span-3 relative">
+                    <Input
+                      inputMode="decimal"
+                      placeholder="e.g. 60"
+                      value={sanitizeNum(data?.watts?.[0] ?? "")}
+                      onChange={(e) =>
+                        updateField("watts", [sanitizeNum(e.target.value)])
+                      }
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
+                  </div>
                 </div>
-              </div>
+              ))}
+
+              {(!data?.volts || data.volts.length === 0) && (
+                <div className="text-xs text-muted-foreground">
+                  No voltage/amp pairs detected. You can add them manually in the prompt step or re-scan.
+                </div>
+              )}
             </div>
 
             <Separator/>
 
-            {/* Row: Always On (left) + Voltage Type (right) */}
-            <div className="col-span-1 sm:col-span-2">
+            {/* <div className="col-span-1 sm:col-span-2">
               <div className="flex items-start justify-between gap-4">
-                {/* Always On */}
                 <div className="inline-flex w-fit flex-col items-center gap-2">
                   <Label htmlFor="alwaysOn" className="text-center">Always On</Label>
                   <Segmented
@@ -510,7 +572,6 @@ useEffect(() => {
                   />
                 </div>
 
-                {/* Voltage Type */}
                 <div className="inline-flex w-fit flex-col items-center gap-2">
                   <Label htmlFor="voltageType" className="text-center">Voltage Type</Label>
                   <Segmented
@@ -526,7 +587,7 @@ useEffect(() => {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
 
           </CardContent>
 
