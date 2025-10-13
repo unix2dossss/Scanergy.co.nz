@@ -5,7 +5,7 @@
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import React, { useState, useRef, useEffect, } from 'react';
-import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, Plus, Trash2  } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -336,11 +336,66 @@ useEffect(() => {
       }
       fetchUser();
     }, []);
-  
 
+    const persist = (obj: ExtractionResult | null) => {
+      sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(obj) }));
+    };
+
+    const addPowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>) => {
+      setter(prev => {
+        const base: ExtractionResult = prev ?? {
+          brand: null,
+          category: "4",
+          subcategory: null,
+          model_number: null,
+          volts: [],
+          amps: [],
+          isac: [],
+          watts: [],
+          frequency: null,
+          other_markings: [],
+          always_on: false,
+          power_type: null,
+        };
+        const next: ExtractionResult = {
+          ...base,
+          volts: [...(base.volts ?? []), ""],
+          amps:  [...(base.amps  ?? []), ""],
+          isac:  [...(base.isac  ?? []), null],
+          watts: [...(base.watts ?? []), ""],
+        };
+        persist(next);
+        return next;
+      });
+    };
+
+    const removePowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>, idx: number) => {
+      setter(prev => {
+        if (!prev) return prev;
+        const next: ExtractionResult = {
+          ...prev,
+          volts: [...(prev.volts ?? [])],
+          amps:  [...(prev.amps  ?? [])],
+          isac:  [...(prev.isac  ?? [])],
+          watts: [...(prev.watts ?? [])],
+        };
+        [next.volts, next.amps, next.isac, next.watts].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
+        persist(next);
+        return next;
+      });
+    };
+
+
+    const rowCount = Math.max(
+      data?.volts?.length ?? 0,
+      data?.amps?.length ?? 0,
+      data?.isac?.length ?? 0,
+      data?.watts?.length ?? 0,
+    );
+  
   return (
     <div className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+      <header className="top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
         {/* header row */}
         <div
           className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2"
@@ -478,80 +533,103 @@ useEffect(() => {
             <Separator />
 
             <div className="space-y-2">
-              <Label>Power Details</Label>
-
-              <div className="grid grid-cols-12 gap-2 text-xs text-muted-foreground">
-                <div className="col-span-3">Voltage (V)</div>
-                <div className="col-span-3">Amps (A)</div>
-                <div className="col-span-3">AC / DC</div>
-                <div className="col-span-3">Wattage (W)</div>
+              <div className="flex items-center justify-between">
+                <Label>Power Details</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => addPowerRow(setData)}
+                  className="h-8"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add row
+                </Button>
               </div>
-
-              {(data?.volts ?? []).map((_, i) => (
-                <div key={i} className="grid grid-cols-12 gap-2">
-                  <div className="col-span-3 relative">
-                    <Input
-                      inputMode="decimal"
-                      placeholder="e.g. 12"
-                      value={sanitizeNum(data?.volts?.[i] ?? "")}
-                      onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
-                  </div>
-
-                  <div className="col-span-3 relative">
-                    <Input
-                      inputMode="decimal"
-                      placeholder="e.g. 6.0"
-                      value={sanitizeNum(data?.amps?.[i] ?? "")}
-                      onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
-                  </div>
-
-                  <div className="col-span-3">
-                    <Select
-                      value={
-                        (data?.isac?.[i] === true && "AC") ||
-                        (data?.isac?.[i] === false && "DC") ||
-                        "unknown"
-                      }
-                      onValueChange={(val) =>
-                        updateArrayField(
-                          "isac",
-                          i,
-                          val === "unknown" ? null : val === "AC"
-                        )
-                      }
-                    >
-                      <SelectTrigger className="w-full text-xs h-8">
-                        <SelectValue placeholder="Unsure" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="AC">AC</SelectItem>
-                        <SelectItem value="DC">DC</SelectItem>
-                        <SelectItem value="unknown">?</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="col-span-3 relative">
-                    <Input
-                      inputMode="decimal"
-                      placeholder="e.g. 60"
-                      value={sanitizeNum(data?.watts?.[0] ?? "")}
-                      onChange={(e) =>
-                        updateField("watts", [sanitizeNum(e.target.value)])
-                      }
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
-                  </div>
+              {(data?.volts && data.volts.length > 0) && (
+                <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground mt-4">
+                  <div className="col-span-4">Voltage (V)</div>
+                  <div className="col-span-4">Amps (A)</div>
+                  <div className="col-span-4">AC / DC</div>
+                  <div className="col-span-4">Wattage (W)</div>
+                  <div className="col-span-1"></div>
                 </div>
-              ))}
+              )}
+              {rowCount > 0 ? (
+                Array.from({ length: rowCount }).map((_, i) => (
+                  <div key={i} className="grid grid-cols-18 gap-2">
+                    {/* Volts */}
+                    <div className="col-span-4 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={sanitizeNum(data?.volts?.[i] ?? "")}
+                        onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
+                    </div>
 
-              {(!data?.volts || data.volts.length === 0) && (
-                <div className="text-xs text-muted-foreground">
-                  No voltage/amp pairs detected. You can add them manually in the prompt step or re-scan.
+                    <div className="col-span-4 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={sanitizeNum(data?.amps?.[i] ?? "")}
+                        onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
+                    </div>
+
+                    <div className="col-span-4">
+                      <Select
+                        value={
+                          (data?.isac?.[i] === true && "AC") ||
+                          (data?.isac?.[i] === false && "DC") ||
+                          "unknown"
+                        }
+                        onValueChange={(val) =>
+                          updateArrayField(
+                            "isac",
+                            i,
+                            val === "unknown" ? null : val === "AC"
+                          )
+                        }
+                      >
+                        <SelectTrigger className="w-full text-xs h-8">
+                          <SelectValue placeholder="Unsure" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="AC">AC</SelectItem>
+                          <SelectItem value="DC">DC</SelectItem>
+                          <SelectItem value="unknown">?</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="col-span-4 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={sanitizeNum(data?.watts?.[i] ?? "")}
+                        onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
+                    </div>
+
+                    {/* Remove row */}
+                    <div className="col-span-2 flex items-center justify-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove row ${i + 1}`}
+                        onClick={() => removePowerRow(setData, i)}
+                        className="h-8 w-8"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-xs text-muted-foreground mt-4">
+                  No power rows yet. Click <span className="font-medium">Add row</span> to enter voltage/amp/AC-DC/watt values.
                 </div>
               )}
             </div>
