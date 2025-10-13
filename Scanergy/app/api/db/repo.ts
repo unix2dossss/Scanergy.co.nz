@@ -5,31 +5,22 @@ export async function insertAppliance(
     brand: string,
     category_id: number,
     subcategory_id: number,
-    isAc: "AC" | "DC" | null,
-    volts?: number | null,
-    watts?: number | null,
-    amps?: number | null,
+    isAc: bool[] | null,
+    volts?: number[] | null,
+    watts?: number[] | null,
+    amps?: number[] | null,
     userId?:string
 ) {
-    let isAcResult
-    if (isAc == "AC") {
-        isAcResult = true
-    } else if (isAc == "DC") {
-        isAcResult = false
-    } else {
-        isAcResult = null
-    }
-    // function in supabase called insert_appliance which pushes all data atomically, no current support for transactions in supabase.
-    const { data, error } = await supabase.rpc('insert_appliance', {
-        model, 
-        brand, 
-        category_id, 
-        subcategory_id, 
-        volts, 
-        isac: isAcResult,
+    const { data, error } = await supabase.rpc('insert_multimetric', {
+        model,
+        brand,
+        category_id,
+        subcategory_id,
+        user_id: userId ?? null,
+        volts: volts,
+        isac:  isAc,
         watts: watts ?? null,
-        amps: amps ?? null,
-        user_id: userId ?? null
+        amps:  amps,
     });
     if (error) throw error;
 
