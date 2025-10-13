@@ -8,7 +8,7 @@ export const supabase = createClient(
 export async function getAppliances(user_id: string) {
     try {
         const { data, error } = await supabase.from("Appliance").
-        select(`applianceID, model, categoryID, subCategoryID, brand, UID, ApplianceVoltage ( voltageID, watts, amps, wattHoursPerDay, Voltage ( isAC, voltage ))`)
+        select(`applianceID, model, categoryID, subCategoryID, brand, UID, applianceImage, ApplianceVoltage ( voltageID, watts, amps, wattHoursPerDay, Voltage ( isAC, voltage ))`)
         .eq("UID", user_id)
 
         if (error) throw error
@@ -21,6 +21,14 @@ export async function getAppliances(user_id: string) {
     }
 }
 
+export function getImages(image_path: string, user_id: string) {
+    try {
+        const { data } = supabase.storage.from("image-uploads").getPublicUrl(`${user_id}/${image_path}`)
+        return data.publicUrl
+    } catch (err) {
+        throw err
+    }
+}
 // export async function getApplianceVoltage(appliance_id: number) {
 //     const applianceVoltage = await supabase.from("ApplianceVoltage").select("*").eq("applianceID", appliance_id)
 //     return applianceVoltage
