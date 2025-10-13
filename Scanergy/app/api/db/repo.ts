@@ -5,7 +5,7 @@ export async function insertAppliance(
     brand: string,
     category_id: number,
     subcategory_id: number,
-    isAc: bool[] | null,
+    isAc: boolean[] | null,
     volts?: number[] | null,
     watts?: number[] | null,
     amps?: number[] | null,
