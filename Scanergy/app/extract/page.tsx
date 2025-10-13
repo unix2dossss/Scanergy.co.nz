@@ -283,7 +283,7 @@ useEffect(() => {
 
       sessionStorage.setItem('submissionStatus', 'Successfully submitted data')
 
-      window.location.href = "/capture";
+      // window.location.href = "/capture";
 
 
     } catch (err) {
