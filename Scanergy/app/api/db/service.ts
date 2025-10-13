@@ -57,6 +57,7 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             watts = null
         }
 
+        let amps;
         if (extraction.amps != null) {
             amps = extraction.amps.map((a: string) => parseFloat(a));
         } else {
