@@ -180,6 +180,7 @@ useEffect(() => {
       sessionStorage.setItem("extractionResult", JSON.stringify({output_text: JSON.stringify(newData)}))
       return newData
     })
+    console.log(data)
   }
 
   const handleSubmit = async () => {
@@ -189,6 +190,7 @@ useEffect(() => {
       const raw = sessionStorage.getItem('extractionResult')
       if (!raw) throw new Error('No extraction data found')
       const obj: ExtractionResult = JSON.parse(raw)
+      console.log(obj)
 
       const {
         data: { user },
@@ -239,7 +241,7 @@ useEffect(() => {
 
       sessionStorage.setItem('submissionStatus', 'Successfully submitted data')
 
-      window.location.href = "/capture";
+      // window.location.href = "/capture";
 
 
     } catch (err) {
@@ -450,7 +452,7 @@ useEffect(() => {
                   <Input
                     id="voltage"
                     placeholder="e.g. 230"
-                    value={data?.volts?.replace(/[^\d.]/g, "") ?? ""}
+                    value={data?.volts?.[0]?.replace(/[^\d.]/g, "") ?? ""}
                     onChange={(e) => updateField("volts", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -465,7 +467,7 @@ useEffect(() => {
                   <Input
                     id="wattage"
                     placeholder="e.g. 150"
-                    value={data?.watts?.replace(/[^\d.]/g, "") ?? ""}
+                    value={data?.watts?.[0]?.replace(/[^\d.]/g, "") ?? ""}
                     onChange={(e) => updateField("watts", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -480,7 +482,7 @@ useEffect(() => {
                   <Input
                     id="amps"
                     placeholder="e.g. 0.65"
-                    value={data?.amps?.replace(/[^\d.]/g, "") ?? ""}
+                    value={data?.amps?.[0]?.replace(/[^\d.]/g, "") ?? ""}
                     onChange={(e) => updateField("amps", e.target.value)}
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
