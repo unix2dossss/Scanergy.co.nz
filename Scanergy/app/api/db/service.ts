@@ -40,26 +40,25 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             subCategory = defaultSubCategory[category] || 8
         }
 
-        let isAc = extraction.power_type
+        let isAc = extraction.isac
         console.log(isAc)
 
-        // get volts, watts, amps as integers or null if not provided
         let volts;
         if (extraction.volts != null) {
-            volts = parseInt(extraction.volts)
+            volts = extraction.volts.map((v: string) => parseInt(v)); 
         } else {
             volts = null;
         }
 
-        let watts, amps;
+        let watts;
         if (extraction.watts != null) {
-            watts = parseInt(extraction.watts)
+            watts = [parseInt(extraction.watts)];
         } else {
             watts = null
         }
 
         if (extraction.amps != null) {
-            amps = parseInt(extraction.amps)
+            amps = extraction.amps.map((a: string) => parseFloat(a));
         } else {
             amps = null
         }
