@@ -39,7 +39,27 @@ STRICT RULES:
 - **Treat “A” or “Amp” or “Amps” exactly the same. They all correspond to the amps field. Do NOT put them under other_markings.**
 - If multiple wattage values are visible (e.g., for wash, spin, or motor power), extract the highest numeric value among them. Do not just take the last one in order.
 - If multiple values for amps appear, use the highest numeric value.
-- If multiple values or a range for voltage appear, take the highest numeric value.
+
+Identify each AC or DC section separately.
+- Mentions of “AC”, “VAC”, or “~” → isac = true.
+- Mentions of “DC”, “VDC” → isac = false.
+
+Voltage extraction:
+- DC: include all voltages (even if range or slash).
+e.g. 12/24 V DC → ["12","24"].
+- AC: include only the highest from range or list.
+e.g. 100–240 V AC → ["240"].
+- Single voltage: include it normally as a single-item array.
+
+Amp extraction (important):
+- Search the entire label for amp values related to each voltage.
+- DC → take each corresponding amp (9.6 A at 12V, 4.2 A at 24V).
+- AC → take the amp value at the highest AC voltage (0.47 A at 240V).
+- If unclear or missing → null.
+
+Alignment:
+- volts, amps, and isac string list MUST have the same length and same order.
+
 - If there is a value for watts, amps or voltage but appears inside parentheses, still extract the numeric value and unit (e.g., "(2.50A)" → "2.50A", "(12V)"  → "12V" or "(30W)" → "30W").
 - Return ONLY the JSON object described by the schema. No extra text.
 - We also need the category of appliance (fridge, microwave, etc.). Select 4 if you do not know. May need to use the internet for this.
@@ -84,10 +104,11 @@ FIELDS TO EXTRACT (exactly these keys):
 - category: string
 - subcategory: string | null
 - model_number: string | null
-- amps: string | null
-- volts: string | null
-- watts: string | null
+- amps: string[] | null
+- volts: string[] | null
+- watts: string[] | null
 - frequency: string | null
+- isac: boolean[] | null
 `;
 
 export async function POST(req: Request): Promise<Response> {
