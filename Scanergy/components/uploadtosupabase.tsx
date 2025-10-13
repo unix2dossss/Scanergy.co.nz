@@ -9,9 +9,13 @@ type ExtractionResult = {
   category: string;
   subcategory: string | null;
   model_number: string | null;
-  amps: string | null;
-  volts: string | null;
-  watts: string | null;
+
+  amps: string[] | null;
+  volts: string[] | null;
+  isac: (boolean | null)[] | null;
+
+  watts: string[] | null;
+
   frequency: string | null;
   other_markings: string[];
   always_on: boolean;
