@@ -198,10 +198,20 @@ useEffect(() => {
       const userId = user?.id
       if (!userId) throw new Error("User not logged in")
 
+      const dotIndex = file?.name.lastIndexOf('.');
+      const base = dotIndex?? 1 > 0 ? file?.name.slice(0, dotIndex) : file?.name;
+      const ext = dotIndex?? 1 > 0 ? file?.name.slice(dotIndex?? 0 + 1) : '';
+
+      const supabaseFilename = `${data?.brand ?? ''}_${data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `${ext}` : ''}`
+
+      const path = `${user.id}/${data?.brand ?? ''}_${data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `${ext}` : ''}`;
+      console.log(path)
+      console.log(supabaseFilename)
+
       let toUpload = file;
       if (toUpload) {
         toUpload = await shrinkImage(toUpload);
-        await handleUpload(toUpload, data ?? undefined);
+        await handleUpload(toUpload, supabaseFilename ?? undefined);
       }
 
       const res = await fetch('/api/db', {
@@ -209,7 +219,7 @@ useEffect(() => {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...obj, userId })
+        body: JSON.stringify({ ...obj, userId, supabaseFilename })
       })
 
       console.log(JSON.stringify(obj))

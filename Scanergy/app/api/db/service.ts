@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, prefer-const, @typescript-eslint/no-unused-vars */
 import { insertAppliance } from './repo'
 
-export async function extractionToDatabase(extraction: any, userId: string) {
+export async function extractionToDatabase(extraction: any, userId: string, supabaseImagePath: string) {
         // Map strings from GPT to subcategory IDs
             const subCategoriesMap: Record<string, number> = {
             "80 litre fridge": 1,
@@ -65,7 +65,7 @@ export async function extractionToDatabase(extraction: any, userId: string) {
         }
 
         // call repo method
-        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, isAc, volts, watts, amps, userId)
+        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, isAc, supabaseImagePath, volts, watts, amps, userId)
 
 
         return { appliance }
