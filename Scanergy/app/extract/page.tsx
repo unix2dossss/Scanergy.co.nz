@@ -742,13 +742,13 @@ useEffect(() => {
             {/* header (no top-right close) */}
             <div className="px-4 py-3 ">
               <div className="grid place-items-center">
-                <TriangleAlert className="h-8 w-8 text-red-500" />
+                <TriangleAlert className="h-10 w-10 text-red-500" />
               </div>       
             </div>
 
             {/* body */}
-            <div className="px-4 py-3 text-sm text-muted-foreground text-center">
-              Discard and return to Capture? The image and extracted fields will be cleared.
+            <div className="px-4 text-sm text-muted-foreground text-center">
+              Discard and return to Capture?<br/> The image and extracted fields will be cleared.
             </div>
 
             {/* actions */}
