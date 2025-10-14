@@ -113,28 +113,13 @@ export default function AppliancePortfolioPage() {
         </div>
 
         {/* Content */}
-        <CardContent className="p-3 space-y-1 min-h-[92px]">
+        <CardContent className="p-3 space-y-1 min-h-[60px]">
           <h2 className="text-sm font-semibold truncate">
             {(a.brand || "Unknown") + " " + (a.model_number || "")}
           </h2>
           <p className="text-xs text-muted-foreground truncate">
             {a.category} • {a.subcategory}
           </p>
-
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-muted-foreground">
-            {a.power_type && (
-              <span className="inline-flex items-center gap-1">
-                <Power className="h-3 w-3" />
-                {a.power_type}
-              </span>
-            )}
-            {a.watts && (
-              <span className="inline-flex items-center gap-1">
-                <Zap className="h-3 w-3" />
-                {a.watts} W
-              </span>
-            )}
-          </div>
         </CardContent>
       </Card>
     </button>
