@@ -5,7 +5,7 @@
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import React, { useState, useRef, useEffect, } from 'react';
-import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, TriangleAlert } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -565,9 +565,9 @@ useEffect(() => {
             </Button>
 
             <Button 
-            className="flex-[1.2]"
-            onClick={handleSubmit}
-            disabled={loading || uploading}
+              className="flex-[1.2]"
+              onClick={handleSubmit}
+              disabled={loading || uploading}
             >
               {loading || uploading ? 'Submitting...' : 'Submit'}
              </Button>
@@ -588,17 +588,19 @@ useEffect(() => {
             onClick={(e) => e.stopPropagation()} // keep clicks inside card
           >
             {/* header (no top-right close) */}
-            <div className="px-4 py-3 border-b">
-              <div className="text-sm font-medium">Discard this extraction?</div>
+            <div className="px-4 py-3 ">
+              <div className="grid place-items-center">
+                <TriangleAlert className="h-8 w-8 text-red-500" />
+              </div>       
             </div>
 
             {/* body */}
-            <div className="px-4 py-3 text-sm text-muted-foreground">
-              This will clear the current image and extracted fields and return you to the Capture page.
+            <div className="px-4 py-3 text-sm text-muted-foreground text-center">
+              Discard and return to Capture? The image and extracted fields will be cleared.
             </div>
 
             {/* actions */}
-            <div className="px-4 py-3 flex items-center justify-end gap-2 border-t">
+            <div className="px-4 py-3 flex items-center justify-center gap-2">
               <Button variant="secondary" onClick={cancelDiscard}>
                 Cancel
               </Button>
