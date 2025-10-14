@@ -80,14 +80,31 @@ export default function AppliancePortfolioPage() {
     setOpen(true);
   };
 
-  const detailsRow = (label: string, value?: string | number | boolean | null) => (
-    <div className="flex items-center justify-between py-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-sm font-medium">
-        {value === null || value === undefined || value === "" ? "—" : String(value)}
-      </span>
-    </div>
-  );
+  const detailsRow = (label: string, value?: any) => {
+    let displayValue: string;
+
+    if (Array.isArray(value)) {
+      // Map each element in the array: replace empty/undefined/null with "—"
+      displayValue = value
+        .map(v => (v === null || v === undefined || v === "" ? "—" : String(v)))
+        .join(", ");
+    } else if (typeof value === "boolean") {
+      // Show true/false as Yes/No
+      displayValue = value ? "Yes" : "No";
+    } else if (value === null || value === undefined || value === "") {
+      // Empty single value
+      displayValue = "—";
+    } else {
+      displayValue = String(value);
+    }
+
+    return (
+      <div className="flex items-center justify-between py-1">
+        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="text-sm font-medium">{displayValue}</span>
+      </div>
+    );
+  };
 
   const renderCard = (a: ApplianceType, isPlaceholder = false) => (
     <button
@@ -212,15 +229,15 @@ export default function AppliancePortfolioPage() {
 
           {selected && (
             <div className="space-y-1">
-              {detailsRow("Brand", `${selected.brand || "Unknown"}`)}
-              {detailsRow("Model Number", `${selected.model_number || "Unknown"}`)}
-              {detailsRow("Category", `${selected.category || "Unknown"}`)}
-              {detailsRow("Subcategory", `${selected.subcategory || "Unknown"}`)}
+              {detailsRow("Brand", selected.brand)}
+              {detailsRow("Model Number", selected.model_number)}
+              {detailsRow("Category", selected.category)}
+              {detailsRow("Subcategory", selected.subcategory)}
               {detailsRow("Power Type", selected.power_type)}
               {detailsRow("Volts", selected.volts)}
               {detailsRow("Watts", selected.watts)}
               {detailsRow("Amps", selected.amps)}
-              {detailsRow("Always On", selected.always_on ? "Yes" : "No")}
+              {detailsRow("Always On", selected.always_on)}
             </div>
           )}
 
