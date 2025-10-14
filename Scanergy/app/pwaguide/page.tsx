@@ -16,6 +16,7 @@ import {
 import PasswordSection from "@/components/account/PasswordFieldWithStrength";
 import { ArrowLeft } from "lucide-react";
 import ProfileMenu from "@/components/ui/ProfileMenu";
+import { Share } from "lucide-react"; // Import the Share icon
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -92,7 +93,7 @@ export default async function AccountPage({
                 <div>
                     <Label className="font-semibold">Safari (iPhone/iPad)</Label>
                     <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
-                        <li>Tap the <span className="font-semibold">Share</span> button (<span className="inline-block align-middle">⤴️</span>) at the bottom.</li>
+                        <li>Tap the <span className="font-semibold">Share</span> button ( <Share className="inline-block align-middle h-4 w-4" /> ) at the bottom.</li>
                         <li>Scroll down and tap <span className="font-semibold">Add to Home Screen</span>.</li>
                         <li>Tap <span className="font-semibold">Add</span> in the top-right corner.</li>
                     </ol>
