@@ -288,7 +288,7 @@ useEffect(() => {
 
     } catch (err) {
       console.error(err)
-      sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
+      sessionStorage.setItem('errorMessage', 'Voltages are required. Please check and try again.')
       const msg = sessionStorage.getItem('errorMessage');
       setMessage(null);
       setErrorMessage(msg);
