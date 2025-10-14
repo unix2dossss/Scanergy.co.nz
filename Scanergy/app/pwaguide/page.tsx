@@ -21,8 +21,6 @@ import { Share } from "lucide-react"; // Import the Share icon
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-import { updateProfile, changePassword } from "./test";
-
 export default async function AccountPage({
   searchParams,
 }: {
