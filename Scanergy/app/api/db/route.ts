@@ -15,7 +15,10 @@ export async function POST(req: Request) {
         const userId = parsed.userId
         if (!userId) throw new Error("No user ID provided")
 
-        await extractionToDatabase(extraction, userId)
+        const supabaseImagePath = parsed.supabaseFilename
+        if (!supabaseImagePath) throw new Error("No image path provided")
+
+        await extractionToDatabase(extraction, userId, supabaseImagePath)
         return NextResponse.json({ success: true, message: 'Data successfully saved to database'})
 
     } catch (err: any) {

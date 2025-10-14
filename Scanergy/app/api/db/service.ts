@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, prefer-const, @typescript-eslint/no-unused-vars */
 import { insertAppliance } from './repo'
 
-export async function extractionToDatabase(extraction: any, userId: string) {
+export async function extractionToDatabase(extraction: any, userId: string, supabaseImagePath: string) {
         // Map strings from GPT to subcategory IDs
             const subCategoriesMap: Record<string, number> = {
             "80 litre fridge": 1,
@@ -40,32 +40,32 @@ export async function extractionToDatabase(extraction: any, userId: string) {
             subCategory = defaultSubCategory[category] || 8
         }
 
-        let isAc = extraction.power_type
+        let isAc = extraction.isac
         console.log(isAc)
 
-        // get volts, watts, amps as integers or null if not provided
         let volts;
         if (extraction.volts != null) {
-            volts = parseInt(extraction.volts)
+            volts = extraction.volts.map((v: string) => parseInt(v)); 
         } else {
             volts = null;
         }
 
-        let watts, amps;
+        let watts;
         if (extraction.watts != null) {
-            watts = parseInt(extraction.watts)
+            watts = [parseInt(extraction.watts)];
         } else {
             watts = null
         }
 
+        let amps;
         if (extraction.amps != null) {
-            amps = parseInt(extraction.amps)
+            amps = extraction.amps.map((a: string) => parseFloat(a));
         } else {
             amps = null
         }
 
         // call repo method
-        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, isAc, volts, watts, amps, userId)
+        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, supabaseImagePath, isAc,  volts, watts, amps, userId)
 
 
         return { appliance }

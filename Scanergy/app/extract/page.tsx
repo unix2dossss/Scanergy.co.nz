@@ -5,7 +5,7 @@
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import React, { useState, useRef, useEffect, } from 'react';
-import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, TriangleAlert, Plus, Trash2} from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,9 +33,13 @@ type ExtractionResult = {
   category: string;
   subcategory: string | null;
   model_number: string | null;
-  amps: string | null;
-  volts: string | null;
-  watts: string | null;
+
+  amps: string[] | null;
+  volts: string[] | null;
+  isac: (boolean | null)[] | null;
+
+  watts: string[] | null;
+
   frequency: string | null;
   other_markings: string[];
   always_on: boolean;
@@ -119,6 +123,18 @@ function Segmented({
   );
 }
 
+const sanitizeNum = (s: string) => s.replace(/[^\d.]/g, "");
+
+function setArrayIndex<T>(
+  arr: T[] | null | undefined,
+  index: number,
+  value: T
+): T[] {
+  const safe = Array.isArray(arr) ? [...arr] : [];
+  safe[index] = value;
+  return safe;
+}
+
 export default function Page() {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
@@ -136,6 +152,22 @@ export default function Page() {
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+
+  const updateArrayField = <K extends keyof ExtractionResult>(
+    key: K,
+    index: number,
+    value: any
+  ) => {
+    setData(prev => {
+      const prevVal = prev?.[key] as any[] | null | undefined;
+      const nextArr = setArrayIndex(prevVal, index, value);
+      const newData = { ...(prev ?? {}), [key]: nextArr } as ExtractionResult;
+      sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(newData) }));
+      return newData;
+    });
+
+    console.log(data);
+  };
 
   useEffect(() => {
     if (loggedRef.current) return;
@@ -180,6 +212,7 @@ useEffect(() => {
       sessionStorage.setItem("extractionResult", JSON.stringify({output_text: JSON.stringify(newData)}))
       return newData
     })
+    console.log(data)
   }
 
   const handleSubmit = async () => {
@@ -189,6 +222,7 @@ useEffect(() => {
       const raw = sessionStorage.getItem('extractionResult')
       if (!raw) throw new Error('No extraction data found')
       const obj: ExtractionResult = JSON.parse(raw)
+      console.log(obj)
 
       const {
         data: { user },
@@ -198,10 +232,20 @@ useEffect(() => {
       const userId = user?.id
       if (!userId) throw new Error("User not logged in")
 
+      const dotIndex = file?.name.lastIndexOf('.');
+      const base = dotIndex?? 1 > 0 ? file?.name.slice(0, dotIndex) : file?.name;
+      const ext = dotIndex?? 1 > 0 ? file?.name.slice(dotIndex?? 0 + 1) : '';
+
+      const supabaseFilename = `${data?.brand ?? ''}_${data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `${ext}` : ''}`
+
+      const path = `${user.id}/${data?.brand ?? ''}_${data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `${ext}` : ''}`;
+      console.log(path)
+      console.log(supabaseFilename)
+
       let toUpload = file;
       if (toUpload) {
         toUpload = await shrinkImage(toUpload);
-        await handleUpload(toUpload, data ?? undefined);
+        await handleUpload(toUpload, supabaseFilename ?? undefined);
       }
 
       const res = await fetch('/api/db', {
@@ -209,7 +253,7 @@ useEffect(() => {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...obj, userId })
+        body: JSON.stringify({ ...obj, userId, supabaseFilename })
       })
 
       console.log(JSON.stringify(obj))
@@ -318,9 +362,65 @@ useEffect(() => {
   const cancelDiscard = () => setDiscardConfirmOpen(false);
   
 
+    const persist = (obj: ExtractionResult | null) => {
+      sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(obj) }));
+    };
+
+    const addPowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>) => {
+      setter(prev => {
+        const base: ExtractionResult = prev ?? {
+          brand: null,
+          category: "4",
+          subcategory: null,
+          model_number: null,
+          volts: [],
+          amps: [],
+          isac: [],
+          watts: [],
+          frequency: null,
+          other_markings: [],
+          always_on: false,
+          power_type: null,
+        };
+        const next: ExtractionResult = {
+          ...base,
+          volts: [...(base.volts ?? []), ""],
+          amps:  [...(base.amps  ?? []), ""],
+          isac:  [...(base.isac  ?? []), null],
+          watts: [...(base.watts ?? []), ""],
+        };
+        persist(next);
+        return next;
+      });
+    };
+
+    const removePowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>, idx: number) => {
+      setter(prev => {
+        if (!prev) return prev;
+        const next: ExtractionResult = {
+          ...prev,
+          volts: [...(prev.volts ?? [])],
+          amps:  [...(prev.amps  ?? [])],
+          isac:  [...(prev.isac  ?? [])],
+          watts: [...(prev.watts ?? [])],
+        };
+        [next.volts, next.amps, next.isac, next.watts].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
+        persist(next);
+        return next;
+      });
+    };
+
+
+    const rowCount = Math.max(
+      data?.volts?.length ?? 0,
+      data?.amps?.length ?? 0,
+      data?.isac?.length ?? 0,
+      data?.watts?.length ?? 0,
+    );
+  
   return (
     <div className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+      <header className="top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
         {/* header row */}
         <div
           className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2"
@@ -457,59 +557,112 @@ useEffect(() => {
             )}
             <Separator />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="voltage">Voltage</Label>
-                <div className="relative">
-                  <Input
-                    id="voltage"
-                    placeholder="e.g. 230"
-                    value={data?.volts?.replace(/[^\d.]/g, "") ?? ""}
-                    onChange={(e) => updateField("volts", e.target.value)}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    V
-                  </span>
-                </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Power Details</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => addPowerRow(setData)}
+                  className="h-8"
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  Add row
+                </Button>
               </div>
+              {(data?.volts && data.volts.length > 0) && (
+                <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground mt-4">
+                  <div className="col-span-4">Voltage (V)</div>
+                  <div className="col-span-4">Amps (A)</div>
+                  <div className="col-span-4">AC / DC</div>
+                  <div className="col-span-4">Watts (W)</div>
+                  <div className="col-span-1"></div>
+                </div>
+              )}
+              {rowCount > 0 ? (
+                Array.from({ length: rowCount }).map((_, i) => (
+                  <div key={i} className="grid grid-cols-18 gap-2">
+                    {/* Volts */}
+                    <div className="col-span-4 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={sanitizeNum(data?.volts?.[i] ?? "")}
+                        onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="wattage">Wattage</Label>
-                <div className="relative">
-                  <Input
-                    id="wattage"
-                    placeholder="e.g. 150"
-                    value={data?.watts?.replace(/[^\d.]/g, "") ?? ""}
-                    onChange={(e) => updateField("watts", e.target.value)}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    W
-                  </span>
-                </div>
-              </div>
+                    <div className="col-span-4 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={sanitizeNum(data?.amps?.[i] ?? "")}
+                        onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
+                    </div>
 
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="amps">Amps</Label>
-                <div className="relative">
-                  <Input
-                    id="amps"
-                    placeholder="e.g. 0.65"
-                    value={data?.amps?.replace(/[^\d.]/g, "") ?? ""}
-                    onChange={(e) => updateField("amps", e.target.value)}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                    A
-                  </span>
+                    <div className="col-span-4">
+                      <Select
+                        value={
+                          (data?.isac?.[i] === true && "AC") ||
+                          (data?.isac?.[i] === false && "DC") ||
+                          "unknown"
+                        }
+                        onValueChange={(val) =>
+                          updateArrayField(
+                            "isac",
+                            i,
+                            val === "unknown" ? null : val === "AC"
+                          )
+                        }
+                      >
+                        <SelectTrigger className="w-full text-xs h-8">
+                          <SelectValue placeholder="Unsure" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="AC">AC</SelectItem>
+                          <SelectItem value="DC">DC</SelectItem>
+                          <SelectItem value="unknown">?</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="col-span-4 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={sanitizeNum( data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
+                        onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
+                    </div>
+
+                    {/* Remove row */}
+                    <div className="col-span-2 flex items-center justify-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove row ${i + 1}`}
+                        onClick={() => removePowerRow(setData, i)}
+                        className="h-8 w-8"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-xs text-muted-foreground mt-4">
+                  No power rows yet. Click <span className="font-medium">Add row</span> to enter voltage/amp/AC-DC/watt values.
                 </div>
-              </div>
+              )}
             </div>
 
             <Separator/>
 
-            {/* Row: Always On (left) + Voltage Type (right) */}
-            <div className="col-span-1 sm:col-span-2">
+            {/* <div className="col-span-1 sm:col-span-2">
               <div className="flex items-start justify-between gap-4">
-                {/* Always On */}
                 <div className="inline-flex w-fit flex-col items-center gap-2">
                   <Label htmlFor="alwaysOn" className="text-center">Always On</Label>
                   <Segmented
@@ -522,7 +675,6 @@ useEffect(() => {
                   />
                 </div>
 
-                {/* Voltage Type */}
                 <div className="inline-flex w-fit flex-col items-center gap-2">
                   <Label htmlFor="voltageType" className="text-center">Voltage Type</Label>
                   <Segmented
@@ -538,7 +690,7 @@ useEffect(() => {
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
 
           </CardContent>
 
@@ -565,9 +717,9 @@ useEffect(() => {
             </Button>
 
             <Button 
-              className="flex-[1.2]"
-              onClick={handleSubmit}
-              disabled={loading || uploading}
+            className="flex-[1.2]"
+            onClick={handleSubmit}
+            disabled={loading || uploading || !data?.volts || data.volts.length === 0}
             >
               {loading || uploading ? 'Submitting...' : 'Submit'}
              </Button>
