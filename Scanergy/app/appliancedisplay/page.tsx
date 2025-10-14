@@ -221,7 +221,6 @@ export default function AppliancePortfolioPage() {
               {detailsRow("Watts", selected.watts)}
               {detailsRow("Amps", selected.amps)}
               {detailsRow("Always On", selected.always_on ? "Yes" : "No")}
-              {detailsRow("Power Type", selected.power_type)}
             </div>
           )}
 
