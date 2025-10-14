@@ -34,100 +34,6 @@ type ApplianceType = {
   created_at: string;
 };
 
-// Placeholder appliances this will change once we have user data
-const PLACEHOLDER_APPLIANCES: ApplianceType[] = [
-  {
-    id: "ph-1",
-    user_id: "",
-    brand: "Fisher & Paykel",
-    model_number: "RF372BRPX6",
-    category: "Refrigerator",
-    subcategory: "Top Mount",
-    power_type: "AC",
-    volts: "230",
-    watts: "130",
-    amps: "0.57",
-    always_on: true,
-    image_url: null,
-    created_at: "",
-  },
-  {
-    id: "ph-2",
-    user_id: "",
-    brand: "Panasonic",
-    model_number: "NN-ST64JW",
-    category: "Microwave",
-    subcategory: "Countertop",
-    power_type: "AC",
-    volts: "230",
-    watts: "1100",
-    amps: "4.78",
-    always_on: false,
-    image_url: null,
-    created_at: "",
-  },
-  {
-    id: "ph-3",
-    user_id: "",
-    brand: "LG",
-    model_number: "WV5-801W",
-    category: "Washing Machine",
-    subcategory: "Front Loader",
-    power_type: "AC",
-    volts: "230",
-    watts: "600",
-    amps: "2.61",
-    always_on: false,
-    image_url: null,
-    created_at: "",
-  },
-  {
-    id: "ph-4",
-    user_id: "",
-    brand: "Haier",
-    model_number: "HDV70A1",
-    category: "Clothes Dryer",
-    subcategory: "Vented",
-    power_type: "AC",
-    volts: "230",
-    watts: "1800",
-    amps: "7.83",
-    always_on: false,
-    image_url: null,
-    created_at: "",
-  },
-  {
-    id: "ph-5",
-    user_id: "",
-    brand: "Breville",
-    model_number: "BKE395",
-    category: "Kettle",
-    subcategory: "Electric",
-    power_type: "AC",
-    volts: "230",
-    watts: "2200",
-    amps: "9.57",
-    always_on: false,
-    image_url: null,
-    created_at: "",
-  },
-  {
-    id: "ph-6",
-    user_id: "",
-    brand: "Sony",
-    model_number: "KD-55X80L",
-    category: "Television",
-    subcategory: "LED",
-    power_type: "AC",
-    volts: "230",
-    watts: "95",
-    amps: "0.41",
-    always_on: false,
-    image_url: null,
-    created_at: "",
-  },
-];
-
 export default function AppliancePortfolioPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -138,10 +44,7 @@ export default function AppliancePortfolioPage() {
   const [selected, setSelected] = useState<ApplianceType | null>(null);
 
   // >>> added for counting placeholders as appliances <<<
-  const displayingPlaceholders = loading || appliances.length === 0;
-  const totalDisplayed = displayingPlaceholders
-    ? PLACEHOLDER_APPLIANCES.length
-    : appliances.length;
+  const totalDisplayed = appliances.length;
   // <<< end added >>>
 
   useEffect(() => {
@@ -154,14 +57,17 @@ export default function AppliancePortfolioPage() {
         router.push("/login");
         return;
       }
-
-      const { data, error } = await supabase
-        .from("Appliance")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) console.error("Error fetching Appliance data:", error);
+      //put post request here
+      const res = await fetch('/api/appliances', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }, 
+        body: JSON.stringify({ output_text: JSON.stringify(user.id) })
+      })
+      // make sure the request is sent back in the correct format and set the data
+      const data = await res.json();
+      console.log("Response from /api/appliances:", data);
       setAppliances(data || []);
       setLoading(false);
     };
@@ -276,7 +182,7 @@ export default function AppliancePortfolioPage() {
               Loading your appliances…
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
+              {appliances.map((p) => renderCard(p, true))}
             </div>
           </>
         ) : appliances.length === 0 ? (
@@ -289,7 +195,7 @@ export default function AppliancePortfolioPage() {
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {PLACEHOLDER_APPLIANCES.map((p) => renderCard(p, true))}
+              {appliances.map((p) => renderCard(p, true))}
             </div>
             <div className="text-center py-4 text-muted-foreground text-sm">
               Showing your appliances.
