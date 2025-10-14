@@ -405,16 +405,6 @@ function CapturePageInner() {
     fetchUser();
   }, []);
 
-  //ask about this because image is already fully shown in box 
-
-  const [fullPreviewOpen, setFullPreviewOpen] = useState(false);
-
-  useEffect(() => {
-    if (!fullPreviewOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFullPreviewOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullPreviewOpen]);
 
   const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
 
@@ -430,44 +420,6 @@ function CapturePageInner() {
 
   const cancelRemove = () => setRemoveConfirmOpen(false);
 
-function useZoomPan(initialScale = 1, min = 1, max = 8) {
-  const [scale, setScale] = useState(initialScale);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const last = useRef<{ x: number; y: number } | null>(null);
-
-  const clamp = (v: number) => Math.min(max, Math.max(min, v));
-
-  const onWheel: React.WheelEventHandler<HTMLDivElement> = (e) => {
-    e.preventDefault();
-    const delta = -e.deltaY;
-    const factor = delta > 0 ? 1.1 : 0.9;
-    setScale((s) => clamp(s * factor));
-  };
-
-  const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    last.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    if (!last.current) return;
-    const dx = e.clientX - last.current.x;
-    const dy = e.clientY - last.current.y;
-    last.current = { x: e.clientX, y: e.clientY };
-    setOffset((o) => ({ x: o.x + dx, y: o.y + dy }));
-  };
-
-  const onPointerUp: React.PointerEventHandler<HTMLDivElement> = () => {
-    last.current = null;
-  };
-
-  const reset = () => {
-    setScale(initialScale);
-    setOffset({ x: 0, y: 0 });
-  };
-
-  return { scale, offset, setScale, setOffset, onWheel, onPointerDown, onPointerMove, onPointerUp, reset };
-}
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
@@ -559,8 +511,7 @@ function useZoomPan(initialScale = 1, min = 1, max = 8) {
                 <img
                   src={previewURL}
                   alt="preview"
-                  className="block max-w-full h-auto mx-auto cursor-zoom-in"
-                  //onClick={() => setFullPreviewOpen(true)}
+                  className="block max-w-full h-auto mx-auto"
                   />
 
               ) : (
