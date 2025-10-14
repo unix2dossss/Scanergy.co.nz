@@ -105,7 +105,7 @@ export default async function AccountPage({
                     </ol>
                 </div>
                 <div className="text-xs text-muted-foreground pt-2">
-                    <span className="font-medium">Note:</span> If you don't see the install option, make sure you're using the latest version of your browser.
+                    <span className="font-medium">Note:</span> If you don`&apos;`t see the install option, make sure you`&apos;`re using the latest version of your browser.
                 </div>
             </CardContent>
         </Card>
