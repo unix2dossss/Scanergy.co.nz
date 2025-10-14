@@ -286,7 +286,7 @@ useEffect(() => {
     }
   }, []);
 
-   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+  const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
   
     React.useEffect(() => {
       async function fetchUser() {
@@ -302,6 +302,20 @@ useEffect(() => {
       }
       fetchUser();
     }, []);
+
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+
+  const requestDiscard = () => {
+    if (!previewURL) return; // optional: only ask if there’s actually an image
+    setDiscardConfirmOpen(true);
+  };
+
+  const confirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    discardExtraction();
+  };
+
+  const cancelDiscard = () => setDiscardConfirmOpen(false);
   
 
   return (
@@ -542,10 +556,14 @@ useEffect(() => {
         )}
 
       </main>
+
       <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-md mx-auto w-full px-4 py-3">
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="flex-1" onClick={discardExtraction}>Discard</Button>
+            <Button variant="outline" className="flex-1" onClick={requestDiscard}>
+              Discard
+            </Button>
+
             <Button 
             className="flex-[1.2]"
             onClick={handleSubmit}
@@ -556,6 +574,44 @@ useEffect(() => {
           </div>
         </div>
       </footer>
+
+      {discardConfirmOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm discard"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3"
+          onClick={cancelDiscard} // backdrop click cancels
+        >
+          <div
+            className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
+            onClick={(e) => e.stopPropagation()} // keep clicks inside card
+          >
+            {/* header (no top-right close) */}
+            <div className="px-4 py-3 border-b">
+              <div className="text-sm font-medium">Discard this extraction?</div>
+            </div>
+
+            {/* body */}
+            <div className="px-4 py-3 text-sm text-muted-foreground">
+              This will clear the current image and extracted fields and return you to the Capture page.
+            </div>
+
+            {/* actions */}
+            <div className="px-4 py-3 flex items-center justify-end gap-2 border-t">
+              <Button variant="secondary" onClick={cancelDiscard}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={confirmDiscard} autoFocus>
+                Discard
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+    
     </div>
   );
 }
