@@ -5,7 +5,7 @@
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import React, { useState, useRef, useEffect, } from 'react';
-import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, Plus, Trash2  } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, TriangleAlert, Plus, Trash2} from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -330,7 +330,7 @@ useEffect(() => {
     }
   }, []);
 
-   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
+  const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
   
     React.useEffect(() => {
       async function fetchUser() {
@@ -346,6 +346,21 @@ useEffect(() => {
       }
       fetchUser();
     }, []);
+
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+
+  const requestDiscard = () => {
+    if (!previewURL) return; // optional: only ask if there’s actually an image
+    setDiscardConfirmOpen(true);
+  };
+
+  const confirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    discardExtraction();
+  };
+
+  const cancelDiscard = () => setDiscardConfirmOpen(false);
+  
 
     const persist = (obj: ExtractionResult | null) => {
       sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(obj) }));
@@ -693,10 +708,14 @@ useEffect(() => {
         )}
 
       </main>
+
       <footer className="fixed bottom-0 left-0 right-0 z-30 border-t bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="max-w-md mx-auto w-full px-4 py-3">
           <div className="flex items-center gap-2">
-            <Button variant="outline" className="flex-1" onClick={discardExtraction}>Discard</Button>
+            <Button variant="outline" className="flex-1" onClick={requestDiscard}>
+              Discard
+            </Button>
+
             <Button 
             className="flex-[1.2]"
             onClick={handleSubmit}
@@ -707,6 +726,46 @@ useEffect(() => {
           </div>
         </div>
       </footer>
+
+      {discardConfirmOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm discard"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3"
+          onClick={cancelDiscard} // backdrop click cancels
+        >
+          <div
+            className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
+            onClick={(e) => e.stopPropagation()} // keep clicks inside card
+          >
+            {/* header (no top-right close) */}
+            <div className="px-4 py-3 ">
+              <div className="grid place-items-center">
+                <TriangleAlert className="h-10 w-10 text-red-500" />
+              </div>       
+            </div>
+
+            {/* body */}
+            <div className="px-4 text-sm text-muted-foreground text-center">
+              Discard and return to Capture?<br/> The image and extracted fields will be cleared.
+            </div>
+
+            {/* actions */}
+            <div className="px-4 py-3 flex items-center justify-center gap-2">
+              <Button variant="secondary" onClick={cancelDiscard}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={confirmDiscard} autoFocus>
+                Discard
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+    
     </div>
   );
 }

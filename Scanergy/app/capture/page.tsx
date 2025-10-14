@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import NextImage from "next/image";
-import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff } from "lucide-react";
+import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff, TriangleAlert} from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -405,7 +405,21 @@ function CapturePageInner() {
     fetchUser();
   }, []);
 
- 
+
+  const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
+
+  const requestRemove = () => {
+    if (!previewURL) return;
+    setRemoveConfirmOpen(true);
+  };
+
+  const confirmRemove = () => {
+    setRemoveConfirmOpen(false);
+    onRemove(); // calls your existing handlePick(null)
+  };
+
+  const cancelRemove = () => setRemoveConfirmOpen(false);
+
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
@@ -498,7 +512,8 @@ function CapturePageInner() {
                   src={previewURL}
                   alt="preview"
                   className="block max-w-full h-auto mx-auto"
-                />
+                  />
+
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center text-center px-6 py-10">
                   <div className="text-sm text-muted-foreground">
@@ -516,7 +531,7 @@ function CapturePageInner() {
                 variant="secondary"
                 size="sm"
                 aria-label="Remove"
-                onClick={onRemove}
+                onClick={requestRemove}
                 disabled={!previewURL}
               >
                 <X className="h-4 w-4 mr-1" />
@@ -654,6 +669,45 @@ function CapturePageInner() {
           </div>
         </div>
       )}
-    </main>
+
+    {removeConfirmOpen && (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Confirm remove image"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3"
+        onClick={cancelRemove}
+      >
+        <div
+          className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* header (no close button) */}
+          <div className="px-4 py-3 ">
+            <div className="grid place-items-center">
+              <TriangleAlert className="h-10 w-10 text-red-500" />
+            </div>
+            
+          </div>
+
+          {/* body */}
+          <div className="px-4 text-sm text-muted-foreground text-center">
+            Are you sure you want to remove this image?
+          </div>
+
+          {/* actions */}
+          <div className="px-4 py-3 flex items-center justify-center gap-2">
+            <Button variant="secondary" onClick={cancelRemove}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmRemove} autoFocus>
+              Remove
+            </Button>
+          </div>
+        </div>
+      </div>
+    )}
+
+  </main>
   );
 }
