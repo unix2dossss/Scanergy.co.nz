@@ -85,19 +85,14 @@ export default function AppliancePortfolioPage() {
 
     if (Array.isArray(value)) {
       // Map each element in the array: replace empty/undefined/null with "—"
-      displayValue = value
-        .map(v => (v === null || v === undefined || v === "" ? "—" : String(v)))
-        .join(", ");
+      displayValue = value.map(v => (v === null || v === undefined || v === "" ? "—" : String(v))).join(", ");
     } else if (typeof value === "boolean") {
-      // Show true/false as Yes/No
       displayValue = value ? "Yes" : "No";
     } else if (value === null || value === undefined || value === "") {
-      // Empty single value
       displayValue = "—";
     } else {
       displayValue = String(value);
     }
-
     return (
       <div className="flex items-center justify-between py-1">
         <span className="text-xs text-muted-foreground">{label}</span>
