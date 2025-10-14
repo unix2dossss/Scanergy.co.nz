@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import NextImage from "next/image";
-import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff } from "lucide-react";
+import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff, TriangleAlert} from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -469,172 +469,6 @@ function useZoomPan(initialScale = 1, min = 1, max = 8) {
   return { scale, offset, setScale, setOffset, onWheel, onPointerDown, onPointerMove, onPointerUp, reset };
 }
 
-function FullscreenZoomViewer({
-  src,
-  onClose,
-}: {
-  src: string;
-  onClose: () => void;
-}) {
-  const [scale, setScale] = React.useState(1);
-  const min = 1;
-  const max = 8;
-
-  // transform origin (in CSS px relative to the image element)
-  const [origin, setOrigin] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const imgRef = React.useRef<HTMLImageElement | null>(null);
-
-  const clamp = (v: number) => Math.min(max, Math.max(min, v));
-
-  // helper: set origin to a client point (page coords) projected into the image box
-  const setOriginFromClientPoint = (clientX: number, clientY: number) => {
-    const img = imgRef.current;
-    if (!img) return;
-    const rect = img.getBoundingClientRect();
-
-    // If the pointer is outside the image letterbox, clamp to the edge
-    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
-    const y = Math.max(0, Math.min(clientY - rect.top, rect.height));
-
-    setOrigin({ x, y });
-  };
-
-  // Wheel zoom (desktop): zoom around cursor
-  const onWheel: React.WheelEventHandler<HTMLDivElement> = (e) => {
-    e.preventDefault();
-    setOriginFromClientPoint(e.clientX, e.clientY);
-    const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    setScale((s) => clamp(s * factor));
-  };
-
-  // Double-click / double-tap: toggle zoom around click point
-  const onDoubleClick: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    setOriginFromClientPoint(e.clientX, e.clientY);
-    setScale((s) => (s === 1 ? 2 : 1));
-  };
-
-  // Pinch zoom (two pointers): zoom around midpoint, no pan
-  const pointers = React.useRef<Map<number, { x: number; y: number }>>(new Map());
-  const startDist = React.useRef<number | null>(null);
-  const startScale = React.useRef<number>(1);
-
-  const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-    Math.hypot(a.x - b.x, a.y - b.y);
-
-  const midpoint = (a: { x: number; y: number }, b: { x: number; y: number }) => ({
-    x: (a.x + b.x) / 2,
-    y: (a.y + b.y) / 2,
-  });
-
-  const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.current.size === 2) {
-      const [p1, p2] = Array.from(pointers.current.values());
-      startDist.current = distance(p1, p2);
-      startScale.current = scale;
-
-      // set origin to pinch midpoint (relative to image)
-      const m = midpoint(p1, p2);
-      setOriginFromClientPoint(m.x, m.y);
-    }
-  };
-
-  const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    if (!pointers.current.has(e.pointerId)) return;
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (pointers.current.size === 2 && startDist.current) {
-      const [p1, p2] = Array.from(pointers.current.values());
-      const d = distance(p1, p2);
-      const factor = d / startDist.current;
-      setScale(clamp(startScale.current * factor));
-
-      // keep origin tracking the current pinch midpoint
-      const m = midpoint(p1, p2);
-      setOriginFromClientPoint(m.x, m.y);
-    }
-  };
-
-  const onPointerUp: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    pointers.current.delete(e.pointerId);
-    if (pointers.current.size < 2) {
-      startDist.current = null;
-    }
-  };
-
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "0") setScale(1);
-      if (e.key === "+") setScale((s) => clamp(s * 1.12));
-      if (e.key === "-") setScale((s) => clamp(s * 0.9));
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Image preview"
-      className="fixed inset-0 z-50 bg-black/80"
-      onClick={onClose}
-    >
-      <button
-        className="absolute top-4 right-4 z-[60] rounded-full bg-background/80 border px-3 py-1 text-sm pointer-events-auto"
-        aria-label="Close preview"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
-      >
-        Close
-      </button>
-
-      <div
-        className="absolute inset-0 grid place-items-center"
-        onClick={(e) => e.stopPropagation()}
-        onWheel={onWheel}
-        onDoubleClick={onDoubleClick}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        style={{ touchAction: "none" }} // prevents browser's native panning/zooming
-      >
-        <img
-          ref={imgRef}
-          src={src}
-          alt="Full-size preview"
-          className="max-w-none select-none"
-          style={{
-            // key: zoom around the user-defined origin (no translate/pan)
-            transform: `scale(${scale})`,
-            transformOrigin: `${origin.x}px ${origin.y}px`,
-            height: "90vh",
-            objectFit: "contain",
-            willChange: "transform",
-          }}
-          draggable={false}
-        />
-      </div>
-    </div>
-  );
-}
-
-
-
-
-
- 
-
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
@@ -726,7 +560,7 @@ function FullscreenZoomViewer({
                   src={previewURL}
                   alt="preview"
                   className="block max-w-full h-auto mx-auto cursor-zoom-in"
-                  onClick={() => setFullPreviewOpen(true)}
+                  //onClick={() => setFullPreviewOpen(true)}
                   />
 
               ) : (
@@ -898,17 +732,20 @@ function FullscreenZoomViewer({
           onClick={(e) => e.stopPropagation()}
         >
           {/* header (no close button) */}
-          <div className="px-4 py-3 border-b">
-            <div className="text-sm font-medium">Remove image?</div>
+          <div className="px-4 py-3 ">
+            <div className="grid place-items-center">
+              <TriangleAlert className="h-8 w-8 text-red-500" />
+            </div>
+            
           </div>
 
           {/* body */}
-          <div className="px-4 py-3 text-sm text-muted-foreground">
+          <div className="px-4 py-3 text-sm text-muted-foreground text-center">
             Are you sure you want to remove this image?
           </div>
 
           {/* actions */}
-          <div className="px-4 py-3 flex items-center justify-end gap-2 border-t">
+          <div className="px-4 py-3 flex items-center justify-center gap-2">
             <Button variant="secondary" onClick={cancelRemove}>
               Cancel
             </Button>
@@ -920,10 +757,6 @@ function FullscreenZoomViewer({
       </div>
     )}
 
-    
-    {fullPreviewOpen && previewURL && (
-      <FullscreenZoomViewer src={previewURL} onClose={() => setFullPreviewOpen(false)} />
-    )}
   </main>
   );
 }
