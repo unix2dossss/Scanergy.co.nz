@@ -409,7 +409,7 @@ function CapturePageInner() {
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
+      <header className="top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
         {/* header row */}
         <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
