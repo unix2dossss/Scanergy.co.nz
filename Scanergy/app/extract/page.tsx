@@ -427,7 +427,7 @@ useEffect(() => {
           data-menu-boundary
         >
           <Link
-            href="/capture"
+            href="/capture?from=extract"
             aria-label="Back to Capture"
             className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
           >
@@ -475,16 +475,13 @@ useEffect(() => {
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
-                <strong>
                   Make sure text is clear before confirming.
-                </strong>
               </span>
-              <Link
-                href="/capture"
-                aria-label="Back to Capture"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
-              >
-                <ArrowLeft className="h-4 w-4" />
+              <Link href="/capture?from=extract" passHref>
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  <Pencil className="h-4 w-4" />
+                  Replace
+                </Button>
               </Link>
 
             </div>
