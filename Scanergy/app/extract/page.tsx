@@ -551,7 +551,7 @@ useEffect(() => {
                   <div className="col-span-4">Voltage (V)</div>
                   <div className="col-span-4">Amps (A)</div>
                   <div className="col-span-4">AC / DC</div>
-                  <div className="col-span-4">Wattage (W)</div>
+                  <div className="col-span-4">Watts (W)</div>
                   <div className="col-span-1"></div>
                 </div>
               )}
@@ -606,7 +606,7 @@ useEffect(() => {
                     <div className="col-span-4 relative">
                       <Input
                         inputMode="decimal"
-                        value={sanitizeNum(data?.watts?.[i] ?? "")}
+                        value={sanitizeNum( data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
                         onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
@@ -690,7 +690,7 @@ useEffect(() => {
             <Button 
             className="flex-[1.2]"
             onClick={handleSubmit}
-            disabled={loading || uploading}
+            disabled={loading || uploading || !data?.volts || data.volts.length === 0}
             >
               {loading || uploading ? 'Submitting...' : 'Submit'}
              </Button>
