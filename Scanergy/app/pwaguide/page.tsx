@@ -75,7 +75,7 @@ export default async function AccountPage({
       <div className="mx-auto w-full max-w-md px-4 pt-4 pb-8">
         <Card>
             <CardHeader>
-                <CardTitle>Install Scanergy as a PWA</CardTitle>
+                <CardTitle>Install Scanergy as an App</CardTitle>
                 <CardDescription>
                     Follow the steps below to add Scanergy to your home screen for quick access.
                 </CardDescription>
