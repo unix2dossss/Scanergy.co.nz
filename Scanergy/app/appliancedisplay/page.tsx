@@ -86,7 +86,7 @@ export default function AppliancePortfolioPage() {
   const renderCard = (a: ApplianceType, isPlaceholder = false) => (
     <button key={a.id} type="button" onClick={() => handleCardClick(a)} className="text-left">
       <Card className="rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition">
-        <div className="relative aspect-[4/3] w-full bg-muted grid place-items-center overflow-hidden">
+        <div className="relative aspect-[4/3] w-full bg-background grid place-items-center overflow-hidden">
           {a.image_url ? (
             <img src={a.image_url} alt={a.brand || "Appliance image"} className="object-contain w-full h-full" />
           ) : (
