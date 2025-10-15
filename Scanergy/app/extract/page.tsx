@@ -140,7 +140,7 @@ export default function Page() {
   const [data, setData] = useState<ExtractionResult | null>(null);
   const [category, setCategory] = useState("4");
   const [subcategory, setSubCategory] = useState<string | null>(null);
-  const loggedRef = useRef(false);
+  const hasLoadedExtractionResult = useRef(false);
 
   const { handleUpload, uploading, url, setUrl } = useUploadToSupabase();
   const previewURL = useCaptureStore((s) => s.previewURL);
@@ -170,8 +170,8 @@ export default function Page() {
   };
 
   useEffect(() => {
-    if (loggedRef.current) return;
-    loggedRef.current = true;
+    if (hasLoadedExtractionResult.current) return;
+    hasLoadedExtractionResult.current = true;
 
     const raw = sessionStorage.getItem("extractionResult");
     if (raw) {
@@ -279,7 +279,7 @@ useEffect(() => {
   
       useCaptureStore.setState({ previewURL: null, file: null });
   
-      if (loggedRef) loggedRef.current = false;
+      if (hasLoadedExtractionResult) hasLoadedExtractionResult.current = false;
 
       sessionStorage.setItem('submissionStatus', 'Successfully submitted data')
 
@@ -288,7 +288,7 @@ useEffect(() => {
 
     } catch (err) {
       console.error(err)
-      sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
+      sessionStorage.setItem('errorMessage', 'Voltages are required. Please check and try again.')
       const msg = sessionStorage.getItem('errorMessage');
       setMessage(null);
       setErrorMessage(msg);
@@ -306,7 +306,7 @@ useEffect(() => {
 
     useCaptureStore.setState({ previewURL: null, file: null });
 
-    if (loggedRef) loggedRef.current = false;
+    if (hasLoadedExtractionResult) hasLoadedExtractionResult.current = false;
 
     window.location.href = "/capture";
 
