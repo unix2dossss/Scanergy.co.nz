@@ -213,33 +213,52 @@ export default function AppliancePortfolioPage() {
 
       {/* Details modal */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="mx-auto w-[92vw] max-w-[26rem] sm:max-w-md rounded-2xl p-4">
-          <DialogHeader>
-            <DialogTitle>
-              {selected ? `${selected.brand || "Unknown"} • ${selected.model_number || ""}` : "Appliance"}
+        <DialogContent className="mx-auto w-[92vw] max-w-[26rem] sm:max-w-md rounded-2xl p-0 max-h-[95vh] flex flex-col">
+          {/* Fixed top part: image */}
+          <div className="w-full relative overflow-hidden rounded-t-2xl" style={{ paddingTop: "75%" }}>
+            {selected?.image_url ? (
+              <img
+                src={selected.image_url}
+                alt={selected.brand || "Appliance image"}
+                className="absolute top-5 left-0 w-full h-full object-contain"
+              />
+            ) : (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted text-muted-foreground text-xs">
+                <ImageIcon className="h-6 w-6 mb-1 opacity-80" />
+                <span>Preview</span>
+              </div>
+            )}
+          </div>
+
+          <div className="px-4 py-2 border-b border-t">
+            <DialogTitle asChild>
+              <h2 className="text-center font-semibold">
+                {selected ? `${selected.brand || "Unknown"} • ${selected.model_number || ""}` : "Appliance"}
+              </h2>
             </DialogTitle>
-          </DialogHeader>
+          </div>
 
-          <Separator />
+          {/* Only the content below is scrollable */}
+          <div className="overflow-y-auto flex-1 px-4 py-2 space-y-1">
+            {selected && (
+              <>
+                {detailsRow("Brand", selected.brand)}
+                {detailsRow("Model Number", selected.model_number)}
+                {detailsRow("Category", selected.category)}
+                {detailsRow("Subcategory", selected.subcategory)}
+                {detailsRow("Power Type", selected.power_type)}
+                {detailsRow("Volts", selected.volts)}
+                {detailsRow("Watts", selected.watts)}
+                {detailsRow("Amps", selected.amps)}
+                {detailsRow("Always On", selected.always_on)}
+              </>
+            )}
 
-          {selected && (
-            <div className="space-y-1">
-              {detailsRow("Brand", selected.brand)}
-              {detailsRow("Model Number", selected.model_number)}
-              {detailsRow("Category", selected.category)}
-              {detailsRow("Subcategory", selected.subcategory)}
-              {detailsRow("Power Type", selected.power_type)}
-              {detailsRow("Volts", selected.volts)}
-              {detailsRow("Watts", selected.watts)}
-              {detailsRow("Amps", selected.amps)}
-              {detailsRow("Always On", selected.always_on)}
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
+                Close
+              </Button>
             </div>
-          )}
-
-          <div className="mt-4 flex items-center justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
-              Close
-            </Button>
           </div>
         </DialogContent>
       </Dialog>
