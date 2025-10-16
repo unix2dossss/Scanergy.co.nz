@@ -5,7 +5,7 @@
 import { useCaptureStore } from "@/lib/capture-store";
 import useUploadToSupabase from "@/components/uploadtosupabase";
 import React, { useState, useRef, useEffect, } from 'react';
-import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, TriangleAlert, Plus, Trash2} from 'lucide-react';
+import { ArrowLeft, ChevronRight, Image as ImageIcon, LogIn, Pencil, TriangleAlert, Plus, Trash2 } from 'lucide-react';
 import Link from "next/link"
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,7 +42,8 @@ type ExtractionResult = {
 
   frequency: string | null;
   other_markings: string[];
-  always_on: boolean;
+  /*always_on: boolean;*/
+  hours_per_day: number | null;
   power_type: "AC" | "DC" | null;
 };
 
@@ -196,7 +197,7 @@ export default function Page() {
     }
   }, []);
 
-useEffect(() => {
+  useEffect(() => {
 
     const cat = data?.category ?? "4"
     setCategory(cat.trim());
@@ -208,8 +209,8 @@ useEffect(() => {
 
   const updateField = (key: keyof ExtractionResult, value: any) => {
     setData((prev) => {
-      const newData = {...prev, [key]: value} as ExtractionResult
-      sessionStorage.setItem("extractionResult", JSON.stringify({output_text: JSON.stringify(newData)}))
+      const newData = { ...prev, [key]: value } as ExtractionResult
+      sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(newData) }))
       return newData
     })
     console.log(data)
@@ -233,8 +234,8 @@ useEffect(() => {
       if (!userId) throw new Error("User not logged in")
 
       const dotIndex = file?.name.lastIndexOf('.');
-      const base = dotIndex?? 1 > 0 ? file?.name.slice(0, dotIndex) : file?.name;
-      const ext = dotIndex?? 1 > 0 ? file?.name.slice(dotIndex?? 0 + 1) : '';
+      const base = dotIndex ?? 1 > 0 ? file?.name.slice(0, dotIndex) : file?.name;
+      const ext = dotIndex ?? 1 > 0 ? file?.name.slice(dotIndex ?? 0 + 1) : '';
 
       const supabaseFilename = `${data?.brand ?? ''}_${data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `${ext}` : ''}`
 
@@ -276,9 +277,9 @@ useEffect(() => {
       setData(null);
       setCategory("4");
       setSubCategory(null);
-  
+
       useCaptureStore.setState({ previewURL: null, file: null });
-  
+
       if (hasLoadedExtractionResult) hasLoadedExtractionResult.current = false;
 
       sessionStorage.setItem('submissionStatus', 'Successfully submitted data')
@@ -321,7 +322,7 @@ useEffect(() => {
     };
     checkAuth();
   }, [supabase, router]);
-  
+
   useEffect(() => {
     const msg = sessionStorage.getItem('successMessage');
     if (msg) {
@@ -331,21 +332,21 @@ useEffect(() => {
   }, []);
 
   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
-  
-    React.useEffect(() => {
-      async function fetchUser() {
-        const { data, error } = await supabase.auth.getUser();
-        if (data?.user) {
-          const initialEmail = data.user.email ?? null;
-          const initialFullName =
-            (data.user.user_metadata?.fullname as string) ||
-            (data.user.user_metadata?.full_name as string) ||
-            null;
-          setUserInfo({ initialEmail, initialFullName });
-        }
+
+  React.useEffect(() => {
+    async function fetchUser() {
+      const { data, error } = await supabase.auth.getUser();
+      if (data?.user) {
+        const initialEmail = data.user.email ?? null;
+        const initialFullName =
+          (data.user.user_metadata?.fullname as string) ||
+          (data.user.user_metadata?.full_name as string) ||
+          null;
+        setUserInfo({ initialEmail, initialFullName });
       }
-      fetchUser();
-    }, []);
+    }
+    fetchUser();
+  }, []);
 
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
 
@@ -360,64 +361,64 @@ useEffect(() => {
   };
 
   const cancelDiscard = () => setDiscardConfirmOpen(false);
-  
-
-    const persist = (obj: ExtractionResult | null) => {
-      sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(obj) }));
-    };
-
-    const addPowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>) => {
-      setter(prev => {
-        const base: ExtractionResult = prev ?? {
-          brand: null,
-          category: "4",
-          subcategory: null,
-          model_number: null,
-          volts: [],
-          amps: [],
-          isac: [],
-          watts: [],
-          frequency: null,
-          other_markings: [],
-          always_on: false,
-          power_type: null,
-        };
-        const next: ExtractionResult = {
-          ...base,
-          volts: [...(base.volts ?? []), ""],
-          amps:  [...(base.amps  ?? []), ""],
-          isac:  [...(base.isac  ?? []), null],
-          watts: [...(base.watts ?? []), ""],
-        };
-        persist(next);
-        return next;
-      });
-    };
-
-    const removePowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>, idx: number) => {
-      setter(prev => {
-        if (!prev) return prev;
-        const next: ExtractionResult = {
-          ...prev,
-          volts: [...(prev.volts ?? [])],
-          amps:  [...(prev.amps  ?? [])],
-          isac:  [...(prev.isac  ?? [])],
-          watts: [...(prev.watts ?? [])],
-        };
-        [next.volts, next.amps, next.isac, next.watts].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
-        persist(next);
-        return next;
-      });
-    };
 
 
-    const rowCount = Math.max(
-      data?.volts?.length ?? 0,
-      data?.amps?.length ?? 0,
-      data?.isac?.length ?? 0,
-      data?.watts?.length ?? 0,
-    );
-  
+  const persist = (obj: ExtractionResult | null) => {
+    sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(obj) }));
+  };
+
+  const addPowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>) => {
+    setter(prev => {
+      const base: ExtractionResult = prev ?? {
+        brand: null,
+        category: "4",
+        subcategory: null,
+        model_number: null,
+        volts: [],
+        amps: [],
+        isac: [],
+        watts: [],
+        frequency: null,
+        other_markings: [],
+        /*always_on: false,*/
+        hours_per_day: null,
+        power_type: null,
+      };
+      const next: ExtractionResult = {
+        ...base,
+        volts: [...(base.volts ?? []), ""],
+        amps: [...(base.amps ?? []), ""],
+        isac: [...(base.isac ?? []), null],
+        watts: [...(base.watts ?? []), ""],
+      };
+      persist(next);
+      return next;
+    });
+  };
+
+  const removePowerRow = (setter: React.Dispatch<React.SetStateAction<ExtractionResult | null>>, idx: number) => {
+    setter(prev => {
+      if (!prev) return prev;
+      const next: ExtractionResult = {
+        ...prev,
+        volts: [...(prev.volts ?? [])],
+        amps: [...(prev.amps ?? [])],
+        isac: [...(prev.isac ?? [])],
+        watts: [...(prev.watts ?? [])],
+      };
+      [next.volts, next.amps, next.isac, next.watts].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
+      persist(next);
+      return next;
+    });
+  };
+
+  const rowCount = Math.max(
+    data?.volts?.length ?? 0,
+    data?.amps?.length ?? 0,
+    data?.isac?.length ?? 0,
+    data?.watts?.length ?? 0,
+  );
+
   return (
     <div className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
@@ -437,7 +438,7 @@ useEffect(() => {
           <h1 className="text-lg font-semibold tracking-tight">Extract</h1>
 
           <div className="ml-auto">
-             <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
+            <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
           </div>
         </div>
 
@@ -450,7 +451,7 @@ useEffect(() => {
       </header>
 
       <main className="max-w-md mx-auto w-full px-4 pb-20 pt-4 space-y-4">
-        
+
         {message && (
           <div className="items-center mx-auto max-w-md w-full rounded-md bg-green-500/10 border border-green-500/50 text-green-600 px-4 py-2 text-sm text-center">
             <p className="text-green-500 text-sm">{message}</p>
@@ -475,7 +476,7 @@ useEffect(() => {
             </div>
             <div className="mt-3 flex items-center justify-between">
               <span className="text-xs text-muted-foreground">
-                  Make sure text is clear before confirming.
+                Make sure text is clear before confirming.
               </span>
               <Link href="/capture?from=extract" passHref>
                 <Button variant="outline" size="sm" className="gap-1.5">
@@ -495,7 +496,7 @@ useEffect(() => {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="brand">Brand</Label>
-              <Input id="brand" placeholder="e.g. Samsung" value={data?.brand ?? ""} onChange={(e) => 
+              <Input id="brand" placeholder="e.g. Samsung" value={data?.brand ?? ""} onChange={(e) =>
                 updateField("brand", e.target.value)
               } />
             </div>
@@ -537,10 +538,10 @@ useEffect(() => {
                 <Select
                   value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
                   onValueChange={(val) => {
-                    setSubCategory(val); 
+                    setSubCategory(val);
                     updateField("subcategory", val);
                   }}
-                  >
+                >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select subcategory" />
                   </SelectTrigger>
@@ -628,7 +629,7 @@ useEffect(() => {
                     <div className="col-span-4 relative">
                       <Input
                         inputMode="decimal"
-                        value={sanitizeNum( data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
+                        value={sanitizeNum(data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
                         onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
@@ -656,7 +657,7 @@ useEffect(() => {
               )}
             </div>
 
-            <Separator/>
+            <Separator />
 
             {/* <div className="col-span-1 sm:col-span-2">
               <div className="flex items-start justify-between gap-4">
@@ -689,14 +690,110 @@ useEffect(() => {
               </div>
             </div> */}
 
-          </CardContent>
+            {/* Power Settings */}
+            <div
+              className="mt-3 flex flex-col gap-4"
+              style={
+                {
+                  ['--pill-h' as any]: '38px',
+                  ['--pill-pad' as any]: '4px',
+                  ['--pill-inner-h' as any]: '30px',
+                } as React.CSSProperties
+              }
+            >
+              {/* Hours per day */}
 
-          <CardFooter className="pt-0">
-            <div className="text-xs text-muted-foreground">
-              Review the fields above. You can edit anything before submitting.
+              <div className="grid grid-cols-1 gap-6 items-start w-full">
+                <div className="flex flex-col items-center w-full">
+                  <Label className="text-sm font-medium text-foreground mb-2 text-center">
+                    Hours used per day
+                  </Label>
+
+                  <div className="inline-flex items-center rounded-full border bg-background shadow-sm !h-[var(--pill-h)] !p-[var(--pill-pad)]">
+                    {/* − */}
+                    <button
+                      type="button"
+                      className="px-3 rounded-full text-sm !h-[var(--pill-inner-h)] leading-none hover:bg-accent/50"
+                      onClick={() => {
+                        const cur = Number(data?.hours_per_day ?? 1);
+                        const next = Math.max(1, cur - 1);
+                        updateField('hours_per_day', next);
+                      }}
+                      aria-label="Decrease hours"
+                    >
+                      −
+                    </button>
+
+                    {/* Input */}
+                    <Input
+                      id="hoursPerDay"
+                      type="number"
+                      min={1}
+                      max={24}
+                      step={1}
+                      className="mx-1 w-12 border-0 bg-transparent text-center text-sm font-medium focus-visible:ring-0 leading-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none !h-[var(--pill-inner-h)]"
+                      value={data?.hours_per_day === null ? '' : String(data?.hours_per_day ?? '')}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          updateField('hours_per_day', null); // allow blank while typing
+                        } else {
+                          const num = Number(raw);
+                          if (!Number.isNaN(num)) {
+                            const val = Math.max(1, Math.min(24, num));
+                            updateField('hours_per_day', val);
+                          }
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '' || raw === null) {
+                          updateField('hours_per_day', 1); // reset to 1 on blur if empty
+                        }
+                      }}
+                    />
+
+                    <span className="text-xs text-muted-foreground select-none mx-1 !h-[var(--pill-inner-h)] flex items-center">
+                      hrs
+                    </span>
+
+                    {/* + */}
+                    <button
+                      type="button"
+                      className="px-3 rounded-full text-sm !h-[var(--pill-inner-h)] leading-none hover:bg-accent/50"
+                      onClick={() => {
+                        const cur = Number(data?.hours_per_day ?? 1);
+                        const next = Math.min(24, cur + 1);
+                        updateField('hours_per_day', next);
+                      }}
+                      aria-label="Increase hours"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Helper */}
+              {typeof data?.hours_per_day === 'number' && (
+                <p className="mt-3 text-xs text-muted-foreground text-center">
+                  ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
+                </p>
+              )}
             </div>
-          </CardFooter>
+
+          </CardContent>
         </Card>
+
+        <Separator/>
+
+        <div className="text-xs text-muted-foreground leading-relaxed">
+          <strong>
+            Review the fields above. You can edit anything before submitting.
+          </strong>
+        </div>
+
+
 
         {errorMessage && (
           <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
@@ -713,13 +810,13 @@ useEffect(() => {
               Discard
             </Button>
 
-            <Button 
-            className="flex-[1.2]"
-            onClick={handleSubmit}
-            disabled={loading || uploading || !data?.volts || data.volts.length === 0}
+            <Button
+              className="flex-[1.2]"
+              onClick={handleSubmit}
+              disabled={loading || uploading || !data?.volts || data.volts.length === 0}
             >
               {loading || uploading ? 'Submitting...' : 'Submit'}
-             </Button>
+            </Button>
           </div>
         </div>
       </footer>
@@ -740,12 +837,12 @@ useEffect(() => {
             <div className="px-4 py-3 ">
               <div className="grid place-items-center">
                 <TriangleAlert className="h-10 w-10 text-red-500" />
-              </div>       
+              </div>
             </div>
 
             {/* body */}
             <div className="px-4 text-sm text-muted-foreground text-center">
-              Discard and return to Capture?<br/> The image and extracted fields will be cleared.
+              Discard and return to Capture?<br /> The image and extracted fields will be cleared.
             </div>
 
             {/* actions */}
@@ -760,9 +857,6 @@ useEffect(() => {
           </div>
         </div>
       )}
-
-
-    
     </div>
   );
 }
