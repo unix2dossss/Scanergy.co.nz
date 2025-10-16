@@ -620,7 +620,7 @@ useEffect(() => {
                         <SelectContent>
                           <SelectItem value="AC">AC</SelectItem>
                           <SelectItem value="DC">DC</SelectItem>
-                          <SelectItem value="unknown">?</SelectItem>
+                          <SelectItem value="unknown">—</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
