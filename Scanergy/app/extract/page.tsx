@@ -651,7 +651,7 @@ useEffect(() => {
                 ))
               ) : (
                 <div className="text-xs text-muted-foreground mt-4">
-                  No power rows yet. Click <span className="font-medium">Add row</span> to enter voltage/amp/AC-DC/watt values.
+                  No power data detected yet click <span className="font-medium">Add row</span> to input voltage, amperage, AC/DC type, and wattage.
                 </div>
               )}
             </div>
