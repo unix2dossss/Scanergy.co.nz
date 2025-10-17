@@ -16,6 +16,7 @@ import { shrinkImage } from "@/utils/shrinkImage";
 import createClient from "@/lib/supabase/client";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import ProfileMenu from "@/components/ui/ProfileMenu";
+import { Slider } from "@/components/ui/slider";
 
 import {
   Select,
@@ -719,98 +720,54 @@ export default function Page() {
               </div>
             </div> */}
 
-            {/* Power Settings */}
-            <div
-              className="mt-3 flex flex-col gap-4"
-              style={
-                {
-                  ['--pill-h' as any]: '38px',
-                  ['--pill-pad' as any]: '4px',
-                  ['--pill-inner-h' as any]: '30px',
-                } as React.CSSProperties
-              }
-            >
-              {/* Hours per day */}
-              <div className="grid grid-cols-1 gap-6 items-start w-full">
-                {/* Keep the whole section anchored left */}
-                <div className="flex flex-col items-start w-full">
-                  {/* Center text around the pill (but keep this cluster left via self-start) */}
-                  <div className="flex flex-col items-center gap-2 self-start">
-                    <Label className="text-sm font-medium text-foreground text-center">
-                      Hours used per day
-                    </Label>
+            {/* Hours per day (inline) */}
+            <div className="flex items-center gap-3 w-full max-w-[420px]">
+              <Label htmlFor="hoursPerDay" className="text-sm font-medium whitespace-nowrap">
+                Hours/Day
+              </Label>
 
-                    <div className="inline-flex items-center rounded-full border bg-background shadow-sm !h-[var(--pill-h)] !p-[var(--pill-pad)]">
-                      {/* − */}
-                      <button
-                        type="button"
-                        className="px-3 rounded-full text-sm !h-[var(--pill-inner-h)] leading-none hover:bg-accent/50"
-                        onClick={() => {
-                          const cur = Number(data?.hours_per_day ?? 1);
-                          const next = Math.max(1, cur - 1);
-                          updateField('hours_per_day', next);
-                        }}
-                        aria-label="Decrease hours"
-                      >
-                        -
-                      </button>
+              <Slider
+                id="hoursPerDay"
+                min={1}
+                max={24}
+                step={1}
+                className="flex-1 max-w-[240px]"
+                value={[Math.min(24, Math.max(1, Number(data?.hours_per_day ?? 1)))]}
+                onValueChange={([v]) => updateField('hours_per_day', v)}
+                aria-label="Hours per day"
+              />
 
-                      {/* Input */}
-                      <Input
-                        id="hoursPerDay"
-                        type="number"
-                        min={1}
-                        max={24}
-                        step={1}
-                        placeholder="1"
-                        className="mx-1 w-12 border-0 bg-transparent text-center text-sm font-medium focus-visible:ring-0 leading-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none !h-[var(--pill-inner-h)]"
-                        value={data?.hours_per_day === null ? '' : String(data?.hours_per_day ?? '')}
-                        onChange={(e) => {
-                          const raw = e.target.value;
-                          if (raw === '') {
-                            updateField('hours_per_day', null); // allow blank while typing
-                          } else {
-                            const num = Number(raw);
-                            if (!Number.isNaN(num)) {
-                              const val = Math.max(1, Math.min(24, num));
-                              updateField('hours_per_day', val);
-                            }
-                          }
-                        }}
-                        onBlur={(e) => {
-                          const raw = e.target.value;
-                          if (raw === '' || raw === null) {
-                            updateField('hours_per_day', 1); // reset to 1 on blur if empty
-                          }
-                        }}
-                      />
-
-                      {/* + */}
-                      <button
-                        type="button"
-                        className="px-3 rounded-full text-sm !h-[var(--pill-inner-h)] leading-none hover:bg-accent/50"
-                        onClick={() => {
-                          const cur = Number(data?.hours_per_day ?? 1);
-                          const next = Math.min(24, cur + 1);
-                          updateField('hours_per_day', next);
-                        }}
-                        aria-label="Increase hours"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    {/* Helper — centered under the pill */}
-                    {typeof data?.hours_per_day === 'number' && (
-                      <p className="text-xs text-muted-foreground text-center">
-                        ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <input
+                type="number"
+                min={1}
+                max={24}
+                className="py-0.5 text-xs rounded-full border bg-background text-center
+             appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                value={data?.hours_per_day ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '') {
+                    updateField('hours_per_day', '');
+                  } else {
+                    const num = Number(val);
+                    if (!isNaN(num)) updateField('hours_per_day', num);
+                  }
+                }}
+                onBlur={() => {
+                  // When user leaves the input, clamp to 1-24, default to 1 if empty
+                  const val = Number(data?.hours_per_day);
+                  if (isNaN(val) || val < 1) updateField('hours_per_day', 1);
+                  else if (val > 24) updateField('hours_per_day', 24);
+                }}
+              />
             </div>
 
+            {typeof data?.hours_per_day === 'number' && (
+              <p className="text-xs text-muted-foreground w-full text-center mt-1">
+                ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
+              </p>
+            )}
+            
           </CardContent>
         </Card>
 
@@ -821,8 +778,6 @@ export default function Page() {
             Review the fields above. You can edit anything before submitting.
           </strong>
         </div>
-
-
 
         {errorMessage && (
           <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
