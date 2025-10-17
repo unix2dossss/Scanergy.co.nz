@@ -723,7 +723,7 @@ export default function Page() {
                         }}
                         aria-label="Decrease hours"
                       >
-                        −
+                        -
                       </button>
 
                       {/* Input */}
