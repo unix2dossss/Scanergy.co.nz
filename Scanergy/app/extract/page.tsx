@@ -142,26 +142,19 @@ const toNum = (x: unknown) => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Prefer explicit Watts field; if blank, fall back to V*A */
-const getRowWatts = (rowIdx: number, d: ExtractionResult | null) => {
-  if (!d) return null;
-
-  // Respect your “single watts value applies to all rows” behaviour
-  const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
-  const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle);
-  if (watts !== null) return watts;
-
-  const v = toNum(d.volts?.[rowIdx]);
-  const a = toNum(d.amps?.[rowIdx]);
-  if (v !== null && a !== null) return v * a; // VA≈W for preview
-
-  return null;
-};
-
 const getRowWhPerDay = (rowIdx: number, d: ExtractionResult | null) => {
-  const w = getRowWatts(rowIdx, d);
-  const hrs = (d?.hours_per_day ?? 1) || 1;
-  return w === null ? null : w * hrs; // Wh/day
+  if (!d) return 0;
+
+  // If there's a single watts value, use it as the fallback for all rows.
+  const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
+
+  // Prefer row specific watts; falls back to single; defaults to 0 if none.
+  const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle) ?? 0;
+
+  // Hours default to 1 if unset/blank.
+  const hrs = (d.hours_per_day ?? 1) || 1;
+
+  return watts * hrs; // Wh/day
 };
 
 export default function Page() {
@@ -298,8 +291,6 @@ export default function Page() {
 
       const result = await res.json()
       console.log('server response', result)
-
-
 
       setLoading(false);
       setData(null);
@@ -658,20 +649,18 @@ export default function Page() {
                       <div className="relative">
                         <Input
                           inputMode="decimal"
-                          value={sanitizeNum(data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
+                          value={sanitizeNum(data?.watts?.length === 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
                           onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
                       </div>
 
-                      {/* Computed preview: Wh/day only */}
+                      {/* Computed preview: Wh/day (always shows a number) */}
                       {(() => {
                         const whDay = getRowWhPerDay(i, data); // Wh per day
                         return (
                           <div className="mt-1 text-[11px] text-muted-foreground leading-tight">
-                            {whDay === null
-                              ? "Enter watts, or volts and amps, to see Wh/day."
-                              : <>≈ {Math.round(whDay)} Wh/day</>}
+                            ≈ {Math.round(whDay)} Wh/day
                           </div>
                         );
                       })()}
@@ -698,8 +687,6 @@ export default function Page() {
                 </div>
               )}
             </div>
-
-            <Separator />
 
             {/* <div className="col-span-1 sm:col-span-2">
               <div className="flex items-start justify-between gap-4">
@@ -775,6 +762,7 @@ export default function Page() {
                         min={1}
                         max={24}
                         step={1}
+                        placeholder="1"
                         className="mx-1 w-12 border-0 bg-transparent text-center text-sm font-medium focus-visible:ring-0 leading-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none !h-[var(--pill-inner-h)]"
                         value={data?.hours_per_day === null ? '' : String(data?.hours_per_day ?? '')}
                         onChange={(e) => {
@@ -796,10 +784,6 @@ export default function Page() {
                           }
                         }}
                       />
-
-                      <span className="text-xs text-muted-foreground select-none mx-1 !h-[var(--pill-inner-h)] flex items-center">
-                        hrs
-                      </span>
 
                       {/* + */}
                       <button
