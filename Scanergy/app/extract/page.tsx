@@ -25,7 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
@@ -46,6 +45,10 @@ type ExtractionResult = {
   /*always_on: boolean;*/
   hours_per_day: number | null;
   power_type: "AC" | "DC" | null;
+
+  // Advanced fields (now always editable)
+  power_factor: string | null;
+  surge_factor: string | null;
 };
 
 const subcategories: Record<string, string[]> = {
@@ -58,7 +61,6 @@ const subcategories: Record<string, string[]> = {
 };
 
 const subCategoriesMap: Record<number, string> = {
-
   14: "Refrigerator - Other",
   15: "Electronics - Other",
   16: "Lights - Other",
@@ -146,13 +148,8 @@ const toNum = (x: unknown) => {
 const getRowWhPerDay = (rowIdx: number, d: ExtractionResult | null) => {
   if (!d) return 0;
 
-  // If there's a single watts value, use it as the fallback for all rows.
   const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
-
-  // Prefer row specific watts; falls back to single; defaults to 0 if none.
   const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle) ?? 0;
-
-  // Hours default to 1 if unset/blank.
   const hrs = (d.hours_per_day ?? 1) || 1;
 
   return watts * hrs; // Wh/day
@@ -174,7 +171,6 @@ export default function Page() {
 
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
 
   const updateArrayField = <K extends keyof ExtractionResult>(
     key: K,
@@ -205,6 +201,11 @@ export default function Page() {
         text = text.replace(/```json\s*([\s\S]*?)```/i, "$1").trim();
 
         const obj: ExtractionResult = JSON.parse(text);
+
+        // Ensure advanced fields exist when loading older sessions
+        if (obj.power_factor === undefined) obj.power_factor = null;
+        if (obj.surge_factor === undefined) obj.surge_factor = null;
+
         setData(obj);
 
         console.log("Extraction JSON (pretty):");
@@ -220,13 +221,11 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-
     const cat = data?.category ?? "4"
     setCategory(cat.trim());
 
     const sub = data?.subcategory ?? null
     setSubCategory(sub)
-
   }, [data]);
 
   const updateField = (key: keyof ExtractionResult, value: any) => {
@@ -257,7 +256,7 @@ export default function Page() {
 
       const dotIndex = file?.name.lastIndexOf('.');
       const base = dotIndex ?? 1 > 0 ? file?.name.slice(0, dotIndex) : file?.name;
-      const ext = dotIndex ?? 1 > 0 ? file?.name.slice(dotIndex ?? 0 + 1) : '';
+      const ext = dotIndex ?? 1 > 0 ? file?.name.slice((dotIndex ?? 0) + 1) : '';
 
       const supabaseFilename = `${data?.brand ?? ''}_${data?.model_number ?? ''}_${Date.now()}_${base}${ext ? `${ext}` : ''}`
 
@@ -306,7 +305,6 @@ export default function Page() {
 
       window.location.href = "/capture";
 
-
     } catch (err) {
       console.error(err)
       sessionStorage.setItem('errorMessage', 'Voltages are required. Please check and try again.')
@@ -330,7 +328,6 @@ export default function Page() {
     if (hasLoadedExtractionResult) hasLoadedExtractionResult.current = false;
 
     window.location.href = "/capture";
-
   }
 
   useEffect(() => {
@@ -371,7 +368,7 @@ export default function Page() {
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
 
   const requestDiscard = () => {
-    if (!previewURL) return; // optional: only ask if there’s actually an image
+    if (!previewURL) return;
     setDiscardConfirmOpen(true);
   };
 
@@ -381,7 +378,6 @@ export default function Page() {
   };
 
   const cancelDiscard = () => setDiscardConfirmOpen(false);
-
 
   const persist = (obj: ExtractionResult | null) => {
     sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(obj) }));
@@ -403,6 +399,8 @@ export default function Page() {
         /*always_on: false,*/
         hours_per_day: null,
         power_type: null,
+        power_factor: null,
+        surge_factor: null,
       };
       const next: ExtractionResult = {
         ...base,
@@ -478,8 +476,6 @@ export default function Page() {
           </div>
         )}
 
-
-
         <Card>
           <CardHeader className="py-3">
             <CardTitle className="text-base">Label Preview</CardTitle>
@@ -504,7 +500,6 @@ export default function Page() {
                   Replace
                 </Button>
               </Link>
-
             </div>
           </CardContent>
         </Card>
@@ -516,28 +511,37 @@ export default function Page() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="brand">Brand</Label>
-              <Input id="brand" placeholder="e.g. Samsung" value={data?.brand ?? ""} onChange={(e) =>
-                updateField("brand", e.target.value)
-              } />
+              <Input
+                id="brand"
+                placeholder="e.g. Samsung"
+                value={data?.brand ?? ""}
+                onChange={(e) => updateField("brand", e.target.value)}
+              />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="model">Model</Label>
-              <Input id="model" placeholder="e.g. RT29K5035" value={data?.model_number ?? ""} onChange={(e) =>
-                updateField("model_number", e.target.value)
-              } />
+              <Input
+                id="model"
+                placeholder="e.g. RT29K5035"
+                value={data?.model_number ?? ""}
+                onChange={(e) => updateField("model_number", e.target.value)}
+              />
             </div>
 
             <div className="space-y-2">
               <Label>Category</Label>
-              <Select value={category} onValueChange={(val) => {
-                setCategory(val)
-                updateField("category", val)
-                const newSub = defaultSubCategory[parseInt(val)]
-                const newSubVal = subCategoriesMap[newSub]
-                setSubCategory(newSubVal)
-                updateField("subcategory", newSubVal)
-              }}>
+              <Select
+                value={category}
+                onValueChange={(val) => {
+                  setCategory(val)
+                  updateField("category", val)
+                  const newSub = defaultSubCategory[parseInt(val)]
+                  const newSubVal = subCategoriesMap[newSub]
+                  setSubCategory(newSubVal)
+                  updateField("subcategory", newSubVal)
+                }}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
@@ -573,6 +577,7 @@ export default function Page() {
                 </Select>
               </div>
             )}
+
             <Separator />
 
             <div className="space-y-2">
@@ -656,9 +661,9 @@ export default function Page() {
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
                       </div>
 
-                      {/* Computed preview: Wh/day (always shows a number) */}
+                      {/* Computed preview: Wh/day */}
                       {(() => {
-                        const whDay = getRowWhPerDay(i, data); // Wh per day
+                        const whDay = getRowWhPerDay(i, data);
                         return (
                           <div className="mt-1 text-[11px] text-muted-foreground leading-tight">
                             ≈ {Math.round(whDay)} Wh/day
@@ -689,37 +694,6 @@ export default function Page() {
               )}
             </div>
 
-            {/* <div className="col-span-1 sm:col-span-2">
-              <div className="flex items-start justify-between gap-4">
-                <div className="inline-flex w-fit flex-col items-center gap-2">
-                  <Label htmlFor="alwaysOn" className="text-center">Always On</Label>
-                  <Segmented
-                    value={(data?.always_on ?? false) ? "on" : "off"} // default to NO
-                    onChange={(val) => updateField("always_on", val === "on")}
-                    options={[
-                      { label: "NO", value: "off" },  // left & default
-                      { label: "YES", value: "on" },
-                    ]}
-                  />
-                </div>
-
-                <div className="inline-flex w-fit flex-col items-center gap-2">
-                  <Label htmlFor="voltageType" className="text-center">Voltage Type</Label>
-                  <Segmented
-                    value={data?.power_type ?? "unknown"} // default to "Unsure"
-                    onChange={(val) =>
-                      updateField("power_type", val === "unknown" ? null : (val as "AC" | "DC"))
-                    }
-                    options={[
-                      { label: "AC", value: "AC" },
-                      { label: "Unsure", value: "unknown" },
-                      { label: "DC", value: "DC" },
-                    ]}
-                  />
-                </div>
-              </div>
-            </div> */}
-
             {/* Hours per day (inline) */}
             <div className="flex items-center gap-3 w-full max-w-[420px]">
               <Label htmlFor="hoursPerDay" className="text-sm font-medium whitespace-nowrap">
@@ -743,7 +717,7 @@ export default function Page() {
                 max={24}
                 className="py-0.5 text-xs rounded-full border bg-background text-center
              appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                value={data?.hours_per_day ?? ''}
+                value={data?.hours_per_day ?? 1}
                 onChange={(e) => {
                   const val = e.target.value;
                   if (val === '') {
@@ -754,7 +728,6 @@ export default function Page() {
                   }
                 }}
                 onBlur={() => {
-                  // When user leaves the input, clamp to 1-24, default to 1 if empty
                   const val = Number(data?.hours_per_day);
                   if (isNaN(val) || val < 1) updateField('hours_per_day', 1);
                   else if (val > 24) updateField('hours_per_day', 24);
@@ -767,7 +740,38 @@ export default function Page() {
                 ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
               </p>
             )}
-            
+
+            <Separator />
+
+            {/* Advanced fields (always editable) */}
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="powerFactor">Power Factor</Label>
+                  <Input
+                    id="powerFactor"
+                    inputMode="decimal"
+                    placeholder="e.g. 0.80"
+                    value={data?.power_factor ?? ""}
+                    onChange={(e) => updateField("power_factor", sanitizeNum(e.target.value))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="surgeFactor">Surge Factor</Label>
+                  <Input
+                    id="surgeFactor"
+                    inputMode="decimal"
+                    placeholder="e.g. 1.20"
+                    value={data?.surge_factor ?? ""}
+                    onChange={(e) => updateField("surge_factor", sanitizeNum(e.target.value))}
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                These parameters require advanced calculations. Adjust only if you understand their impact.
+              </p>
+            </div>
+
           </CardContent>
         </Card>
 
@@ -797,7 +801,7 @@ export default function Page() {
             <Button
               className="flex-[1.2]"
               onClick={handleSubmit}
-              disabled={loading || uploading || !data?.volts || data.volts.length === 0}
+              disabled={loading || uploading || !data?.volts || data?.volts.length === 0}
             >
               {loading || uploading ? 'Submitting...' : 'Submit'}
             </Button>
@@ -805,17 +809,18 @@ export default function Page() {
         </div>
       </footer>
 
+      {/* Existing discard confirmation */}
       {discardConfirmOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Confirm discard"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3"
-          onClick={cancelDiscard} // backdrop click cancels
+          onClick={cancelDiscard}
         >
           <div
             className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
-            onClick={(e) => e.stopPropagation()} // keep clicks inside card
+            onClick={(e) => e.stopPropagation()}
           >
             {/* header (no top-right close) */}
             <div className="px-4 py-3 ">
