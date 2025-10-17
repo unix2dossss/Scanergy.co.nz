@@ -136,6 +136,34 @@ function setArrayIndex<T>(
   return safe;
 }
 
+const toNum = (x: unknown) => {
+  if (x === null || x === undefined) return null;
+  const n = Number(String(x).replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Prefer explicit Watts field; if blank, fall back to V*A */
+const getRowWatts = (rowIdx: number, d: ExtractionResult | null) => {
+  if (!d) return null;
+
+  // Respect your “single watts value applies to all rows” behaviour
+  const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
+  const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle);
+  if (watts !== null) return watts;
+
+  const v = toNum(d.volts?.[rowIdx]);
+  const a = toNum(d.amps?.[rowIdx]);
+  if (v !== null && a !== null) return v * a; // VA≈W for preview
+
+  return null;
+};
+
+const getRowWhPerDay = (rowIdx: number, d: ExtractionResult | null) => {
+  const w = getRowWatts(rowIdx, d);
+  const hrs = (d?.hours_per_day ?? 1) || 1;
+  return w === null ? null : w * hrs; // Wh/day
+};
+
 export default function Page() {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ExtractionResult | null>(null);
@@ -580,7 +608,7 @@ export default function Page() {
               )}
               {rowCount > 0 ? (
                 Array.from({ length: rowCount }).map((_, i) => (
-                  <div key={i} className="grid grid-cols-18 gap-2">
+                  <div key={i} className="grid grid-cols-18 gap-2 items-start">
                     {/* Volts */}
                     <div className="col-span-4 relative">
                       <Input
@@ -626,13 +654,27 @@ export default function Page() {
                       </Select>
                     </div>
 
-                    <div className="col-span-4 relative">
-                      <Input
-                        inputMode="decimal"
-                        value={sanitizeNum(data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
-                        onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
+                    <div className="col-span-4">
+                      <div className="relative">
+                        <Input
+                          inputMode="decimal"
+                          value={sanitizeNum(data?.watts?.length == 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
+                          onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
+                      </div>
+
+                      {/* Computed preview: Wh/day only */}
+                      {(() => {
+                        const whDay = getRowWhPerDay(i, data); // Wh per day
+                        return (
+                          <div className="mt-1 text-[11px] text-muted-foreground leading-tight">
+                            {whDay === null
+                              ? "Enter watts, or volts and amps, to see Wh/day."
+                              : <>≈ {Math.round(whDay)} Wh/day</>}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Remove row */}
