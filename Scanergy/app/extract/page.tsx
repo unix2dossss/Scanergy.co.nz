@@ -665,7 +665,7 @@ export default function Page() {
                       {(() => {
                         const whDay = getRowWhPerDay(i, data);
                         return (
-                          <div className="mt-1 text-[11px] text-muted-foreground leading-tight">
+                          <div className="mt-1 text-[11px] text-muted-foreground leading-tight whitespace-nowrap inline-block">
                             ≈ {Math.round(whDay)} Wh/day
                           </div>
                         );
