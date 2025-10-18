@@ -42,22 +42,22 @@ export default function Page() {
           </div>
 
           <div className="mb-6">
-            <Image
+            {/* <Image
               src="/icon.png"
               alt="Scanergy"
               width={96}
               height={96}
               className="rounded-xl"
               priority
-            />
-            {/* <Image
+            /> */}
+            <Image
               src="/svgicon.svg"
               alt="Scanergy"
               width={116}
               height={116}
               className="rounded-xl"
               priority
-            /> */}
+            />
           </div>
 
           <Suspense fallback={<AuthSkeleton />}>
@@ -72,6 +72,7 @@ export default function Page() {
 function AuthTabs() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [rememberMe, setRememberMe] = useState(true);
 
   const initialTab = useMemo<"login" | "signup">(() => {
     const q = searchParams.get("tab");
@@ -209,6 +210,7 @@ function AuthTabs() {
         body: JSON.stringify({
           userEmail: getSignInForm.username,
           userPassword: getSignInForm.password,
+          remember: rememberMe,
         }),
       });
 
@@ -309,18 +311,15 @@ function AuthTabs() {
               </div>
             )}
 
-            <div className="flex items-center justify-between">
               <Link
                 href="/forgotpassword"
-                type="button"
-                className="text-sm underline underline-offset-4 cursor-pointer"
+                className="underline underline-offset-4 cursor-pointer"
                 onClick={() => router.push("/forgotpassword")}
               >
                 Forgot password?
               </Link>
-            </div>
 
-            <Button type="submit" className="w-full cursor-pointer" disabled={isLoading}>
+            <Button type="submit" className="w-full cursor-pointer mt-8" disabled={isLoading}>
               Login
             </Button>
           </form>
@@ -421,7 +420,7 @@ function AuthTabs() {
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm mb-8">
               <Checkbox
                 id="terms"
                 checked={getTerms}
