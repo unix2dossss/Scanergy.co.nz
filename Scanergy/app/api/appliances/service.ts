@@ -23,6 +23,7 @@ export async function getAppliancesMapped(user_id: string) {
             amps: amps,
             always_on: false,
             image_url: getImages(a.applianceImage.toString(), user_id),
+            // idk if we need this
             created_at: new Date().toISOString()
         }
     })
@@ -39,7 +40,8 @@ function voltagesHelper(appliancevoltage: any[]) {
         finalVoltages[i] = appliancevoltage[i]?.Voltage.voltage?.toString() || ""
         finalWatts[i] = appliancevoltage[i]?.watts?.toString() || ""
         finalAmps[i] = appliancevoltage[i]?.amps?.toString() || ""
-        finalPowerTypes[i] = appliancevoltage[i]?.Voltage.isAC ? "AC" : "DC"
+        // this line right here officer
+        finalPowerTypes[i] = appliancevoltage[i]?.Voltage.isAC === true ? "AC" : appliancevoltage[i]?.Voltage.isAC === false ? "DC" : "—"
     }
     return { volts: finalVoltages, amps: finalAmps, watts: finalWatts, powertypes: finalPowerTypes }
 }

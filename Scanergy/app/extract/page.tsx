@@ -44,7 +44,7 @@ type ExtractionResult = {
   other_markings: string[];
   /*always_on: boolean;*/
   hours_per_day: number | 0;
-  power_type: "AC" | "DC" | null;
+  power_type: boolean[] | null;
 
   // Advanced fields (now always editable)
   power_factor: string | null;
