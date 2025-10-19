@@ -27,8 +27,10 @@ export async function insertAppliance(
     watthours: wattHours ?? 0,
     watts: watts ?? null,
     amps,
-    surgefactor: surgeFactor,
-    powerfactor: powerFactor,
+    //change to surgeFactor once FE is done
+    surgefactor: [1, 2, 3],
+    //change to powerFactor once FE is done
+    powerfactor: [1, 2, 3],
   };
 
   const { data, error } = await supabase.rpc('insert_to_database', payload);

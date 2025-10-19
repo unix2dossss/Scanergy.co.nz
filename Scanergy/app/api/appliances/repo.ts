@@ -8,7 +8,7 @@ export const supabase = createClient(
 export async function getAppliances(user_id: string) {
     try {
         const { data, error } = await supabase.from("Appliance").
-        select(`applianceID, model, categoryID, subCategoryID, brand, UID, applianceImage, ApplianceVoltage ( voltageID, watts, amps, wattHoursPerDay, Voltage ( isAC, voltage ))`)
+        select(`applianceID, model, categoryID, subCategoryID, brand, UID, applianceImage, wattHours, ApplianceVoltage ( voltageID, watts, amps, Voltage ( isAC, voltage ))`)
         .eq("UID", user_id)
 
         if (error) throw error
