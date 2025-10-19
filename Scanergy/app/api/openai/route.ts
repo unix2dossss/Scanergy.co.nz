@@ -63,7 +63,7 @@ Power and Surge factor extraction (important):
 - If there is a DC value included, set powerfactor to 1.
 
 Alignment:
-- volts, amps, and isac string list MUST have the same length and same order.
+- volts, amps, isac, power_factor and surge_factor list MUST have the same length and same order.
 
 - If there is a value for watts, amps or voltage but appears inside parentheses, still extract the numeric value and unit (e.g., "(2.50A)" → "2.50A", "(12V)"  → "12V" or "(30W)" → "30W").
 - Return ONLY the JSON object described by the schema. No extra text.
@@ -114,8 +114,8 @@ FIELDS TO EXTRACT (exactly these keys):
 - watts: string[] | null
 - frequency: string | null
 - isac: boolean[] | null
-- power_factor: number | null
-- surge_factor: number | null
+- power_factor: number[] | null
+- surge_factor: number[] | null
 `;
 
 export async function POST(req: Request): Promise<Response> {
