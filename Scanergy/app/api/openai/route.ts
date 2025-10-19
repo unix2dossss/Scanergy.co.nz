@@ -71,11 +71,11 @@ Alignment:
 - The category field MUST be a string representation of a number, here are the mappings: refrigerator: 1, electronics: 2, lights: 3, other: 4, kitchen appliances: 5, water pump: 6.
 - Choose a category only if there is clear, verbatim evidence from the text/logos on the product/box/label/tag. If not clearly matched, return category: "4", subcategory: "Miscellaneous".
 - The subcategory mappings are as follows (if you do not know, return null):
-  - For category 1 (refrigerator): "80 litre fridge", "40 litre fridge"
-  - For category 2 (electronics): "TV", "Laptop", "Mobile"
-  - For category 3 (lights): "LED", "Halogen"
-  - For category 5 (kitchen appliances): "Microwave", "Blender", "Toaster", "Coffee Machine"
-  - For category 6 (water pump): "Water Pump"
+  - For category 1 (refrigerator): "80 litre fridge", "40 litre fridge, Refrigerator - Other"
+  - For category 2 (electronics): "TV", "Laptop", "Mobile, Electronics - Other"
+  - For category 3 (lights): "LED", "Halogen, Lights - Other"
+  - For category 5 (kitchen appliances): "Microwave", "Blender", "Toaster", "Coffee Machine, Kitchen Appliances - Other"
+  - For category 6 (water pump): "Water Pump, Water Pump - Other"
   - For category 4 (other): "Miscellaneous"
 
 BRAND FIELD RULES:

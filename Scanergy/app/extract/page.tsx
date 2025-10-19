@@ -78,6 +78,23 @@ const defaultSubCategory: Record<number, number> = {
   6: 18
 }
 
+function getSafeSubcategory(category: string, subcategory: string | null): string {
+  const allowedSubs = subcategories[category];
+  if (!allowedSubs || allowedSubs.length === 0) {
+    return "Other";
+  }
+
+  if (subcategory && allowedSubs.includes(subcategory)) {
+    return subcategory;
+  }
+
+  const defaultSubId = defaultSubCategory[parseInt(category)];
+  const defaultSubName = subCategoriesMap[defaultSubId];
+  return defaultSubName && allowedSubs.includes(defaultSubName)
+    ? defaultSubName
+    : allowedSubs[0];
+}
+
 function Segmented({
   value,
   onChange,
@@ -221,10 +238,11 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
+    if (!data) return;
     const cat = data?.category ?? "4"
     setCategory(cat.trim());
 
-    const sub = data?.subcategory ?? null
+    const sub = getSafeSubcategory(cat, data?.subcategory ?? null)
     setSubCategory(sub)
   }, [data]);
 
@@ -536,10 +554,10 @@ export default function Page() {
                 onValueChange={(val) => {
                   setCategory(val)
                   updateField("category", val)
-                  const newSub = defaultSubCategory[parseInt(val)]
-                  const newSubVal = subCategoriesMap[newSub]
-                  setSubCategory(newSubVal)
-                  updateField("subcategory", newSubVal)
+                  const newSub = getSafeSubcategory(val, data?.subcategory ?? null)
+                  // const newSubVal = subCategoriesMap[newSub]
+                  setSubCategory(newSub)
+                  updateField("subcategory", newSub)
                 }}
               >
                 <SelectTrigger className="w-full">
@@ -560,10 +578,12 @@ export default function Page() {
               <div className="space-y-2">
                 <Label>Subcategory</Label>
                 <Select
-                  value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
+                  // value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
+                  value = {getSafeSubcategory(category, subcategory)}
                   onValueChange={(val) => {
-                    setSubCategory(val);
-                    updateField("subcategory", val);
+                    const sub = getSafeSubcategory(category, val)
+                    setSubCategory(sub);
+                    updateField("subcategory", sub);
                   }}
                 >
                   <SelectTrigger className="w-full">
