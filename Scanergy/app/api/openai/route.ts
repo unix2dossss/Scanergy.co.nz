@@ -58,9 +58,78 @@ Amp extraction (important):
 - AC → take the amp value at the highest AC voltage (0.47 A at 240V).
 - If unclear or missing → null.
 
-Power and Surge factor extraction (important):
-- based on values that are provided, please estimate a power and surge factor for the appliance.
-- If there is a DC value included, set powerfactor to 1.
+---
+
+### COMPUTATION ORDER: V/I/W FIRST, THEN PF & SURGE
+
+**A) HANDLE VOLTS / AMPS / WATTS FIRST**
+
+A1) Parsing
+- Parse each entry i: strip units/parentheses → numeric.
+- Reject ranges/lists (e.g., "100-240V", "12/24V") for calculation.
+- Units must match (V→volts, A→amps, W→watts). Skip if ≤0.
+
+A2) DC entries (isac[i] = false)
+- If exactly one of {V,I,W} is missing, compute:
+  • Missing W = V * I  
+  • Missing I = W / V  
+  • Missing V = W / I  
+- Format:
+  • Volts: nearest whole if ≥50 else 1 dp → “<value>V”  
+  • Amps: 2 dp → “<value>A”  
+  • Watts: ≥100→whole, 10-99.9→1 dp, <10→2 dp → “<value>W”
+
+A3) AC entries (isac[i] = true)
+- If a printed PF (“PF”, “cosφ”) exists → compute one missing V/I/W using PF:
+  • W = V * I * PF  
+  • I = W / (V * PF)  
+  • V = W / (I * PF)  
+- If no printed PF, do not compute yet; wait until PF is estimated.
+
+A4) Safety
+- Never overwrite visible values.
+- Never compute with ranges or ambiguous inputs.
+- Only fill one missing numeric value per entry.
+
+---
+
+**B) POWER FACTOR AFTER V/I/W**
+
+B1) DC → power_factor[i] = 1.00 (unless printed PF overrides it).
+
+B2) AC → determine PF in order:
+1. If printed PF → use (clamp [0.30,1.00], round 2 dp)
+2. Else if all V, I, W now present → PF = W / (V * I)
+3. Else use class defaults:
+   - Resistive (heater, kettle, toaster, filament): 0.98  
+   - Electronics (TV, laptop PSU, charger, LED driver, no “PFC”): 0.75  
+   - Electronics with “active PFC”: 0.95  
+   - Motor/Compressor (fridge, pump, AC): 0.80  
+   - Microwave: 0.95  
+   - Induction motor (fan/blower/vacuum): 0.80  
+   - LED lighting: 0.65  
+   - “Inverter” (class unknown): 0.90  
+   - Unknown class: 0.85  
+- Clamp PF to [0.30,1.00], round to 2 dp.
+
+B3) After PF assigned, compute any remaining single missing V/I/W for AC entries using PF.
+Then, if all V/I/W present and PF wasn't printed, recompute PF = W / (V * I).
+
+---
+
+**C) SURGE FACTOR AFTER PF**
+
+- Choose from class; round to 1 dp:
+  • Resistive: 1.1  
+  • Electronics/PSU/LED/charger: 3.0  
+  • Motor/Compressor: 4.0 (or 5.0 if “compressor” or “inverter compressor” visible)  
+  • Microwave: 2.5  
+  • Induction motor (fan/blower/vacuum): 4.0  
+  • “Inverter” only: 2.5  
+  • Class unknown: 2.5  
+  • DC unknown class: 3.0  
+
+---
 
 Alignment:
 - volts, amps, isac, power_factor and surge_factor list MUST have the same length and same order.
@@ -103,6 +172,33 @@ Sits next to or above a model code.
 Negative cues (never return as brand):
 Retailers (Harvey Norman, Noel Leeming, Bunnings, Mitre 10).
 Generic category words (Lighting, LED, Warm White, Batch, Lumens, Nickel, Finish).
+
+FINAL MANDATORY RE-COMPUTE BEFORE OUTPUT:
+Immediately before returning the JSON object, perform this final pass for each entry i.
+
+V/I/W COMPLETION (REQUIRED)
+- If exactly one of volts[i], amps[i], or watts[i] is missing, compute the missing one from the other two:
+  • DC (isac[i] = false): 
+      W = V * I;  I = W / V;  V = W / I
+  • AC (isac[i] = true):
+      Use PF in this priority:
+        1) printed PF if present for entry i
+        2) computed PF if V, I, W already present for i
+        3) else a class-default PF chosen from earlier class rules (resistive 0.98; electronics 0.75 or 0.95 if “active PFC”; motor/compressor 0.80; microwave 0.95; induction motor 0.80; LED 0.65; “inverter” 0.90; unknown 0.85)
+      Then compute:
+        W = V * I * PF;  I = W / (V * PF);  V = W / (I * PF)
+- Do not compute from ranged values (e.g., “100-240V”) or ambiguous inputs.
+- Never overwrite values directly read from the image.
+- Apply the same unit and rounding rules already defined.
+
+PF FINALIZATION (AC ONLY)
+- If PF was not printed and V, I, W are now present after the completion above:
+    PF = W / (V * I), clamp to [0.30, 1.00], round to 2 decimals.
+- Keep printed PF if it exists (do not override).
+- Ensure power_factor, surge_factor stay aligned with the entry order.
+
+OUTPUT GUARANTEE
+- After this final pass, if a single missing V/I/W could be computed safely, it MUST NOT remain null in the output.
 
 FIELDS TO EXTRACT (exactly these keys):
 - brand: string | null
