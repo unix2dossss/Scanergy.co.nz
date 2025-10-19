@@ -43,7 +43,7 @@ type ExtractionResult = {
   frequency: string | null;
   other_markings: string[];
   /*always_on: boolean;*/
-  hours_per_day: number | null;
+  hours_per_day: number | 0;
   power_type: "AC" | "DC" | null;
 
   // Advanced fields (now always editable)
@@ -397,7 +397,7 @@ export default function Page() {
         frequency: null,
         other_markings: [],
         /*always_on: false,*/
-        hours_per_day: null,
+        hours_per_day: 0,
         power_type: null,
         power_factor: null,
         surge_factor: null,
@@ -702,22 +702,22 @@ export default function Page() {
 
               <Slider
                 id="hoursPerDay"
-                min={1}
+                min={0}
                 max={24}
                 step={1}
                 className="flex-1 max-w-[240px]"
-                value={[Math.min(24, Math.max(1, Number(data?.hours_per_day ?? 1)))]}
+                value={[Math.min(24, Math.max(0, Number(data?.hours_per_day ?? 0)))]}
                 onValueChange={([v]) => updateField('hours_per_day', v)}
                 aria-label="Hours per day"
               />
 
               <input
                 type="number"
-                min={1}
+                min={0}
                 max={24}
                 className="py-0.5 text-xs rounded-full border bg-background text-center
              appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                value={data?.hours_per_day ?? 1}
+                value={data?.hours_per_day ?? 0}
                 onChange={(e) => {
                   const val = e.target.value;
                   if (val === '') {
@@ -729,7 +729,7 @@ export default function Page() {
                 }}
                 onBlur={() => {
                   const val = Number(data?.hours_per_day);
-                  if (isNaN(val) || val < 1) updateField('hours_per_day', 1);
+                  if (isNaN(val) || val < 0) updateField('hours_per_day', 0);
                   else if (val > 24) updateField('hours_per_day', 24);
                 }}
               />

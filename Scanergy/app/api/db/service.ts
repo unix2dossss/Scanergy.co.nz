@@ -64,8 +64,10 @@ export async function extractionToDatabase(extraction: any, userId: string, supa
             amps = null
         }
 
+        console.log(extraction.hours_per_day)
+
         // call repo method
-        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, supabaseImagePath, isAc,  volts, watts, amps, userId)
+        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, supabaseImagePath, isAc, extraction.hours_per_day, volts, watts, amps, userId, extraction.power_factor, extraction.surge_factor)
 
 
         return { appliance }

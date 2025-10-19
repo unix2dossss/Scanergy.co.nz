@@ -1,30 +1,37 @@
 import { supabase } from './supabase'
 
 export async function insertAppliance(
-    model: string,
-    brand: string,
-    category_id: number,
-    subcategory_id: number,
-    supabaseImagePath: string,
-    isAc: boolean[] | null,
-    volts?: number[] | null,
-    watts?: number[] | null,
-    amps?: number[] | null,
-    userId?:string
+  model: string,
+  brand: string,
+  category_id: number,
+  subcategory_id: number,
+  supabaseImagePath: string,
+  isAc: boolean[] | null,
+  wattHours: number,
+  volts?: number[] | null,
+  watts?: number[] | null,
+  amps?: number[] | null,
+  userId?: string,
+  surgeFactor?: number | null,
+  powerFactor?: number | null
 ) {
-    const { data, error } = await supabase.rpc('insert_multimetric', {
-        model,
-        brand,
-        category_id,
-        subcategory_id,
-        supabaseImagePath,
-        user_id: userId ?? null,
-        volts: volts,
-        isac:  isAc,
-        watts: watts ?? null,
-        amps:  amps,
-    });
-    if (error) throw error;
+  const payload = {
+    model,
+    brand,
+    category_id,
+    subcategory_id,
+    supabaseImagePath,
+    user_id: userId ?? null,
+    volts,
+    isac: isAc,
+    watthours: wattHours,
+    watts: watts ?? null,
+    amps,
+    surgefactor: surgeFactor,
+    powerfactor: powerFactor,
+  };
 
-    return data;
+  const { data, error } = await supabase.rpc('insert_db_values', payload);
+  if (error) throw error;
+  return data;
 }
