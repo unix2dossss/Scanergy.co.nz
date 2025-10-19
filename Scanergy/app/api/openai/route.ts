@@ -39,6 +39,7 @@ STRICT RULES:
 - **Treat “A” or “Amp” or “Amps” exactly the same. They all correspond to the amps field. Do NOT put them under other_markings.**
 - If multiple wattage values are visible (e.g., for wash, spin, or motor power), extract the highest numeric value among them. Do not just take the last one in order.
 - If multiple values for amps appear, use the highest numeric value.
+- Based on the information given, estimate a surge and power factor for the appliance. Set power_factor and surge_factor to null if you do not know.
 
 Identify each AC or DC section separately.
 - Mentions of “AC”, “VAC”, or “~” → isac = true.
@@ -109,6 +110,8 @@ FIELDS TO EXTRACT (exactly these keys):
 - watts: string[] | null
 - frequency: string | null
 - isac: boolean[] | null
+- power_factor: number | null
+- surge_factor: number | null
 `;
 
 export async function POST(req: Request): Promise<Response> {

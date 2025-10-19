@@ -7,7 +7,7 @@ export async function insertAppliance(
   subcategory_id: number,
   supabaseImagePath: string,
   isAc: boolean[] | null,
-  wattHours: number,
+  wattHours: number | 0,
   volts?: number[] | null,
   watts?: number[] | null,
   amps?: number[] | null,
@@ -24,12 +24,14 @@ export async function insertAppliance(
     user_id: userId ?? null,
     volts,
     isac: isAc,
-    watthours: wattHours,
+    //fix
+    watthours: wattHours ?? 0,
     watts: watts ?? null,
     amps,
     surgefactor: surgeFactor,
     powerfactor: powerFactor,
   };
+  console.log(payload)
 
   const { data, error } = await supabase.rpc('insert_db_values', payload);
   if (error) throw error;
