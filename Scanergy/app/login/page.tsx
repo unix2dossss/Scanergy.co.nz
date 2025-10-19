@@ -42,22 +42,22 @@ export default function Page() {
           </div>
 
           <div className="mb-6">
-            <Image
+            {/* <Image
               src="/icon.png"
               alt="Scanergy"
               width={96}
               height={96}
               className="rounded-xl"
               priority
-            />
-            {/* <Image
+            /> */}
+            <Image
               src="/svgicon.svg"
               alt="Scanergy"
               width={116}
               height={116}
               className="rounded-xl"
               priority
-            /> */}
+            />
           </div>
 
           <Suspense fallback={<AuthSkeleton />}>

@@ -12,8 +12,8 @@ export async function insertAppliance(
   watts?: number[] | null,
   amps?: number[] | null,
   userId?: string,
-  surgeFactor?: number | null,
-  powerFactor?: number | null
+  surgeFactor?: number[] | null,
+  powerFactor?: number[] | null
 ) {
   const payload = {
     model,
@@ -24,16 +24,14 @@ export async function insertAppliance(
     user_id: userId ?? null,
     volts,
     isac: isAc,
-    //fix
     watthours: wattHours ?? 0,
     watts: watts ?? null,
     amps,
     surgefactor: surgeFactor,
     powerfactor: powerFactor,
   };
-  console.log(payload)
 
-  const { data, error } = await supabase.rpc('insert_db_values', payload);
+  const { data, error } = await supabase.rpc('insert_to_database', payload);
   if (error) throw error;
   return data;
 }
