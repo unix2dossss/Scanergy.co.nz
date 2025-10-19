@@ -171,43 +171,67 @@ export default function AppliancePortfolioPage() {
       <footer className="p-4 text-center text-xs text-muted-foreground">Showing {totalDisplayed} appliance{totalDisplayed !== 1 && "s"}</footer>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="mx-auto w-[92vw] max-w-md rounded-2xl p-0 max-h-[75vh] flex flex-col overflow-hidden">
-          <div className="sticky top-0 w-full bg-muted flex items-center justify-center overflow-hidden max-h-[48vh] sm:max-h-[50vh] md:max-h-[52vh]" style={{ aspectRatio: "4 / 3" }}>
-            {selected?.image_url ? (
-              <img src={selected.image_url} alt={selected.brand || "Appliance image"} className="w-full h-full object-contain" />
-            ) : (
-              <div className="flex flex-col items-center justify-center text-muted-foreground text-xs py-10">
-                <ImageIcon className="h-6 w-6 mb-1 opacity-80" />
-                <span>Preview</span>
-              </div>
-            )}
-          </div>
+<DialogContent className="mx-auto w-[92vw] max-w-md rounded-2xl p-0 flex flex-col max-h-[90svh] md:max-h-[90dvh]">
+  {/* Image — rounded top, aspect ratio preserved */}
+  <div className="w-full bg-muted flex items-center justify-center overflow-hidden aspect-[4/3] shrink-0 rounded-t-2xl">
+    {selected?.image_url ? (
+      <img
+        src={selected.image_url}
+        alt={selected.brand || "Appliance image"}
+        className="w-full h-full object-contain rounded-t-2xl"
+      />
+    ) : (
+      <div className="flex flex-col items-center justify-center text-muted-foreground text-xs py-10">
+        <ImageIcon className="h-6 w-6 mb-1 opacity-80" />
+        <span>Preview</span>
+      </div>
+    )}
+  </div>
 
-          <div className="px-4 py-2 border-b border-t">
-            <DialogTitle asChild>
-              <h2 className="text-center font-semibold">{selected ? `${selected.brand || "Unknown"} • ${selected.model_number || ""}` : "Appliance"}</h2>
-            </DialogTitle>
-          </div>
+  {/* Title — stays visible, not scrollable */}
+  <div className="px-4 py-2 border-b border-t shrink-0">
+    <DialogTitle asChild>
+      <h2 className="text-center font-semibold">
+        {selected ? `${selected.brand || "Unknown"} • ${selected.model_number || ""}` : "Appliance"}
+      </h2>
+    </DialogTitle>
+  </div>
 
-          <div className="overflow-y-auto flex-1 px-4 py-2 space-y-1">
-            {selected && (
-              <>
-                {detailsRow("Brand", selected.brand)}
-                {detailsRow("Model Number", selected.model_number)}
-                {detailsRow("Category", selected.category)}
-                {detailsRow("Subcategory", selected.subcategory)}
-                {detailsRow("Power Type", selected.power_type)}
-                {detailsRow("Volts", selected.volts)}
-                {detailsRow("Watts", selected.watts)}
-                {detailsRow("Amps", selected.amps)}
-                {detailsRow("Always On", selected.always_on)}
-              </>
-            )}
-            <div className="mt-4 flex items-center justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setOpen(false)}>Close</Button>
-            </div>
-          </div>
-        </DialogContent>
+  {/* Details — scrolls silently */}
+  <div className="px-4 py-2 space-y-1 flex-1 min-h-0 overflow-y-auto appliance-scroll">
+    {selected && (
+      <>
+        {detailsRow("Brand", selected.brand)}
+        {detailsRow("Model Number", selected.model_number)}
+        {detailsRow("Category", selected.category)}
+        {detailsRow("Subcategory", selected.subcategory)}
+        {detailsRow("Power Type", selected.power_type)}
+        {detailsRow("Volts", selected.volts)}
+        {detailsRow("Watts", selected.watts)}
+        {detailsRow("Amps", selected.amps)}
+        {detailsRow("Always On", selected.always_on)}
+      </>
+    )}
+    <div className="mt-4 flex items-center justify-end gap-2">
+      <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
+        Close
+      </Button>
+    </div>
+  </div>
+</DialogContent>
+
+{/* Scoped hidden-scrollbar styles (only affect this page) */}
+<style jsx global>{`
+  .appliance-scroll {
+    -ms-overflow-style: none;      /* IE / Edge */
+    scrollbar-width: none;         /* Firefox */
+    overscroll-behavior: contain;  /* Prevent bounce on mobile */
+  }
+  .appliance-scroll::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+`}</style>
       </Dialog>
     </main>
   );
