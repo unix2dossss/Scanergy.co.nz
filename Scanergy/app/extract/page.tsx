@@ -240,10 +240,16 @@ export default function Page() {
   useEffect(() => {
     if (!data) return;
     const cat = data?.category ?? "4"
+    const sub = getSafeSubcategory(cat, data?.subcategory ?? null)
     setCategory(cat.trim());
 
-    const sub = getSafeSubcategory(cat, data?.subcategory ?? null)
+    if (data.subcategory !== sub) {
+      setData(prev => prev ? { ...prev, category: cat, subcategory: sub } : null);
+    }
+
     setSubCategory(sub)
+
+
   }, [data]);
 
   const updateField = (key: keyof ExtractionResult, value: any) => {
