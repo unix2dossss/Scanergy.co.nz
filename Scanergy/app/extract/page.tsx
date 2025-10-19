@@ -167,7 +167,7 @@ const getRowWhPerDay = (rowIdx: number, d: ExtractionResult | null) => {
 
   const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
   const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle) ?? 0;
-  const hrs = (d.hours_per_day ?? 1) || 1;
+  const hrs = (d.hours_per_day ?? 1) || 0;
 
   return watts * hrs; // Wh/day
 };
