@@ -189,7 +189,7 @@ export default function AppliancePortfolioPage() {
             </DialogTitle>
           </div>
 
-          <div className="overflow-y-auto flex-1 px-4 py-2 space-y-1">
+          <div className="flex-1 px-4 py-2 space-y-1">
             {selected && (
               <>
                 {detailsRow("Brand", selected.brand)}
