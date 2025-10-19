@@ -40,7 +40,6 @@ function voltagesHelper(appliancevoltage: any[]) {
         finalVoltages[i] = appliancevoltage[i]?.Voltage.voltage?.toString() || ""
         finalWatts[i] = appliancevoltage[i]?.watts?.toString() || ""
         finalAmps[i] = appliancevoltage[i]?.amps?.toString() || ""
-        // this line right here officer
         finalPowerTypes[i] = appliancevoltage[i]?.Voltage.isAC === true ? "AC" : appliancevoltage[i]?.Voltage.isAC === false ? "DC" : "—"
     }
     return { volts: finalVoltages, amps: finalAmps, watts: finalWatts, powertypes: finalPowerTypes }
