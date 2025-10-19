@@ -49,7 +49,7 @@ Voltage extraction:
 - DC: include all voltages (even if range or slash).
 e.g. 12/24 V DC → ["12","24"].
 - AC: include only the highest from range or list.
-e.g. 100–240 V AC → ["240"].
+e.g. 100-240 V AC → ["240"].
 - Single voltage: include it normally as a single-item array.
 
 Amp extraction (important):
@@ -96,7 +96,7 @@ Logo text (stylized word mark) even if not in a sentence.
 Retail price cards or shelf labels only if they clearly describe the same item.
 
 Positive cues:
-Capitalized single token or short phrase (1–2 words) e.g., “EcoSpot”, “Samsung”.
+Capitalized single token or short phrase (1-2 words) e.g., “EcoSpot”, “Samsung”.
 Appears verbatim on the packaging, card, or faceplate.
 Sits next to or above a model code.
 
