@@ -58,6 +58,10 @@ Amp extraction (important):
 - AC → take the amp value at the highest AC voltage (0.47 A at 240V).
 - If unclear or missing → null.
 
+Power and Surge factor extraction (important):
+- based on values that are provided, please estimate a power and surge factor for the appliance.
+- If there is a DC value included, set powerfactor to 1.
+
 Alignment:
 - volts, amps, and isac string list MUST have the same length and same order.
 
