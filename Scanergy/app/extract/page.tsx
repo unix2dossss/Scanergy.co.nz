@@ -167,7 +167,7 @@ const getRowWhPerDay = (rowIdx: number, d: ExtractionResult | null) => {
 
   const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
   const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle) ?? 0;
-  const hrs = (d.hours_per_day ?? 1) || 0;
+  const hrs = Number(d.hours_per_day ?? 0) || 0;
 
   return watts * hrs; // Wh/day
 };
@@ -219,11 +219,53 @@ export default function Page() {
 
         const obj: ExtractionResult = JSON.parse(text);
 
-        // Ensure advanced fields exist when loading older sessions
-        if (obj.power_factor === undefined) obj.power_factor = null;
-        if (obj.surge_factor === undefined) obj.surge_factor = null;
+        const num = (x: unknown) => {
+          if (x === null || x === undefined) return null;
+          const n = Number(String(x).replace(/[^\d.]/g, ""));
+          return Number.isFinite(n) ? n : null;
+        };
 
-        setData(obj);
+        function autofillExtractedPower(d: ExtractionResult): ExtractionResult {
+          const rows = Math.max(
+            d.volts?.length ?? 0,
+            d.amps?.length ?? 0,
+            d.watts?.length ?? 0,
+          );
+
+          for (let i = 0; i < rows; i++) {
+            const v0 = d.volts?.[i];
+            const a0 = d.amps?.[i];
+            const w0 = d.watts?.[i];
+
+            let V = num(v0);
+            let I = num(a0);
+            let P = num(w0);
+
+            if (P == null && V != null && I != null) P = V * I;
+            else if (I == null && V != null && P != null && V > 0) I = P / V;
+            else if (V == null && I != null && P != null && I > 0) V = P / I;
+
+            if ((v0 == null || v0 === "") && V != null) {
+              d.volts = Array.isArray(d.volts) ? [...d.volts] : [];
+              d.volts[i] = String(Math.round(V));
+            }
+            if ((a0 == null || a0 === "") && I != null) {
+              d.amps = Array.isArray(d.amps) ? [...d.amps] : [];
+              d.amps[i] = String(Number(I.toFixed(2)));
+            }
+            if ((w0 == null || w0 === "") && P != null) {
+              d.watts = Array.isArray(d.watts) ? [...d.watts] : [];
+              d.watts[i] = String(Number(P.toFixed(2)));
+            }
+          }
+
+          return d;
+        }
+
+        const filled = autofillExtractedPower({ ...obj });
+
+        sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(filled) }));
+        setData(filled);
 
         console.log("Extraction JSON (pretty):");
         Object.entries(obj).forEach(([key, value]) => {
@@ -585,7 +627,7 @@ export default function Page() {
                 <Label>Subcategory</Label>
                 <Select
                   // value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
-                  value = {getSafeSubcategory(category, subcategory)}
+                  value={getSafeSubcategory(category, subcategory)}
                   onValueChange={(val) => {
                     const sub = getSafeSubcategory(category, val)
                     setSubCategory(sub);
@@ -761,11 +803,9 @@ export default function Page() {
               />
             </div>
 
-            {typeof data?.hours_per_day === 'number' && (
-              <p className="text-xs text-muted-foreground w-full text-center mt-1">
-                ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground w-full text-center mt-1">
+              ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
+            </p>
 
             <Separator />
 
@@ -787,7 +827,7 @@ export default function Page() {
                   <Input
                     id="surgeFactor"
                     inputMode="decimal"
-                    placeholder="e.g. 1.20"
+                    placeholder="e.g. 3.50"
                     value={data?.surge_factor ?? ""}
                     onChange={(e) => updateField("surge_factor", sanitizeNum(e.target.value))}
                   />
