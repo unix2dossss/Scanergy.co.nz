@@ -189,6 +189,16 @@ export default function Page() {
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [fieldErrors, setFieldErrors] = useState<{
+      brand?: string;
+      model_number?: string;
+      hours_per_day?: string;
+      volts?: string[];
+      amps?: string[];
+      watts?: string[];
+      row?: string;
+    }>({});
+
   const updateArrayField = <K extends keyof ExtractionResult>(
     key: K,
     index: number,
@@ -303,7 +313,48 @@ export default function Page() {
     console.log(data)
   }
 
+  const validate = () => {
+      const errors: any = {};
+
+    if (!data?.brand?.trim()) errors.brand = "Brand is required";
+    if (!data?.model_number?.trim()) errors.model_number = "Model Number is required";
+    // if (!data?.category) errors.category = "Category is required";
+    // if (!data?.subcategory) errors.subcategory = "Subcategory is required";
+    // if (!data?.hours_per_day) errors.hours_per_day = "Hours per day is required";
+    
+    const ampserrors: string[] = [];
+    const voltserrors: string[] = [];
+    const wattserrors: string[] = [];
+
+    // fix for loop 
+    if(data?.volts && data.volts.length > 0){
+      for(let i=0;i<data.volts.length;i++){
+        if (!data?.amps?.[i] || data?.amps?.[i].trim() === "") ampserrors[i] = "Amps are required";
+        if (!data?.volts?.[i] || data?.volts?.[i].trim() === "") voltserrors[i] = "Volts are required";
+        if (!data?.watts?.[i] ||  data?.watts?.[i].trim() === "") wattserrors[i] = "Watts are required";
+      }
+    } else{
+      errors.row = "At least one power row is required";
+    }
+
+    if(ampserrors.length >0 || voltserrors.length>0 || wattserrors.length >0){
+       errors.amps = ampserrors;
+      errors.volts = voltserrors;
+      errors.watts = wattserrors;
+    }
+     
+    setFieldErrors(errors); 
+    return Object.keys(errors).length === 0;
+  }
+
   const handleSubmit = async () => {
+    const validatesubmit = validate()
+    if(!validatesubmit){ 
+      setErrorMessage("Error, please check above for missing fields.");
+      return;
+    }
+
+
     try {
       setLoading(true)
 
@@ -584,7 +635,11 @@ export default function Page() {
                 placeholder="e.g. Samsung"
                 value={data?.brand ?? ""}
                 onChange={(e) => updateField("brand", e.target.value)}
+                className={`${fieldErrors.brand ? "border-red-500" : ""}`} 
               />
+              {fieldErrors.brand && (
+              <p className="text-sm text-red-500">{fieldErrors.brand}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -594,7 +649,11 @@ export default function Page() {
                 placeholder="e.g. RT29K5035"
                 value={data?.model_number ?? ""}
                 onChange={(e) => updateField("model_number", e.target.value)}
+                className={`${fieldErrors.model_number ? "border-red-500" : ""}`} 
               />
+              {fieldErrors.model_number && (
+              <p className="text-sm text-red-500">{fieldErrors.model_number}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -610,7 +669,7 @@ export default function Page() {
                   updateField("subcategory", newSub)
                 }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className={`w-full`}>
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -622,6 +681,9 @@ export default function Page() {
                   <SelectItem value="4">Other</SelectItem>
                 </SelectContent>
               </Select>
+               {/* {fieldErrors.category && (
+              <p className="text-sm text-red-500">{fieldErrors.category}</p>
+              )} */}
             </div>
 
             {category && subcategories[category] && (
@@ -636,7 +698,7 @@ export default function Page() {
                     updateField("subcategory", sub);
                   }}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className={`w-full`}>
                     <SelectValue placeholder="Select subcategory" />
                   </SelectTrigger>
                   <SelectContent>
@@ -645,6 +707,9 @@ export default function Page() {
                     ))}
                   </SelectContent>
                 </Select>
+                  {/* {fieldErrors.subcategory && (
+              <p className="text-sm text-red-500">{fieldErrors.subcategory}</p>
+              )} */}
               </div>
             )}
 
@@ -684,6 +749,7 @@ export default function Page() {
                         inputMode="decimal"
                         value={sanitizeNum(data?.volts?.[i] ?? "")}
                         onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
+                         className={`${fieldErrors.volts?.[i] ? "border-red-500" : ""}`} 
                       />
                     </div>
 
@@ -692,6 +758,7 @@ export default function Page() {
                         inputMode="decimal"
                         value={sanitizeNum(data?.amps?.[i] ?? "")}
                         onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
+                        className={`${fieldErrors.amps?.[i] ? "border-red-500" : ""}`} 
                       />
                     </div>
 
@@ -710,7 +777,7 @@ export default function Page() {
                           )
                         }
                       >
-                        <SelectTrigger className="w-full text-xs h-8">
+                        <SelectTrigger className={`w-full text-xs h-8`}>
                           <SelectValue placeholder="Unsure" />
                         </SelectTrigger>
                         <SelectContent>
@@ -727,6 +794,7 @@ export default function Page() {
                           inputMode="decimal"
                           value={sanitizeNum(data?.watts?.length === 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
                           onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
+                          className={`${fieldErrors.watts?.[i] ? "border-red-500" : ""}`} 
                         />
                       </div>
 
@@ -760,13 +828,21 @@ export default function Page() {
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">surge factor</span>
                     </div>
                   </div>
+                  {fieldErrors.row && (<p className="text-sm text-red-500">
+                      {fieldErrors.row}
+                      </p>)}
                   </Card>
                 ))
               ) : (
-                <div className="text-xs text-muted-foreground mt-4">
+                <div className="text-xs text-muted-foreground mt-4 text-red-500">
                   No power data detected yet click <span className="font-medium">Add row</span> to input voltage, amperage, AC/DC type, and wattage.
                 </div>
               )}
+
+
+
+
+
             </div>
 
             {/* Hours per day (inline) */}
@@ -774,7 +850,7 @@ export default function Page() {
               <Label htmlFor="hoursPerDay" className="text-sm font-medium whitespace-nowrap">
                 Hours/Day
               </Label>
-
+              
               <Slider
                 id="hoursPerDay"
                 min={0}
@@ -802,13 +878,17 @@ export default function Page() {
                     if (!isNaN(num)) updateField('hours_per_day', num);
                   }
                 }}
-                onBlur={() => {
+                onBlur={(e) => {
+                  if(e.target.value === '' || e.target.value === '.') updateField('hours_per_day', 0);
+                
                   const val = Number(data?.hours_per_day);
+                  
                   if (isNaN(val) || val < 0) updateField('hours_per_day', 0);
                   else if (val > 24) updateField('hours_per_day', 24);
                 }}
               />
-            </div>
+              </div>
+
 
             <p className="text-xs text-muted-foreground w-full text-center mt-1">
               ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day

@@ -33,7 +33,7 @@ export async function insertAppliance(
     powerfactor: powerFactor,
   };
 
-  const { data, error } = await supabase.rpc('insert_to_database', payload);
+  const { data, error } = await supabase.rpc('multimetrics_final', payload);
   if (error) throw error;
   return data;
 }
