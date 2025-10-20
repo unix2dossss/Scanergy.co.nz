@@ -29,11 +29,3 @@ export function getImages(image_path: string, user_id: string) {
         throw err
     }
 }
-// export async function getApplianceVoltage(appliance_id: number) {
-//     const applianceVoltage = await supabase.from("ApplianceVoltage").select("*").eq("applianceID", appliance_id)
-//     return applianceVoltage
-// }
-
-// export async function getVoltage(voltage_id: number) {
-//     const voltage = await supabase.from("Voltage").select("*").eq("voltageID", voltage_id)
-// }

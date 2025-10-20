@@ -52,7 +52,7 @@ export async function extractionToDatabase(extraction: any, userId: string, supa
 
         let watts;
         if (extraction.watts != null) {
-            watts = [parseInt(extraction.watts)];
+            watts = extraction.watts.map((a: string) => parseFloat(a));
         } else {
             watts = null
         }
@@ -64,8 +64,22 @@ export async function extractionToDatabase(extraction: any, userId: string, supa
             amps = null
         }
 
+        let power_factor;
+        if (extraction.power_factor != null) {
+            power_factor = extraction.power_factor.map((a: string) => parseFloat(a));
+        } else {
+            power_factor = null
+        }
+
+        let surge_factor;
+        if (extraction.surge_factor != null) {
+            surge_factor = extraction.surge_factor.map((a: string) => parseFloat(a));
+        } else {
+            surge_factor = null
+        }
+
         // call repo method
-        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, supabaseImagePath, isAc,  volts, watts, amps, userId)
+        const appliance = await insertAppliance(extraction.model_number, extraction.brand, category, subCategory, supabaseImagePath, isAc, extraction.hours_per_day, volts, watts, amps, userId, power_factor, surge_factor)
 
 
         return { appliance }
