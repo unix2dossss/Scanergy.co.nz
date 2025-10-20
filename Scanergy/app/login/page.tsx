@@ -144,7 +144,7 @@ function AuthTabs() {
     if (!getSignUpForm.username) errors.username = "Email is required";
     if (!getSignUpForm.password) errors.password = "Password is required";
     if (!getSignUpForm.confirmpassword) errors.confirmpassword = "Confirm your password";
-    if (!getTerms) errors.terms = "Please tick terms and service";
+    if (!getTerms) errors.terms = "Please accept the terms and conditions to continue";
     else if (getSignUpForm.confirmpassword !== getSignUpForm.password) {
       errors.confirmpassword = "Passwords do not match";
     }
