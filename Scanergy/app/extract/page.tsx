@@ -350,7 +350,7 @@ export default function Page() {
   const handleSubmit = async () => {
     const validatesubmit = validate()
     if(!validatesubmit){ 
-      setErrorMessage("Error, please try again.");
+      setErrorMessage("Error, please check above for missing fields.");
       return;
     }
 
@@ -890,6 +890,12 @@ export default function Page() {
             <p className="text-xs text-muted-foreground w-full text-center mt-1">
               ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
             </p>
+              <div className="flex justify-center w-full">
+                  {fieldErrors.hours_per_day && (<p className="text-sm text-red-500">
+                      {fieldErrors.hours_per_day}
+                      </p>)}
+              </div>
+             
           </CardContent>
         </Card>
 
