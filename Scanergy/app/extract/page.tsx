@@ -489,8 +489,10 @@ export default function Page() {
         amps: [...(prev.amps ?? [])],
         isac: [...(prev.isac ?? [])],
         watts: [...(prev.watts ?? [])],
+        power_factor: [...(prev.watts ?? [])],
+        surge_factor: [...(prev.watts ?? [])],
       };
-      [next.volts, next.amps, next.isac, next.watts].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
+      [next.volts, next.amps, next.isac, next.watts, next.power_factor, next.surge_factor].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
       persist(next);
       return next;
     });
@@ -662,17 +664,19 @@ export default function Page() {
                   Add row
                 </Button>
               </div>
-              {(data?.volts && data.volts.length > 0) && (
-                <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground mt-4">
-                  <div className="col-span-4">Voltage (V)</div>
-                  <div className="col-span-4">Amps (A)</div>
-                  <div className="col-span-4">AC / DC</div>
-                  <div className="col-span-4">Watts (W)</div>
-                  <div className="col-span-1"></div>
-                </div>
-              )}
+
               {rowCount > 0 ? (
                 Array.from({ length: rowCount }).map((_, i) => (
+                <Card className="p-3" key={i}>
+                {(data?.volts && data.volts.length > 0) && (
+                <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground">
+                  <div className="col-span-4">Volts (V)</div>
+                  <div className="col-span-4">Amps (A)</div>
+                  <div className="col-span-5">AC / DC</div>
+                  <div className="col-span-4">Watts (W)</div>
+                  <div className="col-span-1"><Trash2 className="h-4 w-4 hover:text-red-500" aria-label={`Remove row ${i + 1}`} onClick={() => removePowerRow(setData, i)}/></div>
+                </div>
+                )}
                   <div key={i} className="grid grid-cols-18 gap-2 items-start">
                     {/* Volts */}
                     <div className="col-span-4 relative">
@@ -681,7 +685,6 @@ export default function Page() {
                         value={sanitizeNum(data?.volts?.[i] ?? "")}
                         onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
                     </div>
 
                     <div className="col-span-4 relative">
@@ -690,10 +693,9 @@ export default function Page() {
                         value={sanitizeNum(data?.amps?.[i] ?? "")}
                         onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
                     </div>
 
-                    <div className="col-span-4">
+                    <div className="col-span-5">
                       <Select
                         value={
                           (data?.isac?.[i] === true && "AC") ||
@@ -719,14 +721,13 @@ export default function Page() {
                       </Select>
                     </div>
 
-                    <div className="col-span-4">
+                    <div className="col-span-5">
                       <div className="relative">
                         <Input
                           inputMode="decimal"
                           value={sanitizeNum(data?.watts?.length === 1 ? data?.watts?.[0] : data?.watts?.[i] ?? "")}
                           onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
                       </div>
 
                       {/* Computed preview: Wh/day */}
@@ -740,20 +741,26 @@ export default function Page() {
                       })()}
                     </div>
 
-                    {/* Remove row */}
-                    <div className="col-span-2 flex items-center justify-end">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Remove row ${i + 1}`}
-                        onClick={() => removePowerRow(setData, i)}
-                        className="h-8 w-8"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                    {/* Power Factor */}
+                    <div className="col-span-9 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={data?.power_factor?.[i] ?? ""}
+                        onChange={(e) => updateArrayField("power_factor", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">power factor</span>
+                    </div>
+                    {/* Surge Factor */}
+                    <div className="col-span-9 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={data?.surge_factor?.[i] ?? ""}
+                        onChange={(e) => updateArrayField("surge_factor", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">surge factor</span>
                     </div>
                   </div>
+                  </Card>
                 ))
               ) : (
                 <div className="text-xs text-muted-foreground mt-4">
@@ -806,38 +813,6 @@ export default function Page() {
             <p className="text-xs text-muted-foreground w-full text-center mt-1">
               ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
             </p>
-
-            <Separator />
-
-            {/* Advanced fields (always editable) */}
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label htmlFor="powerFactor">Power Factor</Label>
-                  <Input
-                    id="powerFactor"
-                    inputMode="decimal"
-                    placeholder="e.g. 0.80"
-                    value={data?.power_factor ?? ""}
-                    onChange={(e) => updateField("power_factor", sanitizeNum(e.target.value))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="surgeFactor">Surge Factor</Label>
-                  <Input
-                    id="surgeFactor"
-                    inputMode="decimal"
-                    placeholder="e.g. 3.50"
-                    value={data?.surge_factor ?? ""}
-                    onChange={(e) => updateField("surge_factor", sanitizeNum(e.target.value))}
-                  />
-                </div>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                These parameters require advanced calculations. Adjust only if you understand their impact.
-              </p>
-            </div>
-
           </CardContent>
         </Card>
 
