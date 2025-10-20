@@ -111,13 +111,13 @@ FIELDS TO EXTRACT (exactly these keys):
 - watts: string[] | null
 - frequency: string | null
 - isac: boolean[] | null
-- power_factor: number[] | null
-- surge_factor: number[] | null
+- power_factor: string[] | null
+- surge_factor: string[] | null
 
 SURGE & POWER FACTOR CALCULATION (apply per index i; align with volts[i], amps[i], isac[i]):
 
 General:
-- Always return numeric arrays power_factor[] and surge_factor[] with the same length/order as volts[] and amps[].
+- Always return number string arrays power_factor[] and surge_factor[] with the same length/order as volts[] and amps[].
 - Round to 2 decimal places. Clamp power_factor to [0.30, 1.00]. Minimum surge_factor is 1.00.
 - If a calculation requires a value that is not visible on the label, do NOT invent it. In that case, use the category-based defaults below.
 
