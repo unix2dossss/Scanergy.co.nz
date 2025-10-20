@@ -751,7 +751,6 @@ export default function Page() {
                         onChange={(e) => updateArrayField("volts", i, sanitizeNum(e.target.value))}
                          className={`${fieldErrors.volts?.[i] ? "border-red-500" : ""}`} 
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
                     </div>
 
                     <div className="col-span-4 relative">
@@ -761,7 +760,6 @@ export default function Page() {
                         onChange={(e) => updateArrayField("amps", i, sanitizeNum(e.target.value))}
                         className={`${fieldErrors.amps?.[i] ? "border-red-500" : ""}`} 
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
                     </div>
 
                     <div className="col-span-5">
@@ -798,7 +796,6 @@ export default function Page() {
                           onChange={(e) => updateArrayField("watts", i, sanitizeNum(e.target.value))}
                           className={`${fieldErrors.watts?.[i] ? "border-red-500" : ""}`} 
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
                       </div>
 
                       {/* Computed preview: Wh/day */}
@@ -821,9 +818,6 @@ export default function Page() {
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">power factor</span>
                     </div>
-
-                    
-
                     {/* Surge Factor */}
                     <div className="col-span-9 relative">
                       <Input
@@ -862,7 +856,7 @@ export default function Page() {
                 min={0}
                 max={24}
                 step={1}
-                className="flex-1 max-w-[240px] w-full"
+                className="flex-1 max-w-[240px]"
                 value={[Math.min(24, Math.max(0, Number(data?.hours_per_day ?? 0)))]}
                 onValueChange={([v]) => updateField('hours_per_day', v)}
                 aria-label="Hours per day"
@@ -893,50 +887,9 @@ export default function Page() {
               </div>
 
 
-            {typeof data?.hours_per_day === 'number' && (
-              <p className="text-xs text-muted-foreground w-full text-center mt-1">
-                ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
-              </p>
-            )}
-            
-            <div className="flex justify-center">
-               {fieldErrors.hours_per_day && (
-              <p className="text-sm text-red-500 items-center">{fieldErrors.hours_per_day}</p>
-              )}
-              </div>
-            
-             
-            <Separator />
-
-            {/* Advanced fields (always editable) */}
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label htmlFor="powerFactor">Power Factor</Label>
-                  <Input
-                    id="powerFactor"
-                    inputMode="decimal"
-                    placeholder="e.g. 0.80"
-                    value={data?.power_factor ?? ""}
-                    onChange={(e) => updateField("power_factor", sanitizeNum(e.target.value))}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="surgeFactor">Surge Factor</Label>
-                  <Input
-                    id="surgeFactor"
-                    inputMode="decimal"
-                    placeholder="e.g. 1.20"
-                    value={data?.surge_factor ?? ""}
-                    onChange={(e) => updateField("surge_factor", sanitizeNum(e.target.value))}
-                  />
-                </div>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                These parameters require advanced calculations. Adjust only if you understand their impact.
-              </p>
-            </div>
-
+            <p className="text-xs text-muted-foreground w-full text-center mt-1">
+              ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
+            </p>
           </CardContent>
         </Card>
 
