@@ -320,7 +320,7 @@ export default function Page() {
     if (!data?.model_number?.trim()) errors.model_number = "Model Number is required";
     // if (!data?.category) errors.category = "Category is required";
     // if (!data?.subcategory) errors.subcategory = "Subcategory is required";
-    if (!data?.hours_per_day) errors.hours_per_day = "Hours per day is required";
+    // if (!data?.hours_per_day) errors.hours_per_day = "Hours per day is required";
     
     const ampserrors: string[] = [];
     const voltserrors: string[] = [];
@@ -878,8 +878,11 @@ export default function Page() {
                     if (!isNaN(num)) updateField('hours_per_day', num);
                   }
                 }}
-                onBlur={() => {
+                onBlur={(e) => {
+                  if(e.target.value === '' || e.target.value === '.') updateField('hours_per_day', 0);
+                
                   const val = Number(data?.hours_per_day);
+                  
                   if (isNaN(val) || val < 0) updateField('hours_per_day', 0);
                   else if (val > 24) updateField('hours_per_day', 24);
                 }}
@@ -890,12 +893,6 @@ export default function Page() {
             <p className="text-xs text-muted-foreground w-full text-center mt-1">
               ~{Math.round(((Number(data?.hours_per_day ?? 0) / 24) * 100))}% of the day
             </p>
-              <div className="flex justify-center w-full">
-                  {fieldErrors.hours_per_day && (<p className="text-sm text-red-500">
-                      {fieldErrors.hours_per_day}
-                      </p>)}
-              </div>
-             
           </CardContent>
         </Card>
 
