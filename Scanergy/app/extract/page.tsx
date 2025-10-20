@@ -47,8 +47,8 @@ type ExtractionResult = {
   power_type: boolean[] | null;
 
   // Advanced fields (now always editable)
-  power_factor: string | null;
-  surge_factor: string | null;
+  power_factor: string[] | null;
+  surge_factor: string[] | null;
 };
 
 const subcategories: Record<string, string[]> = {
