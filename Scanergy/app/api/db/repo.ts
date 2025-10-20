@@ -12,8 +12,8 @@ export async function insertAppliance(
   watts?: number[] | null,
   amps?: number[] | null,
   userId?: string,
-  surgeFactor?: number[] | null,
-  powerFactor?: number[] | null
+  surgeFactor?: string[] | null,
+  powerFactor?: string[] | null
 ) {
   const payload = {
     model,
@@ -28,9 +28,9 @@ export async function insertAppliance(
     watts: watts ?? null,
     amps,
     //change to surgeFactor once FE is done
-    surgefactor: [1, 2, 3],
+    surgefactor: surgeFactor,
     //change to powerFactor once FE is done
-    powerfactor: [1, 2, 3],
+    powerfactor: powerFactor,
   };
 
   const { data, error } = await supabase.rpc('insert_to_database', payload);
