@@ -43,12 +43,12 @@ type ExtractionResult = {
   frequency: string | null;
   other_markings: string[];
   /*always_on: boolean;*/
-  hours_per_day: number | null;
-  power_type: "AC" | "DC" | null;
+  hours_per_day: number | 0;
+  power_type: boolean[] | null;
 
   // Advanced fields (now always editable)
-  power_factor: string | null;
-  surge_factor: string | null;
+  power_factor: string[] | null;
+  surge_factor: string[] | null;
 };
 
 const subcategories: Record<string, string[]> = {
@@ -76,6 +76,23 @@ const defaultSubCategory: Record<number, number> = {
   4: 8,
   5: 17,
   6: 18
+}
+
+function getSafeSubcategory(category: string, subcategory: string | null): string {
+  const allowedSubs = subcategories[category];
+  if (!allowedSubs || allowedSubs.length === 0) {
+    return "Other";
+  }
+
+  if (subcategory && allowedSubs.includes(subcategory)) {
+    return subcategory;
+  }
+
+  const defaultSubId = defaultSubCategory[parseInt(category)];
+  const defaultSubName = subCategoriesMap[defaultSubId];
+  return defaultSubName && allowedSubs.includes(defaultSubName)
+    ? defaultSubName
+    : allowedSubs[0];
 }
 
 function Segmented({
@@ -150,7 +167,7 @@ const getRowWhPerDay = (rowIdx: number, d: ExtractionResult | null) => {
 
   const wattsSingle = toNum(d.watts?.length === 1 ? d.watts?.[0] : undefined);
   const watts = toNum(d.watts?.[rowIdx] ?? wattsSingle) ?? 0;
-  const hrs = (d.hours_per_day ?? 1) || 1;
+  const hrs = Number(d.hours_per_day ?? 0) || 0;
 
   return watts * hrs; // Wh/day
 };
@@ -212,11 +229,53 @@ export default function Page() {
 
         const obj: ExtractionResult = JSON.parse(text);
 
-        // Ensure advanced fields exist when loading older sessions
-        if (obj.power_factor === undefined) obj.power_factor = null;
-        if (obj.surge_factor === undefined) obj.surge_factor = null;
+        const num = (x: unknown) => {
+          if (x === null || x === undefined) return null;
+          const n = Number(String(x).replace(/[^\d.]/g, ""));
+          return Number.isFinite(n) ? n : null;
+        };
 
-        setData(obj);
+        function autofillExtractedPower(d: ExtractionResult): ExtractionResult {
+          const rows = Math.max(
+            d.volts?.length ?? 0,
+            d.amps?.length ?? 0,
+            d.watts?.length ?? 0,
+          );
+
+          for (let i = 0; i < rows; i++) {
+            const v0 = d.volts?.[i];
+            const a0 = d.amps?.[i];
+            const w0 = d.watts?.[i];
+
+            let V = num(v0);
+            let I = num(a0);
+            let P = num(w0);
+
+            if (P == null && V != null && I != null) P = V * I;
+            else if (I == null && V != null && P != null && V > 0) I = P / V;
+            else if (V == null && I != null && P != null && I > 0) V = P / I;
+
+            if ((v0 == null || v0 === "") && V != null) {
+              d.volts = Array.isArray(d.volts) ? [...d.volts] : [];
+              d.volts[i] = String(Math.round(V));
+            }
+            if ((a0 == null || a0 === "") && I != null) {
+              d.amps = Array.isArray(d.amps) ? [...d.amps] : [];
+              d.amps[i] = String(Number(I.toFixed(2)));
+            }
+            if ((w0 == null || w0 === "") && P != null) {
+              d.watts = Array.isArray(d.watts) ? [...d.watts] : [];
+              d.watts[i] = String(Number(P.toFixed(2)));
+            }
+          }
+
+          return d;
+        }
+
+        const filled = autofillExtractedPower({ ...obj });
+
+        sessionStorage.setItem("extractionResult", JSON.stringify({ output_text: JSON.stringify(filled) }));
+        setData(filled);
 
         console.log("Extraction JSON (pretty):");
         Object.entries(obj).forEach(([key, value]) => {
@@ -231,11 +290,18 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
+    if (!data) return;
     const cat = data?.category ?? "4"
+    const sub = getSafeSubcategory(cat, data?.subcategory ?? null)
     setCategory(cat.trim());
 
-    const sub = data?.subcategory ?? null
+    if (data.subcategory !== sub) {
+      setData(prev => prev ? { ...prev, category: cat, subcategory: sub } : null);
+    }
+
     setSubCategory(sub)
+
+
   }, [data]);
 
   const updateField = (key: keyof ExtractionResult, value: any) => {
@@ -448,7 +514,7 @@ export default function Page() {
         frequency: null,
         other_markings: [],
         /*always_on: false,*/
-        hours_per_day: null,
+        hours_per_day: 0,
         power_type: null,
         power_factor: null,
         surge_factor: null,
@@ -474,8 +540,10 @@ export default function Page() {
         amps: [...(prev.amps ?? [])],
         isac: [...(prev.isac ?? [])],
         watts: [...(prev.watts ?? [])],
+        power_factor: [...(prev.watts ?? [])],
+        surge_factor: [...(prev.watts ?? [])],
       };
-      [next.volts, next.amps, next.isac, next.watts].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
+      [next.volts, next.amps, next.isac, next.watts, next.power_factor, next.surge_factor].forEach(arr => { if (arr && arr.length > idx) (arr as any).splice(idx, 1); });
       persist(next);
       return next;
     });
@@ -595,10 +663,10 @@ export default function Page() {
                 onValueChange={(val) => {
                   setCategory(val)
                   updateField("category", val)
-                  const newSub = defaultSubCategory[parseInt(val)]
-                  const newSubVal = subCategoriesMap[newSub]
-                  setSubCategory(newSubVal)
-                  updateField("subcategory", newSubVal)
+                  const newSub = getSafeSubcategory(val, data?.subcategory ?? null)
+                  // const newSubVal = subCategoriesMap[newSub]
+                  setSubCategory(newSub)
+                  updateField("subcategory", newSub)
                 }}
               >
                 <SelectTrigger className={`w-full`}>
@@ -622,10 +690,12 @@ export default function Page() {
               <div className="space-y-2">
                 <Label>Subcategory</Label>
                 <Select
-                  value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
+                  // value={subcategory ?? subCategoriesMap[defaultSubCategory[parseInt(category)]]}
+                  value={getSafeSubcategory(category, subcategory)}
                   onValueChange={(val) => {
-                    setSubCategory(val);
-                    updateField("subcategory", val);
+                    const sub = getSafeSubcategory(category, val)
+                    setSubCategory(sub);
+                    updateField("subcategory", sub);
                   }}
                 >
                   <SelectTrigger className={`w-full`}>
@@ -659,17 +729,19 @@ export default function Page() {
                   Add row
                 </Button>
               </div>
-              {(data?.volts && data.volts.length > 0) && (
-                <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground mt-4">
-                  <div className="col-span-4">Voltage (V)</div>
-                  <div className="col-span-4">Amps (A)</div>
-                  <div className="col-span-4">AC / DC</div>
-                  <div className="col-span-4">Watts (W)</div>
-                  <div className="col-span-1"></div>
-                </div>
-              )}
+
               {rowCount > 0 ? (
                 Array.from({ length: rowCount }).map((_, i) => (
+                <Card className="p-3" key={i}>
+                {(data?.volts && data.volts.length > 0) && (
+                <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground">
+                  <div className="col-span-4">Volts (V)</div>
+                  <div className="col-span-4">Amps (A)</div>
+                  <div className="col-span-5">AC / DC</div>
+                  <div className="col-span-4">Watts (W)</div>
+                  <div className="col-span-1"><Trash2 className="h-4 w-4 hover:text-red-500" aria-label={`Remove row ${i + 1}`} onClick={() => removePowerRow(setData, i)}/></div>
+                </div>
+                )}
                   <div key={i} className="grid grid-cols-18 gap-2 items-start">
                     {/* Volts */}
                     <div className="col-span-4 relative">
@@ -680,10 +752,6 @@ export default function Page() {
                          className={`${fieldErrors.volts?.[i] ? "border-red-500" : ""}`} 
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">V</span>
-                      {/* {fieldErrors.volts && (
-                      <p className="text-sm text-red-500">{fieldErrors.volts}</p>
-                      )} */}
-
                     </div>
 
                     <div className="col-span-4 relative">
@@ -694,12 +762,9 @@ export default function Page() {
                         className={`${fieldErrors.amps?.[i] ? "border-red-500" : ""}`} 
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">A</span>
-                       {/* {fieldErrors.amps && (
-                      <p className="text-sm text-red-500">{fieldErrors.amps}</p>
-                      )} */}
                     </div>
 
-                    <div className="col-span-4">
+                    <div className="col-span-5">
                       <Select
                         value={
                           (data?.isac?.[i] === true && "AC") ||
@@ -723,12 +788,9 @@ export default function Page() {
                           <SelectItem value="unknown">—</SelectItem>
                         </SelectContent>
                       </Select>
-                      {/* {fieldErrors.isac && (
-                      <p className="text-sm text-red-500">{fieldErrors.isac}</p>
-                      )} */}
                     </div>
 
-                    <div className="col-span-4">
+                    <div className="col-span-5">
                       <div className="relative">
                         <Input
                           inputMode="decimal"
@@ -737,9 +799,6 @@ export default function Page() {
                           className={`${fieldErrors.watts?.[i] ? "border-red-500" : ""}`} 
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">W</span>
-                         {/* {fieldErrors.watts && (
-                        <p className="text-sm text-red-500">{fieldErrors.watts}</p>
-                        )} */}
                       </div>
 
                       {/* Computed preview: Wh/day */}
@@ -753,24 +812,32 @@ export default function Page() {
                       })()}
                     </div>
 
-                    {/* Remove row */}
-                    <div className="col-span-2 flex items-center justify-end">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Remove row ${i + 1}`}
-                        onClick={() => removePowerRow(setData, i)}
-                          className="h-8 w-8"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                    {/* Power Factor */}
+                    <div className="col-span-9 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={data?.power_factor?.[i] ?? ""}
+                        onChange={(e) => updateArrayField("power_factor", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">power factor</span>
                     </div>
 
-                    {fieldErrors.row && (<p className="text-sm text-red-500">
+                    
+
+                    {/* Surge Factor */}
+                    <div className="col-span-9 relative">
+                      <Input
+                        inputMode="decimal"
+                        value={data?.surge_factor?.[i] ?? ""}
+                        onChange={(e) => updateArrayField("surge_factor", i, sanitizeNum(e.target.value))}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">surge factor</span>
+                    </div>
+                  </div>
+                  {fieldErrors.row && (<p className="text-sm text-red-500">
                       {fieldErrors.row}
                       </p>)}
-                  </div>
+                  </Card>
                 ))
               ) : (
                 <div className="text-xs text-muted-foreground mt-4 text-red-500">
@@ -792,22 +859,22 @@ export default function Page() {
               
               <Slider
                 id="hoursPerDay"
-                min={1}
+                min={0}
                 max={24}
                 step={1}
                 className="flex-1 max-w-[240px] w-full"
-                value={[Math.min(24, Math.max(1, Number(data?.hours_per_day ?? 1)))]}
+                value={[Math.min(24, Math.max(0, Number(data?.hours_per_day ?? 0)))]}
                 onValueChange={([v]) => updateField('hours_per_day', v)}
                 aria-label="Hours per day"
               />
 
               <input
                 type="number"
-                min={1}
+                min={0}
                 max={24}
                 className="py-0.5 text-xs rounded-full border bg-background text-center
              appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                value={data?.hours_per_day ?? 1}
+                value={data?.hours_per_day ?? 0}
                 onChange={(e) => {
                   const val = e.target.value;
                   if (val === '') {
@@ -819,7 +886,7 @@ export default function Page() {
                 }}
                 onBlur={() => {
                   const val = Number(data?.hours_per_day);
-                  if (isNaN(val) || val < 1) updateField('hours_per_day', 1);
+                  if (isNaN(val) || val < 0) updateField('hours_per_day', 0);
                   else if (val > 24) updateField('hours_per_day', 24);
                 }}
               />

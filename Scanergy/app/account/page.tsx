@@ -67,7 +67,7 @@ export default async function AccountPage({
       <ArrowLeft className="h-4 w-4" />
     </Link>
 
-    <h1 className="ml-1 text-lg font-semibold tracking-tight">Account</h1>
+    <h1 className="ml-1 text-lg font-semibold tracking-tight">Account Settings</h1>
 
     <div className="ml-auto">
       <ProfileMenu initialEmail={initialEmail} initialFullName={initialFullName} />
