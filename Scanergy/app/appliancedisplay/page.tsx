@@ -24,6 +24,9 @@ type ApplianceType = {
   volts: string;
   watts: string;
   amps: string;
+  wattHours: string;
+  powerFactor: string;
+  surgeFactor: string;
   always_on: boolean;
   image_url: string | null;
   created_at: string;
