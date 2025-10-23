@@ -7,7 +7,7 @@ export async function getAppliancesMapped(user_id: string) {
     const data = await getAppliances(user_id)
 
     return (data || []).map((a: any) => {
-        const { volts, amps, watts, powertypes } = voltagesHelper(a.ApplianceVoltage || [])
+        const { volts, amps, watts, powertypes, pf, sf } = voltagesHelper(a.ApplianceVoltage || [])
         const { category, subcategory } = mapCategoryAndSubcategory(a.categoryID, a.subCategoryID)
         console.log(volts, amps, watts, powertypes)
         return {
@@ -21,7 +21,10 @@ export async function getAppliancesMapped(user_id: string) {
             volts: volts,
             watts: watts,
             amps: amps,
+            wattHours: a.wattHours,
             always_on: false,
+            powerFactor: pf,
+            surgeFactor: sf,
             image_url: getImages(a.applianceImage.toString(), user_id),
             // idk if we need this
             created_at: new Date().toISOString()
@@ -34,6 +37,8 @@ function voltagesHelper(appliancevoltage: any[]) {
     const finalWatts: string[] = []
     const finalAmps: string[] = []
     const finalPowerTypes: string[] = []
+    const finalPowerFactor: string[] = []
+    const finalSurgeFactor: string[] = []
     
 
     for (let i = 0; i < appliancevoltage.length; i++) {
@@ -41,8 +46,10 @@ function voltagesHelper(appliancevoltage: any[]) {
         finalWatts[i] = appliancevoltage[i]?.watts?.toString() || ""
         finalAmps[i] = appliancevoltage[i]?.amps?.toString() || ""
         finalPowerTypes[i] = appliancevoltage[i]?.Voltage.isAC === true ? "AC" : appliancevoltage[i]?.Voltage.isAC === false ? "DC" : "—"
+        finalPowerFactor[i] = appliancevoltage[i]?.powerFactor ?? "—"
+        finalSurgeFactor[i] = appliancevoltage[i]?.surgeFactor ?? "—"
     }
-    return { volts: finalVoltages, amps: finalAmps, watts: finalWatts, powertypes: finalPowerTypes }
+    return { volts: finalVoltages, amps: finalAmps, watts: finalWatts, powertypes: finalPowerTypes, pf: finalPowerFactor, sf: finalSurgeFactor }
 }
 
 const categories: Record<number, string> = {

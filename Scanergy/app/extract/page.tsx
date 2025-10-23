@@ -733,7 +733,7 @@ export default function Page() {
               {rowCount > 0 ? (
                 Array.from({ length: rowCount }).map((_, i) => (
                 <Card className="p-3" key={i}>
-                {(data?.volts && data.volts.length > 0) && (
+                {(data?.volts && data.volts.length > 0 || data?.watts && data.watts.length > 0 || data?.amps && data.amps.length > 0) && (
                 <div className="grid grid-cols-18 gap-2 text-xs text-muted-foreground">
                   <div className="col-span-4">Volts (V)</div>
                   <div className="col-span-4">Amps (A)</div>

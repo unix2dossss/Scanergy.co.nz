@@ -24,6 +24,9 @@ type ApplianceType = {
   volts: string;
   watts: string;
   amps: string;
+  wattHours: string;
+  powerFactor: string;
+  surgeFactor: string;
   always_on: boolean;
   image_url: string | null;
   created_at: string;
@@ -209,7 +212,10 @@ export default function AppliancePortfolioPage() {
         {detailsRow("Volts", selected.volts)}
         {detailsRow("Watts", selected.watts)}
         {detailsRow("Amps", selected.amps)}
+        {detailsRow("Wh/Day", selected.wattHours)}
         {detailsRow("Always On", selected.always_on)}
+        {detailsRow("Power Factor", selected.powerFactor)}
+        {detailsRow("Surge Factor", selected.surgeFactor)}
       </>
     )}
     <div className="mt-4 flex items-center justify-end gap-2">
