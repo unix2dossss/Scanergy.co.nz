@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { LogIn } from './loginLogic'
 
 export async function POST(req: Request) {
   try {
@@ -13,12 +14,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const supabase = await createClient();
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: userEmail,
-      password: userPassword,
-    });
+    const { data, error } = await LogIn(userEmail, userPassword)
 
     if (error || !data?.session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

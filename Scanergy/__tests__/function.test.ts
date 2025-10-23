@@ -1,6 +1,9 @@
 import { getAppliances } from '../app/api/appliances/repo'
 import{ insertAppliance } from '../app/api/db/repo'
 import { createClient } from "@supabase/supabase-js";
+import { openAIExtraction } from '../app/api/openai/openAILogic'
+import { LogIn } from '../app/api/login/loginLogic'
+import fs from "fs"
 
 export const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!, 
@@ -30,12 +33,6 @@ describe('getAppliances integration test', () => {
     }
   })
 })
-
-// describe('upload image to supabase', () => {
-//   it('inserts an image to supabase', async () => {
-
-//   })
-// })
 
 describe('insertAppliances integration test', () => {
   it('inserts and fetches appliance', async () => {
@@ -75,3 +72,55 @@ describe('insertAppliances integration test', () => {
     expect(result.voltageIDs.length).toBe(volts.length)
   })
 })
+
+// describe('open AI integration test', () => {
+//     it('tests an image to check it extracts', async () => {
+//         const imagePath = "./testImages/20250101_150452.jpeg";
+        
+//         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+//         const resp = await openAIExtraction(`data:image/jpeg;base64,${base64Img}`)
+        
+//         const outputText = resp.output_text ??
+//         resp.output?.[0]?.content?.[0]?.text ??
+//         null
+
+//         if (outputText) {
+//             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+//             const parsed = JSON.parse(jsonString);
+//             expect(parsed.brand).toBe("CAMEC")
+//             expect(parsed.model_number).toBe("041834")
+//             expect(parsed.volts).toEqual(["240"])
+//             expect(parsed.watts).toEqual(["850"])
+//         } else {
+//             console.log("No output");
+//         }
+
+//     }, 30000)
+// })
+
+// describe('login test', () => {
+//     it('tests the login function with a correct password and username', async () => {
+//         const email = 'integrationtest@gmail.com'
+//         const password = 'password1'
+//         const { data, error } = await LogIn(email, password)
+
+//         expect(error).toBeNull();
+//         expect(data).toBeDefined();
+//         expect(data?.user?.email).toBe(email);
+//         expect(data?.session?.access_token).toBeTruthy();
+
+//     })
+// })
+
+// describe('login test wrong username', () => {
+//     it('tests the login function with a wrong username', async () => {
+
+//     } )
+// })
+
+// describe('login test wrong password', () => {
+//     it('tests the login function with a wrong username', async () => {
+        
+//     } )
+// })
