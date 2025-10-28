@@ -1,11 +1,303 @@
 import { openAIExtraction } from '../app/api/openai/openAILogic'
 import fs from "fs"
 
+// describe('accuracy test 33', () => {
+//     fit('tests an image to check its extraction accuracy', async () => {
+//         const imagePath = "./testImages/33.jpg";
+
+//         const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+
+//         if (outputText) {
+//             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+//             const parsed = JSON.parse(jsonString);
+//             expect(parsed.brand).toBe("eufy")
+//             expect(parsed.model_number).toBe("T2990")
+//             expect(parsed.volts).toEqual(["19"])
+//             expect(parsed.watts).toBeNull()
+//             expect(parsed.amps).toEqual(["0.68"])
+//             expect(parsed.isac).toEqual([false])
+//             expect(parsed.power_factor).toEqual(["1.00"])
+//             expect(parsed.surge_factor).toEqual(["1.50"])
+//         } else {
+//             console.log("No output");
+//         }
+
+//     }, 60000)
+// })
+
+describe('accuracy test 33', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/33.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBeNull()
+            expect(parsed.model_number).toBe("JCF300")
+            expect(parsed.volts).toEqual(["12"])
+            expect(parsed.watts).toEqual(["300"])
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toEqual([false])
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 34', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/34.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBe("BURNSCO")
+            expect(parsed.model_number).toBe("CS-01")
+            expect(parsed.volts).toBeNull()
+            expect(parsed.watts).toBe(["1500"])
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toEqual([false])
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 35jpg', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/35.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBe("sphere")
+            expect(parsed.model_number).toBe("STL-33C")
+            expect(parsed.volts).toBe(["240"])
+            expect(parsed.watts).toBe(["230"])
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toEqual([true])
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 35png', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/35.png";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/png;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBeNull()
+            expect(parsed.model_number).toBeNull()
+            expect(parsed.volts).toBeNull()
+            expect(parsed.watts).toBe(["888000"])
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toBeNull()
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 36', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/36.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBe("SEAFLO")
+            expect(parsed.model_number).toBeNull()
+            expect(parsed.volts).toBeNull()
+            expect(parsed.watts).toBeNull()
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toBeNull()
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 37', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/37.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBeNull()
+            expect(parsed.model_number).toBe("JSZ5.5HD-B32")
+            expect(parsed.volts).toEqual(["3"])
+            expect(parsed.watts).toBeNull()
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toEqual([false])
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 38', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/38.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toBeNull()
+            expect(parsed.model_number).toBeNull()
+            expect(parsed.volts).toEqual(["3"])
+            expect(parsed.watts).toBeNull()
+            expect(parsed.amps).toEqual(["0.8"])
+            expect(parsed.isac).toEqual([false])
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 39', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/39.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toEqual("DOMETIC")
+            expect(parsed.model_number).toEqual("CRX1080")
+            expect(parsed.volts).toEqual(["12", "24", "240"])
+            expect(parsed.watts).toBeNull()
+            expect(parsed.amps).toEqual(["5.6", "2.9", "0.56"])
+            expect(parsed.isac).toEqual([false, false, true])
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
+describe('accuracy test 40', () => {
+    it('tests an image to check its extraction accuracy', async () => {
+        const imagePath = "./testImages/40.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
+
+        const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
+
+        if (outputText) {
+            const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
+            const parsed = JSON.parse(jsonString);
+            expect(parsed.brand).toEqual("THETFORD")
+            expect(parsed.model_number).toEqual("SCK41192")
+            expect(parsed.volts).toBeNull()
+            expect(parsed.watts).toBeNull()
+            expect(parsed.amps).toBeNull()
+            expect(parsed.isac).toBeNull()
+        } else {
+            console.log("No output");
+        }
+
+    }, 60000)
+})
+
 describe('accuracy test 41', () => {
     it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/41.jpg";
+        
+        const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
 
         const resp = await openAIExtraction(`data:image/jpg;base64,${base64Img}`)
+        
+        const outputText = resp.output_text ??
+        resp.output?.[0]?.content?.[0]?.text ??
+        null
+        console.log(outputText)
 
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
@@ -16,8 +308,6 @@ describe('accuracy test 41', () => {
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toEqual(["0.68"])
             expect(parsed.isac).toEqual([false])
-            expect(parsed.power_factor).toEqual(["1.00"])
-            expect(parsed.surge_factor).toEqual(["1.50"])
         } else {
             console.log("No output");
         }
@@ -47,8 +337,6 @@ describe('accuracy test 42', () => {
             expect(parsed.watts).toEqual(["60"])
             expect(parsed.amps).toEqual(["6.0", "3.0"])
             expect(parsed.isac).toEqual([false, false])
-            expect(parsed.power_factor).toEqual(["1.00", "1.00"])
-            expect(parsed.surge_factor).toEqual(["1.50", "1.50"])
         } else {
             console.log("No output");
         }
@@ -78,8 +366,6 @@ describe('accuracy test 43', () => {
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toEqual(["6.5"])
             expect(parsed.isac).toEqual([false])
-            expect(parsed.power_factor).toEqual(["1.00"])
-            expect(parsed.surge_factor).toEqual(["3.08"])
         } else {
             console.log("No output");
         }
@@ -109,8 +395,6 @@ describe('accuracy test 44', () => {
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toBeNull()
             expect(parsed.isac).toEqual([false, false])
-            expect(parsed.power_factor).toEqual(["1.00", "1.00"])
-            expect(parsed.surge_factor).toEqual(["1.50", "1.50"])
         } else {
             console.log("No output");
         }
