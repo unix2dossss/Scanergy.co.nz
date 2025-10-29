@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from 'next/server';
 
-export async function POST(req: Request){
+export async function POST(req: Request) {
     try {
         const {
             userEmail,
@@ -15,15 +15,15 @@ export async function POST(req: Request){
             }
         );
 
-        if (error){
-            return NextResponse.json({error: error.message}, { status: 400 });
+        if (error) {
+            return NextResponse.json({ error: error.message }, { status: 400 });
         }
 
-        return NextResponse.json({ message: "Password reset email send", data:data});
+        return NextResponse.json({ message: "Password reset email send", data: data });
 
-    } catch(error){
+    } catch (error) {
         console.error("error handling resetpass", error);
-        return NextResponse.json({ error: `Internal server error ${error}`}, { status: 500 });
+        return NextResponse.json({ error: `Internal server error ${error}` }, { status: 500 });
     }
 
 }
