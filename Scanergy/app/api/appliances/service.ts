@@ -26,7 +26,6 @@ export async function getAppliancesMapped(user_id: string) {
             powerFactor: pf,
             surgeFactor: sf,
             image_url: getImages(a.applianceImage.toString(), user_id),
-            // idk if we need this
             created_at: new Date().toISOString()
         }
     })
@@ -39,7 +38,7 @@ function voltagesHelper(appliancevoltage: any[]) {
     const finalPowerTypes: string[] = []
     const finalPowerFactor: string[] = []
     const finalSurgeFactor: string[] = []
-    
+
 
     for (let i = 0; i < appliancevoltage.length; i++) {
         finalVoltages[i] = appliancevoltage[i]?.Voltage.voltage?.toString() || ""

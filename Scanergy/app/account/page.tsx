@@ -32,56 +32,52 @@ export default async function AccountPage({
   const params = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  
+
   if (error || !data?.user) redirect("/login?message=unauthorized");
   const user = data.user;
 
   const meta =
     (user.user_metadata?.fullname as string) ||
     (user.user_metadata?.full_name as string)
-    "";
+  "";
 
   const initialEmail = user.email ?? null;
   const initialFullName = meta || null;
 
-  const flash = 
+  const flash =
     typeof params?.flash === "string"
-    ? params.flash
-    : Array.isArray(params?.flash) ? params.flash[0] : null;
+      ? params.flash
+      : Array.isArray(params?.flash) ? params.flash[0] : null;
   const ftype =
     typeof params?.ftype === "string"
-    ? params.ftype
-    : Array.isArray(params?.ftype) ? params.ftype[0] : null;
+      ? params.ftype
+      : Array.isArray(params?.ftype) ? params.ftype[0] : null;
 
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
-      {/* Header matches Capture width + acts as menu boundary */}
-<header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-  {/* header row */}
-  <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
-    <Link
-      href="/capture"
-      aria-label="Back to Capture"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
-    >
-      <ArrowLeft className="h-4 w-4" />
-    </Link>
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
+          <Link
+            href="/capture"
+            aria-label="Back to Capture"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-accent/50"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
 
-    <h1 className="ml-1 text-lg font-semibold tracking-tight">Account Settings</h1>
+          <h1 className="ml-1 text-lg font-semibold tracking-tight">Account Settings</h1>
 
-    <div className="ml-auto">
-      <ProfileMenu initialEmail={initialEmail} initialFullName={initialFullName} />
-    </div>
-  </div>
+          <div className="ml-auto">
+            <ProfileMenu initialEmail={initialEmail} initialFullName={initialFullName} />
+          </div>
+        </div>
 
-  {/* constrained divider (aligns with content) */}
-  <div className="mx-auto w-full max-w-md px-4">
-    <div className="h-px bg-border" />
-  </div>
-</header>
+        <div className="mx-auto w-full max-w-md px-4">
+          <div className="h-px bg-border" />
+        </div>
+      </header>
 
-      {/* Content container now max-w-md like Capture */}
-<div className="mx-auto w-full max-w-md px-4 pt-4 pb-8">
+      <div className="mx-auto w-full max-w-md px-4 pt-4 pb-8">
         {flash && (
           <div
             className={[

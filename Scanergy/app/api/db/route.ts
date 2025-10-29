@@ -11,7 +11,6 @@ export async function POST(req: Request) {
         const text = (parsed.output_text ?? "").replace(/```json\s*([\s\S]*?)```/i, "$1").trim();
         const extraction = JSON.parse(text)
 
-        // get userId from the frontend request (should change this preferentially)
         const userId = parsed.userId
         if (!userId) throw new Error("No user ID provided")
 
@@ -19,7 +18,7 @@ export async function POST(req: Request) {
         if (!supabaseImagePath) throw new Error("No image path provided")
 
         await extractionToDatabase(extraction, userId, supabaseImagePath)
-        return NextResponse.json({ success: true, message: 'Data successfully saved to database'})
+        return NextResponse.json({ success: true, message: 'Data successfully saved to database' })
 
     } catch (err: any) {
         console.error("Error inserting in database.", err)

@@ -27,9 +27,7 @@ export async function insertAppliance(
     watthours: wattHours ?? 0,
     watts: watts ?? null,
     amps,
-    //change to surgeFactor once FE is done
     surgefactor: surgeFactor,
-    //change to powerFactor once FE is done
     powerfactor: powerFactor,
   };
 
