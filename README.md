@@ -11,7 +11,9 @@
 
 
 <p align="center">
-  <img src="./Scanergy/public/readmetn.png" alt="Main Menu" width="608">
+  <a href="https://www.youtube.com/watch?v=YXEXRhGeOTI" target="_blank" rel="noopener noreferrer">
+    <img src="./Scanergy/public/readmetn.png" alt="Main Menu" width="608">
+  </a>
 </p>
 
 </div>
