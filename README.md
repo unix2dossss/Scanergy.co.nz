@@ -127,17 +127,16 @@ pnpm start
 
 Scanergy is designed with scalability and innovation in mind, here’s what the future holds.
 
-##### 🛰️ **1. Offline AI Inference**
+#### 🛰️ **1. Offline AI Inference**
 Enable offline scan processing so users in remote or rural locations can extract label data without internet access.  
 
-##### 🌏 **2. Multilingual Support**
+#### 🌏 **2. Multilingual Support**
 Expand Scanergy’s reach by introducing multi-language interfaces and AI models trained on international appliance labels.  
 
-##### 📊 **3. Predictive Analytics & Insights**
-Evolve Scanergy into an intelligent energy analytics platform.  
-Future dashboards will visualize appliance performance, solar panel efficiency, and usage trends. This will providing meaningful insights that help optimize energy consumption.
+#### 📊 **3. Predictive Analytics & Insights**
+Evolve Scanergy into an intelligent energy analytics platform.   Future dashboards will visualize appliance performance, solar panel efficiency, and usage trends. This will providing meaningful insights that help optimize energy consumption.
 
-##### 🔐 **4. Enhanced Security**
+#### 🔐 **4. Enhanced Security**
 Introduce Two-Factor Authentication (2FA) as an optional security feature to safeguard sensitive data.  
 
 ---
