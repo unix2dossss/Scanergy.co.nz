@@ -164,7 +164,7 @@ Scanergy was made possible through the support, tools, and inspiration provided 
 ---
 
 ### 📘 **Tutorials & References**
-- [Next.js PWA Guide](https://nextjs.org/docs/advanced-features/progressive-web-app)  
+- [Next.js PWA Guide](https://nextjs.org/docs/app/guides/progressive-web-apps)  
 - [Supabase Auth + Storage Setup](https://supabase.com/docs/guides)  
 - [OpenAI Vision Prompt Engineering](https://platform.openai.com/docs/guides/vision)
 
