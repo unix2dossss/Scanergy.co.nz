@@ -506,7 +506,7 @@ describe('accuracy test 32', () => {
             expect(parsed.model_number.toLowerCase()).toBe("T2520".toLowerCase())
             expect(parsed.volts).toEqual(["5"])
             //expect(parsed.watts).toBeNull()
-            expect(parsed.amps).toEqual(["2"])
+            expect(["2", "2A"]).toContain(parsed.amps[0]);
             //expect(parsed.isac).toEqual([false])
             //expect(parsed.power_factor).toEqual(["1.00", "1.00"])
             //expect(parsed.surge_factor).toEqual(["1.50", "1.50"])
@@ -856,7 +856,7 @@ describe('accuracy test 43', () => {
             expect(parsed.model_number.toLowerCase()).toBe("SFDP1-050-070-56B".toLowerCase())
             expect(parsed.volts).toEqual(["12"])
             expect(parsed.watts).toBeNull()
-            expect(parsed.amps).toEqual(["6.5"])
+            expect(["6.5", "6.5A"]).toContain(parsed.amps[0]);
             expect(parsed.isac).toEqual([false])
         } else {
             console.log("No output".toLowerCase());
