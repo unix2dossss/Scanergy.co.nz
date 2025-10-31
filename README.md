@@ -154,13 +154,13 @@ Introduce Two-Factor Authentication (2FA) as an optional security feature to saf
 
 Scanergy was made possible through the support, tools, and inspiration provided by these incredible platforms and people:
 
-##### 🧠 **OpenAI**: Vision API powering the OCR and intelligent label extraction.
+🧠 **OpenAI**: Vision API powering the OCR and intelligent label extraction.
 
-##### ☁️ **Supabase**: Backend-as-a-Service for authentication, database, and secure storage.
+☁️ **Supabase**: Backend-as-a-Service for authentication, database, and secure storage.
 
-##### 🧰 **AWS Amplify**: Hosting and CI/CD pipeline for seamless deployment and updates.
+🧰 **AWS Amplify**: Hosting and CI/CD pipeline for seamless deployment and updates.
 
-##### 🎨 **shadcn/ui**: Minimal and elegant component library used for Scanergy’s clean interface.
+🎨 **shadcn/ui**: Minimal and elegant component library used for Scanergy’s clean interface.
 
 ---
 
