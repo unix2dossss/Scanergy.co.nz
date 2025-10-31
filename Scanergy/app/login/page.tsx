@@ -79,7 +79,7 @@ function AuthTabs() {
     return q === "signup" ? "signup" : "login";
   }, [searchParams]);
 
-  
+
   const [tab, setTab] = useState<"login" | "signup">(initialTab);
   const message = searchParams.get("message");
 
@@ -90,7 +90,7 @@ function AuthTabs() {
       router.replace(`?${newParams.toString()}`);
     }
   }, [message, tab, searchParams, router]);
-  
+
 
   const successMessage = () => {
     if (!message || tab !== "login") return null;
@@ -114,7 +114,7 @@ function AuthTabs() {
     return null;
   };
 
-  
+
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showSignupConfirm, setShowSignupConfirm] = useState(false);
@@ -135,7 +135,6 @@ function AuthTabs() {
   const [signupErrors, setSignupErrors] = useState<any>({});
   const [signinErrors, setSigninErrors] = useState<any>({});
 
-  // animation states
   const [isLoading, setIsLoading] = useState(false);
   const [banner, setBanner] = useState<null | { type: "error" | "success"; text: string }>(null);
 
@@ -176,12 +175,11 @@ function AuthTabs() {
 
       const data = await response.json();
       if (response.ok) {
-        // inside signIn() success block in login.tsx
         setBanner({ type: "success", text: "Login successful!" });
         setSigninErrors({});
         setTimeout(() => {
-          window.location.href = "/capture"; // not router.push
-    }, 900);
+          window.location.href = "/capture";
+        }, 900);
       } else {
         setBanner({ type: "error", text: data.error ?? "Signup failed." });
         setTimeout(() => setIsLoading(false), 1200);
@@ -223,12 +221,12 @@ function AuthTabs() {
         return;
       }
 
-//       if (data?.session?.access_token && data?.session?.refresh_token) {
-//   await supabase.auth.setSession({
-//     access_token: data.session.access_token,
-//     refresh_token: data.session.refresh_token,
-//   });
-// }
+      //       if (data?.session?.access_token && data?.session?.refresh_token) {
+      //   await supabase.auth.setSession({
+      //     access_token: data.session.access_token,
+      //     refresh_token: data.session.refresh_token,
+      //   });
+      // }
 
 
       setBanner({ type: "success", text: "Login successful!" });
@@ -249,9 +247,8 @@ function AuthTabs() {
           <TabsTrigger value="signup">Create account</TabsTrigger>
         </TabsList>
 
-      {successMessage()}
+        {successMessage()}
 
-        {/* Login */}
         <TabsContent value="login" className="pt-6">
           <h2 className="text-xl font-medium mb-2">Welcome back</h2>
 
@@ -304,20 +301,19 @@ function AuthTabs() {
               )}
             </div>
 
-            {/* Red error box under fields */}
             {signinErrors.overall && (
               <div className="rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-3 py-2 text-sm">
                 {signinErrors.overall}
               </div>
             )}
 
-              <Link
-                href="/forgotpassword"
-                className="underline underline-offset-4 cursor-pointer"
-                onClick={() => router.push("/forgotpassword")}
-              >
-                Forgot password?
-              </Link>
+            <Link
+              href="/forgotpassword"
+              className="underline underline-offset-4 cursor-pointer"
+              onClick={() => router.push("/forgotpassword")}
+            >
+              Forgot password?
+            </Link>
 
             <Button type="submit" className="w-full cursor-pointer mt-8" disabled={isLoading}>
               Login
@@ -325,7 +321,6 @@ function AuthTabs() {
           </form>
         </TabsContent>
 
-        {/* Signup */}
         <TabsContent value="signup" className="pt-6">
           <h2 className="text-xl font-medium mb-2">Create your account</h2>
           <form
@@ -442,7 +437,6 @@ function AuthTabs() {
         </TabsContent>
       </Tabs>
 
-      {/* Overlay with spinner + banner */}
       {isLoading && (
         <div className="pointer-events-auto fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm">
           <div
@@ -451,8 +445,8 @@ function AuthTabs() {
               banner?.type === "error"
                 ? "border-red-500/30 bg-red-500/10 text-red-200"
                 : banner?.type === "success"
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                : "bg-background/90 text-foreground",
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                  : "bg-background/90 text-foreground",
             ].join(" ")}
             role="alert"
           >

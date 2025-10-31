@@ -20,7 +20,7 @@ import ProfileMenu from "@/components/ui/ProfileMenu";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-import { updateProfile, changePassword } from "./test";
+import { updateProfile, changePassword } from "./accountLogic";
 
 
 export default async function AccountPage({

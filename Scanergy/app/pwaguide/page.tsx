@@ -16,7 +16,7 @@ import {
 import PasswordSection from "@/components/account/PasswordFieldWithStrength";
 import { ArrowLeft } from "lucide-react";
 import ProfileMenu from "@/components/ui/ProfileMenu";
-import { Share } from "lucide-react"; // Import the Share icon
+import { Share } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -73,41 +73,41 @@ export default async function AccountPage({
 
       <div className="mx-auto w-full max-w-md px-4 pt-4 pb-8">
         <Card>
-            <CardHeader>
-                <CardTitle>Install Scanergy as an App</CardTitle>
-                <CardDescription>
-                    Follow the steps below to add Scanergy to your home screen for quick access.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div>
-                    <Label className="font-semibold">Chrome (Android)</Label>
-                    <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
-                        <li>Tap the <span className="font-semibold">menu</span> (<span className="inline-block align-middle">⋮</span>) in the top-right corner.</li>
-                        <li>Select <span className="font-semibold">Add to Home screen</span>.</li>
-                        <li>Confirm by tapping <span className="font-semibold">Add</span>.</li>
-                    </ol>
-                </div>
-                <div>
-                    <Label className="font-semibold">Safari (iPhone/iPad)</Label>
-                    <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
-                        <li>Tap the <span className="font-semibold">Share</span> button ( <Share className="inline-block align-middle h-4 w-4" /> ) at the bottom.</li>
-                        <li>Scroll down and tap <span className="font-semibold">Add to Home Screen</span>.</li>
-                        <li>Tap <span className="font-semibold">Add</span> in the top-right corner.</li>
-                    </ol>
-                </div>
-                <div>
-                    <Label className="font-semibold">Edge (Android)</Label>
-                    <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
-                        <li>Tap the <span className="font-semibold">menu</span> (<span className="inline-block align-middle">⋯</span>) at the bottom.</li>
-                        <li>Select <span className="font-semibold">Add to phone</span>.</li>
-                        <li>Confirm by tapping <span className="font-semibold">Add</span>.</li>
-                    </ol>
-                </div>
-                <div className="text-xs text-muted-foreground pt-2">
-                    <span className="font-medium">Note:</span> If you don`&apos;`t see the install option, make sure you`&apos;`re using the latest version of your browser.
-                </div>
-            </CardContent>
+          <CardHeader>
+            <CardTitle>Install Scanergy as an App</CardTitle>
+            <CardDescription>
+              Follow the steps below to add Scanergy to your home screen for quick access.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div>
+              <Label className="font-semibold">Chrome (Android)</Label>
+              <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
+                <li>Tap the <span className="font-semibold">menu</span> (<span className="inline-block align-middle">⋮</span>) in the top-right corner.</li>
+                <li>Select <span className="font-semibold">Add to Home screen</span>.</li>
+                <li>Confirm by tapping <span className="font-semibold">Add</span>.</li>
+              </ol>
+            </div>
+            <div>
+              <Label className="font-semibold">Safari (iPhone/iPad)</Label>
+              <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
+                <li>Tap the <span className="font-semibold">Share</span> button ( <Share className="inline-block align-middle h-4 w-4" /> ) at the bottom.</li>
+                <li>Scroll down and tap <span className="font-semibold">Add to Home Screen</span>.</li>
+                <li>Tap <span className="font-semibold">Add</span> in the top-right corner.</li>
+              </ol>
+            </div>
+            <div>
+              <Label className="font-semibold">Edge (Android)</Label>
+              <ol className="list-decimal list-inside mt-2 space-y-1 text-sm text-muted-foreground">
+                <li>Tap the <span className="font-semibold">menu</span> (<span className="inline-block align-middle">⋯</span>) at the bottom.</li>
+                <li>Select <span className="font-semibold">Add to phone</span>.</li>
+                <li>Confirm by tapping <span className="font-semibold">Add</span>.</li>
+              </ol>
+            </div>
+            <div className="text-xs text-muted-foreground pt-2">
+              <span className="font-medium">Note:</span> If you don`&apos;`t see the install option, make sure you`&apos;`re using the latest version of your browser.
+            </div>
+          </CardContent>
         </Card>
       </div>
     </main>

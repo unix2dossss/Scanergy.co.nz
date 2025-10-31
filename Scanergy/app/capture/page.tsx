@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import NextImage from "next/image";
-import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff, TriangleAlert} from "lucide-react";
+import { Camera, ImagePlus, X, RotateCw, Crop as CropIcon, ImageOff, TriangleAlert } from "lucide-react";
 import createClient from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,7 +45,7 @@ function CapturePageInner() {
   const setPicked = useCaptureStore((s) => s.setPicked);
   const setCroppedandRotated = useCaptureStore((s) => s.setCroppedandRotated);
   const hasBeenCroppedOrRotated = useCaptureStore((s) => s.hasBeenCroppedOrRotated);
-  
+
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const pathname = usePathname();
@@ -60,7 +60,6 @@ function CapturePageInner() {
 
   const [isRotating, setIsRotating] = useState(false);
 
-  // --- Desktop/Mobile detection
   const [isMobile, setIsMobile] = React.useState<boolean>(true);
   React.useEffect(() => {
     if (typeof window !== "undefined") {
@@ -71,7 +70,6 @@ function CapturePageInner() {
     }
   }, []);
 
-  // --- Webcam modal state (desktop only)
   const [webcamOpen, setWebcamOpen] = React.useState(false);
   const [webcamError, setWebcamError] = React.useState<string | null>(null);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -124,7 +122,6 @@ function CapturePageInner() {
     handlePick(e.target.files?.[0] ?? null);
   };
 
-  // CHANGED: startWebcam now only opens the modal; stream is handled in the effect below
   const startWebcam = () => {
     setWebcamError(null);
     setWebcamOpen(true);
@@ -160,7 +157,6 @@ function CapturePageInner() {
     stopWebcam();
   };
 
-  // ADDED: Open/attach stream when webcamOpen is true; cleanup on close/unmount
   React.useEffect(() => {
     if (!webcamOpen) return;
 
@@ -168,7 +164,6 @@ function CapturePageInner() {
 
     (async () => {
       try {
-        // --- COMPACT FALLBACK CHAIN FOR 4:3 ---
         const opts: MediaStreamConstraints[] = [
           { video: { width: { exact: 1280 }, height: { exact: 960 }, facingMode: { ideal: "environment" } }, audio: false },
           { video: { aspectRatio: { exact: 4 / 3 }, width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: "environment" } }, audio: false },
@@ -176,7 +171,7 @@ function CapturePageInner() {
           { video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: "environment" } }, audio: false },
         ];
         let stream: MediaStream | null = null;
-        for (const o of opts) { try { stream = await navigator.mediaDevices.getUserMedia(o); break; } catch {} }
+        for (const o of opts) { try { stream = await navigator.mediaDevices.getUserMedia(o); break; } catch { } }
         if (!stream) throw new Error("No supported camera constraints");
 
         if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
@@ -187,11 +182,10 @@ function CapturePageInner() {
           // eslint-disable-next-line @typescript-eslint/no-floating-promises
           videoRef.current.play();
 
-          // --- NUDGE LIVE TRACK TOWARD 4:3 AFTER METADATA ---
           const v = videoRef.current, track = stream.getVideoTracks()[0];
           v?.addEventListener("loadedmetadata", async () => {
             const ar = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 0;
-            if (Math.abs(ar - 4/3) > 0.02) { try { await track.applyConstraints({ aspectRatio: 4/3 }); } catch {} }
+            if (Math.abs(ar - 4 / 3) > 0.02) { try { await track.applyConstraints({ aspectRatio: 4 / 3 }); } catch { } }
           }, { once: true });
         }
       } catch (err: unknown) {
@@ -212,7 +206,6 @@ function CapturePageInner() {
     };
   }, [webcamOpen]);
 
-  // Click handler for the “Take Photo” tile
   const onClickTakePhoto = () => {
     if (isMobile) {
       (document.getElementById("capture-camera") as HTMLInputElement)?.click();
@@ -245,18 +238,15 @@ function CapturePageInner() {
 
   const onPrimaryCta = async () => {
     if (cta === "return") {
-      // Just go back to the already-extracted data
       router.push("/extract");
       return;
     }
-    // cta === "extract"
     if (!file) return;
     try {
       setExtracting(true);
-      console.log("Original:", (file.size/1024).toFixed(1), "KB");
+      console.log("Original:", (file.size / 1024).toFixed(1), "KB");
       const small = await shrinkImage(file);
-      // const b64 = await fileToDataURL(file);
-      console.log("Compressed:", (small.size/1024).toFixed(1), "KB");
+      console.log("Compressed:", (small.size / 1024).toFixed(1), "KB");
       const b64 = await fileToDataURL(small);
 
       const res = await fetch("/api/openai", {
@@ -264,18 +254,16 @@ function CapturePageInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ base64: b64 }),
       });
-      if (!res.ok) 
-        {
-          sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
-          const msg = sessionStorage.getItem('errorMessage');
-          setErrorMessage(msg);
-          sessionStorage.removeItem('errorMessage');
-          throw new Error(`HTTP ${res.status}`);
-        }      
-        
+      if (!res.ok) {
+        sessionStorage.setItem('errorMessage', 'Unsuccessfully extracted the image')
+        const msg = sessionStorage.getItem('errorMessage');
+        setErrorMessage(msg);
+        sessionStorage.removeItem('errorMessage');
+        throw new Error(`HTTP ${res.status}`);
+      }
+
       const json = await res.json();
       sessionStorage.setItem("extractionResult", JSON.stringify(json));
-      // Save the signature of the file we just extracted from ⬅️
       sessionStorage.setItem("lastExtractFileSig", fileSig(file));
       sessionStorage.setItem('successMessage', 'Successfully extracted the image')
       router.push("/extract");
@@ -302,8 +290,8 @@ function CapturePageInner() {
     const scaleX = img.naturalWidth / renderedW;
     const scaleY = img.naturalHeight / renderedH;
 
-    const outW = Math.max(1, renderedW* (crop.width/100) * scaleX);
-    const outH = Math.max(1, renderedH * (crop.height/100) * scaleY);
+    const outW = Math.max(1, renderedW * (crop.width / 100) * scaleX);
+    const outH = Math.max(1, renderedH * (crop.height / 100) * scaleY);
 
     const canvas = document.createElement("canvas");
     const dpr = window.devicePixelRatio || 1;
@@ -317,8 +305,8 @@ function CapturePageInner() {
     const sx = img.naturalWidth * (crop.x / 100);
 
     const sy = img.naturalHeight * (crop.y / 100);
-    const sw = Math.max(1, (crop.width/100) * scaleX * img.clientWidth);
-    const sh = Math.max(1, (crop.height/100) * scaleY * img.clientHeight);
+    const sw = Math.max(1, (crop.width / 100) * scaleX * img.clientWidth);
+    const sh = Math.max(1, (crop.height / 100) * scaleY * img.clientHeight);
 
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
 
@@ -387,7 +375,7 @@ function CapturePageInner() {
       setIsRotating(false);
     }
   }
-  
+
   const [userInfo, setUserInfo] = React.useState<{ initialEmail: string | null; initialFullName: string | null } | null>(null);
 
   React.useEffect(() => {
@@ -415,7 +403,7 @@ function CapturePageInner() {
 
   const confirmRemove = () => {
     setRemoveConfirmOpen(false);
-    onRemove(); // calls your existing handlePick(null)
+    onRemove();
   };
 
   const cancelRemove = () => setRemoveConfirmOpen(false);
@@ -424,22 +412,20 @@ function CapturePageInner() {
   return (
     <main className="mx-auto max-w-md min-h-[100dvh] flex flex-col bg-background">
       <header className="top-0 z-20 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60 relative">
-        {/* header row */}
         <div className="mx-auto w-full max-w-md px-4 py-3 flex items-center gap-2" data-menu-boundary>
           <h1 className="text-lg font-semibold tracking-tight">Capture</h1>
           <div className="ml-auto">
-           <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
+            <ProfileMenu initialEmail={userInfo?.initialEmail ?? ""} initialFullName={userInfo?.initialFullName ?? ""} />
           </div>
         </div>
 
-        {/* divider pinned to the very bottom of the blurred header */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0">
-      <div className="mx-auto w-full max-w-xl px-2">
+          <div className="mx-auto w-full max-w-xl px-2">
             <div className="h-px bg-border" />
           </div>
         </div>
       </header>
-    
+
 
       <div className="flex-1 px-4 pt-4 pb-20 space-y-4">
         {message && !previewURL && (
@@ -453,7 +439,6 @@ function CapturePageInner() {
             <CardTitle className="text-lg">Add an image</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
-            {/* Hidden inputs used for mobile camera and as fallback */}
             <input
               id="capture-camera"
               type="file"
@@ -476,7 +461,6 @@ function CapturePageInner() {
               onChange={onUploadChange}
             />
 
-            {/* Take Photo tile (button) */}
             <button
               type="button"
               onClick={onClickTakePhoto}
@@ -492,7 +476,6 @@ function CapturePageInner() {
               </div>
             </button>
 
-            {/* Upload tile */}
             <label htmlFor="capture-upload" className="cursor-pointer" aria-label="Upload from device">
               <div className="flex flex-col items-center justify-center rounded-xl border p-4 hover:bg-muted">
                 <ImagePlus className="h-6 w-6 mb-2" />
@@ -512,7 +495,7 @@ function CapturePageInner() {
                   src={previewURL}
                   alt="preview"
                   className="block max-w-full h-auto mx-auto"
-                  />
+                />
 
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center text-center px-6 py-10">
@@ -525,7 +508,6 @@ function CapturePageInner() {
               )}
             </div>
 
-            {/* top-right REMOVE only */}
             <div className="absolute top-2 right-2">
               <Button
                 variant="secondary"
@@ -539,7 +521,6 @@ function CapturePageInner() {
               </Button>
             </div>
 
-            {/* bottom-right RESET / CROP / ROTATE */}
             <div className="absolute bottom-2 right-2 flex gap-2">
               <Button
                 variant="secondary"
@@ -585,11 +566,11 @@ function CapturePageInner() {
             Tip: Fill the frame with the label. Use Crop and Rotate to align it, and avoid glare or blur for best results.
           </strong>
 
-      {errorMessage && (
-          <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
-            <p className="text-red-500 text-sm">{errorMessage}</p>
-          </div>
-        )}
+          {errorMessage && (
+            <div className="items-center w-full rounded-md bg-red-500/10 border border-red-500/50 text-red-600 px-4 py-2 text-sm top-2 mt-2 text-center">
+              <p className="text-red-500 text-sm">{errorMessage}</p>
+            </div>
+          )}
 
         </div>
       </div>
@@ -605,14 +586,13 @@ function CapturePageInner() {
               {cta === "return"
                 ? "Return to Extracted Data"
                 : extracting
-                ? "Extracting…"
-                : "Extract"}
+                  ? "Extracting…"
+                  : "Extract"}
             </Button>
           </div>
         </div>
       </footer>
 
-      {/* --- Webcam Modal (desktop only) --- */}
       {webcamOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-background rounded-xl shadow-xl w-[92vw] max-w-md p-4">
@@ -670,44 +650,41 @@ function CapturePageInner() {
         </div>
       )}
 
-    {removeConfirmOpen && (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Confirm remove image"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3"
-        onClick={cancelRemove}
-      >
+      {removeConfirmOpen && (
         <div
-          className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
-          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm remove image"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3"
+          onClick={cancelRemove}
         >
-          {/* header (no close button) */}
-          <div className="px-4 py-3 ">
-            <div className="grid place-items-center">
-              <TriangleAlert className="h-10 w-10 text-red-500" />
+          <div
+            className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 ">
+              <div className="grid place-items-center">
+                <TriangleAlert className="h-10 w-10 text-red-500" />
+              </div>
+
             </div>
-            
-          </div>
 
-          {/* body */}
-          <div className="px-4 text-sm text-muted-foreground text-center">
-            Are you sure you want to remove this image?
-          </div>
+            <div className="px-4 text-sm text-muted-foreground text-center">
+              Are you sure you want to remove this image?
+            </div>
 
-          {/* actions */}
-          <div className="px-4 py-3 flex items-center justify-center gap-2">
-            <Button variant="secondary" onClick={cancelRemove}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmRemove} autoFocus>
-              Remove
-            </Button>
+            <div className="px-4 py-3 flex items-center justify-center gap-2">
+              <Button variant="secondary" onClick={cancelRemove}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={confirmRemove} autoFocus>
+                Remove
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
-    )}
+      )}
 
-  </main>
+    </main>
   );
 }

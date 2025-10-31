@@ -828,13 +828,13 @@ export default function Page() {
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">surge factor</span>
                     </div>
                   </div>
-                  {fieldErrors.row && (<p className="text-sm text-red-500">
+                  {fieldErrors.row && (<p className="text-sm text-muted-foreground">
                       {fieldErrors.row}
                       </p>)}
                   </Card>
                 ))
               ) : (
-                <div className="text-xs text-muted-foreground mt-4 text-red-500">
+                <div className="text-xs text-muted-foreground mt-4">
                   No power data detected yet click <span className="font-medium">Add row</span> to input voltage, amperage, AC/DC type, and wattage.
                 </div>
               )}
