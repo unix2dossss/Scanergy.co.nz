@@ -60,7 +60,6 @@ function CapturePageInner() {
 
   const [isRotating, setIsRotating] = useState(false);
 
-  // --- Desktop/Mobile detection
   const [isMobile, setIsMobile] = React.useState<boolean>(true);
   React.useEffect(() => {
     if (typeof window !== "undefined") {
@@ -71,7 +70,6 @@ function CapturePageInner() {
     }
   }, []);
 
-  // --- Webcam modal state (desktop only)
   const [webcamOpen, setWebcamOpen] = React.useState(false);
   const [webcamError, setWebcamError] = React.useState<string | null>(null);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -124,7 +122,6 @@ function CapturePageInner() {
     handlePick(e.target.files?.[0] ?? null);
   };
 
-  // CHANGED: startWebcam now only opens the modal; stream is handled in the effect below
   const startWebcam = () => {
     setWebcamError(null);
     setWebcamOpen(true);
@@ -160,7 +157,6 @@ function CapturePageInner() {
     stopWebcam();
   };
 
-  // ADDED: Open/attach stream when webcamOpen is true; cleanup on close/unmount
   React.useEffect(() => {
     if (!webcamOpen) return;
 
@@ -168,7 +164,6 @@ function CapturePageInner() {
 
     (async () => {
       try {
-        // --- COMPACT FALLBACK CHAIN FOR 4:3 ---
         const opts: MediaStreamConstraints[] = [
           { video: { width: { exact: 1280 }, height: { exact: 960 }, facingMode: { ideal: "environment" } }, audio: false },
           { video: { aspectRatio: { exact: 4 / 3 }, width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: { ideal: "environment" } }, audio: false },
@@ -187,7 +182,6 @@ function CapturePageInner() {
           // eslint-disable-next-line @typescript-eslint/no-floating-promises
           videoRef.current.play();
 
-          // --- NUDGE LIVE TRACK TOWARD 4:3 AFTER METADATA ---
           const v = videoRef.current, track = stream.getVideoTracks()[0];
           v?.addEventListener("loadedmetadata", async () => {
             const ar = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 0;
@@ -212,7 +206,6 @@ function CapturePageInner() {
     };
   }, [webcamOpen]);
 
-  // Click handler for the “Take Photo” tile
   const onClickTakePhoto = () => {
     if (isMobile) {
       (document.getElementById("capture-camera") as HTMLInputElement)?.click();
@@ -275,7 +268,6 @@ function CapturePageInner() {
         
       const json = await res.json();
       sessionStorage.setItem("extractionResult", JSON.stringify(json));
-      // Save the signature of the file we just extracted from ⬅️
       sessionStorage.setItem("lastExtractFileSig", fileSig(file));
       sessionStorage.setItem('successMessage', 'Successfully extracted the image')
       router.push("/extract");
@@ -682,7 +674,6 @@ function CapturePageInner() {
           className="bg-background rounded-2xl border shadow-xl w-full max-w-md"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* header (no close button) */}
           <div className="px-4 py-3 ">
             <div className="grid place-items-center">
               <TriangleAlert className="h-10 w-10 text-red-500" />
@@ -690,12 +681,10 @@ function CapturePageInner() {
             
           </div>
 
-          {/* body */}
           <div className="px-4 text-sm text-muted-foreground text-center">
             Are you sure you want to remove this image?
           </div>
 
-          {/* actions */}
           <div className="px-4 py-3 flex items-center justify-center gap-2">
             <Button variant="secondary" onClick={cancelRemove}>
               Cancel
