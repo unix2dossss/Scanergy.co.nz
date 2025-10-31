@@ -1070,7 +1070,7 @@ describe('accuracy test 50', () => {
 
 
 describe('accuracy test 9', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/9.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1099,7 +1099,7 @@ describe('accuracy test 9', () => {
 })
 
 describe('accuracy test 10', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/10.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1128,7 +1128,7 @@ describe('accuracy test 10', () => {
 })
 
 describe('accuracy test 11', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/11.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1157,7 +1157,7 @@ describe('accuracy test 11', () => {
 })
 
 describe('accuracy test 12', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/12.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1186,7 +1186,7 @@ describe('accuracy test 12', () => {
 })
 
 describe('accuracy test 13', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/13.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1215,7 +1215,7 @@ describe('accuracy test 13', () => {
 })
 
 describe('accuracy test 14', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/14.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1244,7 +1244,7 @@ describe('accuracy test 14', () => {
 })
 
 describe('accuracy test 15', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/15.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
@@ -1273,7 +1273,7 @@ describe('accuracy test 15', () => {
 })
 
 describe('accuracy test 16', () => {
-    fit('tests an image to check its extraction accuracy', async () => {
+    it('tests an image to check its extraction accuracy', async () => {
         const imagePath = "./testImages/16.jpg";
 
         const base64Img = fs.readFileSync(imagePath, { encoding: "base64" });
