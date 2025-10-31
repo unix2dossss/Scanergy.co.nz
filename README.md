@@ -4,7 +4,7 @@
 
 
 # **Scanergy**
-##### *AI-powered Appliance Label Scanner for Smarter Energy Insights*
+### *AI-powered Appliance Label Scanner for Smarter Energy Insights*
 </br>
 
 [![Built with Next.js](https://img.shields.io/badge/Built_with-Next.js-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)&nbsp;&nbsp;[![Supabase](https://img.shields.io/badge/Database-Supabase-3FCF8E?style=for-the-badge&logo=supabase)](https://supabase.com/)&nbsp;&nbsp;[![AWS Amplify](https://img.shields.io/badge/Deployed_on-AWS_Amplify-F89100?style=for-the-badge&logo=amazonaws)](https://aws.amazon.com/amplify/)
