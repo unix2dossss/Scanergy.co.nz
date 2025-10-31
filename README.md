@@ -24,9 +24,9 @@
 
 ## 🌐 **Project Links**
 
-- 📋 **Project Management:** [Team 24 Github Projects Board](https://github.com/orgs/uoa-compsci399-s2-2025/projects/26) 
-- 📖 **WHAT IS SCANERGY ABOUT?** [View Here](https://github.com/unix2dossss/scanergy/blob/main/docs/FinalReport.pdf)
 - 🚀 **Live Deployment:** [https://scanergy.co.nz/](https://scanergy.co.nz/)
+- 📋 **Project Management:** [Team 24 Github Projects Board](https://github.com/orgs/uoa-compsci399-s2-2025/projects/26) 
+- 📖 **Documentation Wiki:** [View Notion Notebook Here](https://www.notion.so/27776ef8bb9e80b5b5d5e9aa82ac523c?v=27976ef8bb9e80a5b512000c0df0e31e)
 
 ---
 
