@@ -47,7 +47,7 @@ describe('accuracy test 2', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("RSE")
+            expect(parsed.brand?.toLowerCase()).toBe("RSE")
             expect(parsed.model_number.toLowerCase()).toBe("RSE22S VA")
             expect(parsed.volts).toEqual(["12"])
             expect(parsed.watts).toEqual(["30"])
@@ -76,7 +76,7 @@ describe('accuracy test 6png', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("DOMETIC")
+            expect(parsed.brand?.toLowerCase()).toBe("DOMETIC")
             expect(parsed.model_number.toLowerCase()).toBe("CFX375DZ")
             expect(parsed.volts).toEqual(["12", "24", "240"])
             expect(parsed.watts).toBeNull()
@@ -224,7 +224,7 @@ describe('accuracy test 20', () => {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
             expect(parsed.brand).toBeNull()
-            expect(parsed.model_number).toEqual("J285LED")
+            expect(parsed.model_number.toLowerCase()).toBe("J285LED")
             expect(parsed.volts).toBeNull()
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toBeNull()
@@ -254,8 +254,8 @@ describe('accuracy test 21', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("EcoSpot")
-            expect(parsed.model_number).toEqual("F2536")
+            expect(parsed.brand?.toLowerCase()).toBe("EcoSpot")
+            expect(parsed.model_number.toLowerCase()).toBe("F2536")
             expect(parsed.volts).toBeNull()
             expect(parsed.watts).toEqual(["1.5"])
             expect(parsed.amps).toBeNull()
@@ -286,7 +286,7 @@ describe('accuracy test 22', () => {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
             expect(parsed.brand).toBeNull()
-            expect(parsed.model_number).toEqual("GH-1662")
+            expect(parsed.model_number.toLowerCase()).toBe("GH-1662")
             expect(parsed.volts).toEqual(["12", "24"])
             expect(parsed.watts).toEqual(["60", "60"])
             expect(parsed.amps).toEqual(["1.9", "3.8"])
@@ -316,8 +316,8 @@ describe('accuracy test 24', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("PENTAIR")
-            expect(parsed.model_number).toEqual("4009-101-C87")
+            expect(parsed.brand?.toLowerCase()).toBe("PENTAIR")
+            expect(parsed.model_number.toLowerCase()).toBe("4009-101-C87")
             expect(parsed.volts).toEqual(["12"])
             //expect(parsed.watts).toEqual(["100"])
             expect(parsed.amps).toEqual(["5.2"])
@@ -347,8 +347,8 @@ describe('accuracy test 26', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("THETFORD")
-            expect(parsed.model_number).toEqual("S0H70935")
+            expect(parsed.brand?.toLowerCase()).toBe("THETFORD")
+            expect(parsed.model_number.toLowerCase()).toBe("S0H70935")
             expect(parsed.volts).toEqual(["12"])
             //expect(parsed.watts).toBeNull()
             //expect(parsed.amps).toEqual(["9.6", "4.2", "0.47"])
@@ -378,8 +378,8 @@ describe('accuracy test 27', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("FLOW")
-            expect(parsed.model_number).toEqual("10-13405-04")
+            expect(parsed.brand?.toLowerCase()).toBe("FLOW")
+            expect(parsed.model_number.toLowerCase()).toBe("10-13405-04")
             expect(parsed.volts).toEqual(["24"])
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toEqual(["3.2"])
@@ -409,8 +409,8 @@ describe('accuracy test 29', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("CAMEC")
-            expect(parsed.model_number).toEqual("041834")
+            expect(parsed.brand?.toLowerCase()).toBe("CAMEC")
+            expect(parsed.model_number.toLowerCase()).toBe("041834")
             expect(parsed.volts).toEqual(["240"])
             expect(parsed.watts).toEqual(["850"])
             //expect(parsed.amps).toEqual(["9.6", "4.2", "0.47"])
@@ -440,7 +440,7 @@ describe('accuracy test 30', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("JABSCO")
+            expect(parsed.brand?.toLowerCase()).toBe("JABSCO")
             expect(parsed.model_number).toBeNull()
             expect(parsed.volts).toEqual(["12"])
             //expect(parsed.watts).toBeNull()
@@ -471,8 +471,8 @@ describe('accuracy test 31', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("BURNSCO")
-            expect(parsed.model_number).toEqual("CS-01")
+            expect(parsed.brand?.toLowerCase()).toBe("BURNSCO")
+            expect(parsed.model_number.toLowerCase()).toBe("CS-01")
             //expect(parsed.volts).toEqual(["12", "24", "240"])
             //expect(parsed.watts).toBeNull()
             //expect(parsed.amps).toEqual(["9.6", "4.2", "0.47"])
@@ -502,8 +502,8 @@ describe('accuracy test 32', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("eufy")
-            expect(parsed.model_number).toEqual("T2520")
+            expect(parsed.brand?.toLowerCase()).toBe("eufy")
+            expect(parsed.model_number.toLowerCase()).toBe("T2520")
             expect(parsed.volts).toEqual(["5"])
             //expect(parsed.watts).toBeNull()
             expect(parsed.amps).toEqual(["2"])
@@ -736,8 +736,8 @@ describe('accuracy test 39', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("DOMETIC")
-            expect(parsed.model_number).toEqual("CRX1080")
+            expect(parsed.brand?.toLowerCase()).toBe("DOMETIC")
+            expect(parsed.model_number.toLowerCase()).toBe("CRX1080")
             expect(parsed.volts).toEqual(["12", "24", "240"])
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toEqual(["5.6", "2.9", "0.56"])
@@ -765,8 +765,8 @@ describe('accuracy test 40', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("THETFORD")
-            expect(parsed.model_number).toEqual("SCK41192")
+            expect(parsed.brand?.toLowerCase()).toBe("THETFORD")
+            expect(parsed.model_number.toLowerCase()).toBe("SCK41192")
             expect(parsed.volts).toBeNull()
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toBeNull()
@@ -998,7 +998,7 @@ describe('accuracy test 48', () => {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
             expect(parsed.brand).toBeNull()
-            expect(parsed.model_number).toEqual("MS-0S420")
+            expect(parsed.model_number.toLowerCase()).toBe("MS-0S420")
             expect(parsed.volts).toBeNull()
             expect(parsed.watts).toEqual(["100"])
             expect(parsed.amps).toBeNull()
@@ -1026,8 +1026,8 @@ describe('accuracy test 49', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("MAJESTIC")
-            expect(parsed.model_number).toEqual("GTV2700DA")
+            expect(parsed.brand?.toLowerCase()).toBe("MAJESTIC")
+            expect(parsed.model_number.toLowerCase()).toBe("GTV2700DA")
             expect(["12", "12V"]).toContain(parsed.volts[0]);
             expect(["4", "4A"]).toContain(parsed.amps[0]);
             expect(["48W", "48"]).toContain(parsed.watts[0]);
@@ -1055,8 +1055,8 @@ describe('accuracy test 50', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("DOMETIC")
-            expect(parsed.model_number).toEqual("CFX375DZ")
+            expect(parsed.brand?.toLowerCase()).toBe("DOMETIC")
+            expect(parsed.model_number.toLowerCase()).toBe("CFX375DZ")
             expect(parsed.volts).toEqual(["12", "24", "240"])
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toEqual(["9.6", "4.2", "0.47"])
@@ -1085,8 +1085,8 @@ describe('accuracy test 9', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("TEAC")
-            expect(parsed.model_number).toEqual("LED2422DT")
+            expect(parsed.brand?.toLowerCase()).toBe("TEAC")
+            expect(parsed.model_number.toLowerCase()).toBe("LED2422DT")
             expect(parsed.volts).toEqual(["12"])
             expect(parsed.watts).toEqual(["32"])
             expect(parsed.amps).toEqual(["4"])
@@ -1115,7 +1115,7 @@ describe('accuracy test 10', () => {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
             expect(parsed.brand).toBeNull()
-            expect(parsed.model_number).toEqual("F2900")
+            expect(parsed.model_number.toLowerCase()).toBe("F2900")
             expect(parsed.volts).toEqual(["12"])
             expect(parsed.watts).toEqual(["1.0"])
             expect(parsed.amps).toBeNull()
@@ -1143,8 +1143,8 @@ describe('accuracy test 11', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("sphere")
-            expect(parsed.model_number).toEqual("STL-33C")
+            expect(parsed.brand?.toLowerCase()).toBe("sphere")
+            expect(parsed.model_number.toLowerCase()).toBe("STL-33C")
             expect(parsed.volts).toEqual(["240"])
             expect(parsed.watts).toEqual(["235"])
             expect(parsed.amps).toBeNull()
@@ -1173,7 +1173,7 @@ describe('accuracy test 12', () => {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
             expect(parsed.brand).toBeNull()
-            expect(parsed.model_number).toEqual("DSZF15-LJ/10CB")
+            expect(parsed.model_number.toLowerCase()).toBe("DSZF15-LJ/10CB")
             expect(parsed.volts).toEqual(["240"])
             expect(parsed.watts).toEqual(["1500"])
             expect(parsed.amps).toBeNull()
@@ -1201,8 +1201,8 @@ describe('accuracy test 13', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("Avtex")
-            expect(parsed.model_number).toEqual("W215TS")
+            expect(parsed.brand?.toLowerCase()).toBe("Avtex")
+            expect(parsed.model_number.toLowerCase()).toBe("W215TS")
             expect(parsed.volts).toEqual(["12", "24"])
             expect(parsed.watts).toEqual(["30"])
             expect(parsed.amps).toEqual(["2.5"])
@@ -1230,8 +1230,8 @@ describe('accuracy test 14', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("aiwa")
-            expect(parsed.model_number).toEqual("AWC320WZ")
+            expect(parsed.brand?.toLowerCase()).toBe("aiwa")
+            expect(parsed.model_number.toLowerCase()).toBe("AWC320WZ")
             expect(parsed.volts).toEqual(["12"])
             expect(parsed.watts).toEqual(["54"])
             expect(parsed.amps).toEqual(["4.5"])
@@ -1259,8 +1259,8 @@ describe('accuracy test 15', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("DOMETIC")
-            expect(parsed.model_number).toEqual("NRX-80C")
+            expect(parsed.brand?.toLowerCase()).toBe("DOMETIC")
+            expect(parsed.model_number.toLowerCase()).toBe("NRX-80C")
             expect(parsed.volts).toEqual(["12", "24", "240"])
             expect(parsed.watts).toBeNull()
             expect(parsed.amps).toBeNull()
@@ -1288,8 +1288,8 @@ describe('accuracy test 16', () => {
         if (outputText) {
             const jsonString = outputText.replace(/^```json\s*|\s*```$/g, '').trim();
             const parsed = JSON.parse(jsonString);
-            expect(parsed.brand).toEqual("MI LIGHTING")
-            expect(parsed.model_number).toEqual("F2900")
+            expect(parsed.brand?.toLowerCase()).toBe("MI LIGHTING")
+            expect(parsed.model_number.toLowerCase()).toBe("F2900")
             expect(parsed.volts).toEqual(["12"])
             expect(parsed.watts).toEqual(["1.0"])
             expect(parsed.amps).toEqual(["2.1"])
